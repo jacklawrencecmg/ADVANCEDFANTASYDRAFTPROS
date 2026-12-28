@@ -7,7 +7,7 @@ import { canAccessLeagueFeatures, canAccessVegas, canAccessValueHistory, canAcce
 import type { UserProfile } from "./src/entitlements";
 import { getFeaturePaywallCopy } from "./src/paywall-config";
 import type { FeatureKey } from "./src/paywall-config";
-import { rankIndependentValues } from "./src/afdp-value-intelligence";
+import { rankIndependentValues, explainIndependentValue } from "./src/afdp-value-intelligence";
 import { parseSleeperInput, providerJson, fetchSleeperLeague, fetchEspnPublicLeague, normalizeEspnTeams, normalizeSleeperTeams, sleeperPlayerMap, manualTeams, leagueMetrics, simulateRosterTrade } from "./src/league-import";
 import { matchupInputs, simulateMatchup, keeperRecommendations, eligibleRookies } from "./src/public-tool-corrections";
 
@@ -2096,7 +2096,7 @@ function WhyThisValue(props:{factors:ValueFactor[],T:any,formatLabel:string}){
     ),
     open&&React.createElement("div",{role:"region","aria-label":"FDP Value explanation",style:{marginTop:8,background:T.bgInput,border:"1px solid "+T.border,borderRadius:10,padding:"12px 14px"}},
       React.createElement("div",{style:{fontSize:10,fontWeight:700,color:T.textDim,letterSpacing:0.5,marginBottom:6}},props.formatLabel),
-      React.createElement("div",{style:{fontSize:10,color:T.textDim,marginBottom:8}},"FDP Value: 0\u20139,999 scale. Higher = greater dynasty trade value."),
+      React.createElement("div",{style:{fontSize:10,color:T.textDim,marginBottom:8}},"FDP Value: 0\u20139,999 scale. Higher = greater modeled trade value."),
       props.factors.map(function(f){
         var ic=f.impact==="positive"?T.green:f.impact==="negative"?T.red:T.textSub;
         var arrow=f.impact==="positive"?"\u2191":f.impact==="negative"?"\u2193":"\u2022";
@@ -3830,6 +3830,7 @@ export default function App(){
           // Format context + Why this value
           React.createElement("div",{style:{fontSize:11,color:T.textDim,marginBottom:8}},formatContextLabel(isDynasty,isSF,sKey,tePremium)),
           React.createElement("div",{style:{fontSize:12,color:T.textSub,padding:12}},"AFDP projection model: scoring-adjusted projected output, age trajectory and positional scarcity. Data as of "+VALUES_UPDATED_AT+". This is an estimate, not an observed market price."),
+          React.createElement(WhyThisValue,{factors:explainIndependentValue(pp,{dynasty:isDynasty,superflex:isSF,ppr:customPPRVal===1?(format==="Half"?.5:format==="Standard"?0:1):customPPRVal,tePremium,teams,idp:idpMode}),T,formatLabel:formatContextLabel(isDynasty,isSF,sKey,tePremium)}),
           // Note / scouting report
           pp.note&&React.createElement("div",{style:{background:T.bgInput,borderRadius:12,padding:"12px 14px",fontSize:13,color:T.textSub,lineHeight:1.7,marginTop:8}},
             React.createElement("span",{style:{fontWeight:700,color:T.text}},"Scouting Report: "),pp.note
@@ -3842,10 +3843,11 @@ export default function App(){
             React.createElement("h2",{style:{fontSize:12,fontWeight:800,color:T.textDim,letterSpacing:1,margin:0}},"FDP VALUE HISTORY"),
             React.createElement("div",{style:{fontSize:10,color:T.textDim}},formatContextLabel(isDynasty,isSF,sKey,tePremium))
           ),
+          React.createElement("p",{style:{fontSize:11,color:T.textSub}},"Historical FDP snapshots use the previous valuation methodology and are not directly comparable to the independent AFDP projection estimate above."),
           ppCanonicalMult?React.createElement("div",{style:{textAlign:"center",padding:"20px 0",fontSize:12,color:T.textSub}},"Value history reflects the canonical FDP multiplier and is unavailable while custom value tuning is active."):
           !ppCtxSupported?React.createElement("div",{style:{textAlign:"center",padding:"20px 0",fontSize:12,color:T.textSub}},"Value history is not currently tracked for this format."):
           ppHistoryLoading?React.createElement("div",{style:{textAlign:"center",padding:"20px 0",fontSize:12,color:T.textSub}},"Loading history\u2026"):
-          ppHistoryError?React.createElement("div",{style:{textAlign:"center",padding:"20px 0",fontSize:12,color:T.textSub}},"Value history unavailable. Player value is current."):
+          ppHistoryError?React.createElement("div",{style:{textAlign:"center",padding:"20px 0",fontSize:12,color:T.textSub}},"Value history unavailable. The displayed estimate is based on the dated projection data above."):
           ppHistory.length===0?React.createElement("div",{style:{textAlign:"center",padding:"20px 0"}},
             React.createElement("div",{style:{fontSize:13,fontWeight:700,color:T.text,marginBottom:4}},ppVal.toLocaleString()),
             React.createElement("div",{style:{fontSize:11,color:T.textSub}},"No FDP Value snapshot has been recorded for this context yet."),
@@ -3904,7 +3906,7 @@ export default function App(){
                 React.createElement("span",{style:{fontSize:14,fontWeight:800,color:T.purple}},ch.current.toLocaleString()),
                 React.createElement("span",{style:{fontSize:12,fontWeight:700,color:ch.delta>0?T.green:ch.delta<0?T.red:T.textDim}},(ch.delta>0?"+":"")+(ch.delta as number).toLocaleString()),
                 ch.pctChange!=null&&React.createElement("span",{style:{fontSize:10,color:ch.delta>0?T.green:ch.delta<0?T.red:T.textDim}},"("+(ch.pctChange>0?"+":"")+ch.pctChange.toFixed(1)+"%)")
-              ):React.createElement("div",{style:{fontSize:12,fontWeight:700,color:T.purple,marginTop:8}},ppVal.toLocaleString()),
+              ):React.createElement("div",{style:{fontSize:12,fontWeight:700,color:T.purple,marginTop:8}},"No comparable historical change available."),
               // Why value changed — deterministic model explanation
               ch.delta!=null&&canAccessWhyValueChanged(user)&&(function(){
                 var pair=findComparisonSnapshots(ppHistory,rangeDays);

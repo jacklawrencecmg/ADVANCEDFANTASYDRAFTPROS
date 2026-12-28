@@ -83,3 +83,14 @@ describe("valuation and trade-context parity",()=>{
   expect(tVal([players[0],{pos:"PICK",est:1000}],10,200)).toBe(5100);
  });
 });
+
+import {explainIndependentValue} from "./afdp-value-intelligence";
+describe("independent AFDP explanation",()=>{
+ it("explains actual valuation inputs, marks missing data, and does not represent estimates as market values",()=>{
+  const explanation=explainIndependentValue({...players[0],posRank:1},{...context,superflex:true});
+  expect(explanation.find(f=>f.label==="Superflex")?.impact).toBe("positive");
+  expect(explanation.find(f=>f.label==="Evidence")?.detail).toContain("not a live market price");
+  expect(explainIndependentValue({name:"Missing",pos:"WR"},context)[0].label).toBe("Missing projection");
+  expect(explainIndependentValue(players[2],{...context,dynasty:false}).find(f=>f.label==="Age trajectory")?.detail).toContain("disabled");
+ });
+});

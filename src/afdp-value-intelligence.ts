@@ -27,3 +27,19 @@ export function rankIndependentValues<T extends Input>(input:T[],c:ValueContext)
  for(const p of missing)out.push({...p,tradeVal:0,posRank:0,rank:0,valuationModel:MODEL_ID,valuationStatus:"unavailable"});
  out.sort((a,b)=>b.tradeVal-a.tradeVal||a.name.localeCompare(b.name));return out.map((p,i)=>({...p,rank:i+1}));
 }
+
+/** Explain only inputs that actually participate in the independent estimate. */
+export function explainIndependentValue(p:Input&{posRank?:number;valuationStatus?:string},c:ValueContext){
+ const neutral="neutral" as const,positive="positive" as const,negative="negative" as const;
+ const points=projectedPoints(p,c);
+ if(points===null||p.valuationStatus==="unavailable")return [{label:"Missing projection",detail:"No estimate is available without a usable projection.",impact:neutral}];
+ const age=ageFactor(p,c);
+ return [
+  {label:"Scoring-adjusted projection",detail:points.toFixed(1)+" projected fantasy points from the bundled projection data.",impact:neutral},
+  {label:"Position and scarcity",detail:(p.posRank?"Rank "+p.posRank+" at "+p.pos+". ":"")+c.teams+"-team league; the model compares players to their positional baseline.",impact:neutral},
+  {label:"Age trajectory",detail:c.dynasty?"Age factor "+age.toFixed(2)+"×.":"Age adjustment disabled in redraft.",impact:age>1?positive:age<1?negative:neutral},
+  ...(p.pos==="QB"&&c.superflex?[{label:"Superflex",detail:"Two-QB scarcity and a higher positional value cap.",impact:positive}]:[]),
+  ...(p.pos==="TE"&&c.tePremium>0?[{label:"TE premium",detail:"Additional reception scoring and a higher positional cap multiplier.",impact:positive}]:[]),
+  {label:"Evidence",detail:"Projection estimate, not a live market price or verified current-season valuation.",impact:neutral},
+ ];
+}

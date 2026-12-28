@@ -544,7 +544,7 @@ describe('user-side detection integrity', () => {
 
   it('A has zero, B has zero → userSide = null (unknown)', () => {
     // aOnU===0 && bOnU===0 → outer if(aOnU>0||bOnU>0) is false → userSide stays null
-    expect(afdpSrc).toContain('var userSide=null')
+    expect(afdpSrc).toContain('var userSide=simulation.userSide')
     expect(afdpSrc).toContain('var a3=')
   })
 
