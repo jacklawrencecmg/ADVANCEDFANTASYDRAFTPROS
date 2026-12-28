@@ -1108,3 +1108,28 @@ html, body, #root { font-family: var(--font-family); }
 @media (prefers-reduced-motion: reduce) {
   .btn, .card, .sidebar-nav-item, .tab-item { transition: none; }
 }
+
+
+/* AFDP Electric — layered chrome and restrained accent gradients */
+:root {
+  --afdp-chrome-gradient: linear-gradient(115deg, #151e2c, #192a42 65%, #151e2c);
+  --afdp-secondary-gradient: linear-gradient(150deg, #26364d, #192535);
+  --afdp-line-gradient: linear-gradient(90deg, #2563eb, #60a5fa);
+}
+[data-theme="light"] {
+  --afdp-chrome-gradient: linear-gradient(115deg, #ffffff, #edf5ff 65%, #ffffff);
+  --afdp-secondary-gradient: linear-gradient(150deg, #ffffff, #e7effa);
+  --afdp-line-gradient: linear-gradient(90deg, #1d4ed8, #3b82f6);
+}
+.header, .sidebar { background: var(--afdp-chrome-gradient); }
+.btn-secondary { background: var(--afdp-secondary-gradient); }
+.tab-item.active::after { background: var(--afdp-line-gradient); }
+.empty-state { background: var(--afdp-card-gradient); }
+.card-header { border-bottom-color: var(--border); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto; }
+  button:hover:not(:disabled), button:active:not(:disabled) { transform: none; }
+}
+@media print {
+  #root, .card, .header, .sidebar, .empty-state { background: white; color: black; box-shadow: none; }
+}
