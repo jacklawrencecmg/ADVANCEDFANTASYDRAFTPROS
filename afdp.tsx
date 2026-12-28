@@ -7,6 +7,8 @@ import { canAccessLeagueFeatures, canAccessVegas, canAccessValueHistory, canAcce
 import type { UserProfile } from "./src/entitlements";
 import { getFeaturePaywallCopy } from "./src/paywall-config";
 import type { FeatureKey } from "./src/paywall-config";
+import { rankIndependentValues } from "./src/afdp-value-intelligence";
+import { parseSleeperInput, providerJson, fetchSleeperLeague, normalizeSleeperTeams, sleeperPlayerMap, manualTeams, leagueMetrics } from "./src/league-import";
 import { matchupInputs, simulateMatchup, keeperRecommendations, eligibleRookies } from "./src/public-tool-corrections";
 
 // ── Supabase ─────────────────────────────────────────────────────────────────
@@ -2683,9 +2685,7 @@ function AnalyticsDashboard({T,data,loading,onLoad}:{T:any,data:any,loading:bool
 }
 
 // Platform-specific import functions
-function doEspnImport(){}
-function doYahooImport(){}
-function doSleeperImport(){}
+
 var redraftVal=computeRedraftTradeVal("QB",1,2000,{isSF:false});
 function genAiAnalysis(tradeA:any[],tradeB:any[]){
 var aAges=tradeA.filter((p:any)=>p.age&&p.age>0).map((p:any)=>p.age);
@@ -3037,8 +3037,8 @@ export default function App(){
   var [importPlatform,setImportPlatform]=useState("sleeper");
   var [espnLeagueId,setEspnLeagueId]=useState("");
   var [espnYear,setEspnYear]=useState("2026");
-  var [espnS2,setEspnS2]=useState(function(){try{return localStorage.getItem('fdp_espn_s2')||"";}catch(e){return "";}});
-  var [espnSWID,setEspnSWID]=useState(function(){try{return localStorage.getItem('fdp_espn_swid')||"";}catch(e){return "";}});
+  var [espnS2,setEspnS2]=useState("");
+  var [espnSWID,setEspnSWID]=useState("");
   var espnWorkerUrl="https://espn-proxy.fantasydraftpros.workers.dev";
   var [manualRosterText,setManualRosterText]=useState("");
   var [importedTeams,setImportedTeams]=useState(function(){try{var s=localStorage.getItem('fdp_teams_v1');return s?JSON.parse(s):null;}catch(e){return null;}});
@@ -3221,19 +3221,11 @@ export default function App(){
     });
     var list=UNQ_.map(function(p){
       var pts=customPPRVal===0?(p.proj["Standard"]||0):customPPRVal===0.5?(p.proj["Half"]||0):customPPRVal===1.5?((p.proj["Standard"]||0)+((p.proj["PPR"]||0)-(p.proj["Standard"]||0))*1.5):(p.proj[sKey]||p.proj["PPR"]||0);
-      // Blend live weekly projection into season projection (remaining weeks scale)
-      if(liveProj&&liveProj.map){
-        var pid=SLEEPER_IDS[p.name];
-        if(pid&&liveProj.map[pid]){
-          var wkPts=sKey==="PPR"?liveProj.map[pid].ppr:sKey==="Half"?liveProj.map[pid].half:liveProj.map[pid].std;
-          // Replace base pts with live weekly projection scaled to season (17 weeks) plus position rank blend
-          if(wkPts>0) pts=Math.round(wkPts*17*0.72+pts*0.28);
-        }
-      }
+      // Weekly projections are not annualized into dynasty or season values.
       if(p.pos==="TE"&&tePremium>0){var estRec=p.proj["PPR"]&&p.proj["Standard"]?Math.round((p.proj["PPR"]-p.proj["Standard"])*0.7):45;pts+=tePremium*estRec;}
       if(isDynasty) pts=pts*dynastyBonus(p.pos,p.age);
       // KTC override: scale confirmed KTC values to pts range for accurate dynasty ranking
-      if(isDynasty&&p.ktcVal) pts=p.ktcVal*0.037;
+      // The AFDP model uses only projection and age inputs, not competitor values.
       var raw=pts-(baseVal[p.pos]||0);
       var vbd=isSF&&p.pos==="QB"?raw*1.38:raw;
       // Auction VBD uses deeper baselines so more players share the pool
@@ -3252,16 +3244,19 @@ export default function App(){
       p.auction=p.aVbd>0?Math.max(1,Math.round((p.aVbd/aTotVbd)*(budget*teams-teams*15)*0.88+1)):1;
       if(p.pos==="K"||p.pos==="DST") p.auction=Math.min(p.auction,5);
       p.ffabVal=p.vbd>0?Math.max(1,Math.round((p.vbd/totVbd)*ffab*4)):1;
-      var baseTV=Math.round(p.vbd*adminTvMult);
-      if(isDynasty){
-        p.tradeVal=computeDynastyTradeVal(p.pos,p.age,p.ktcVal,p.posRank,p.proj[sKey]||0,{isSF:isSF,sKey:sKey,tePremium:tePremium,idpMode:idpMode});
-        p._rawTV=computeDynastyTradeVal(p.pos,p.age,p.ktcVal,p.posRank,p.proj[sKey]||0,{isSF:isSF,sKey:sKey,tePremium:tePremium,idpMode:idpMode},true);
-        } else {
-        p.tradeVal=computeRedraftTradeVal(p.pos,p.age,p.ktcVal,p.posRank,p.proj[sKey]||0,{isSF:isSF,sKey:sKey});
-        }
     })
-    return list;
+    return rankIndependentValues(list,{dynasty:isDynasty,superflex:isSF,ppr:customPPRVal===1?(format==="Half"?.5:format==="Standard"?0:1):customPPRVal,tePremium,teams,idp:idpMode}).map(p=>({...p,_rawTV:p.tradeVal,tier:tierLabel(p.posRank,p.pos),scarcity:scarcityLabel(p.posRank,getBaselines(teams,isSF)[p.pos]||teams)}));
   },[sKey,isSF,tePremium,isDynasty,customPPRVal,liveProj,adminTvMult,idpMode,teams,budget,ffab]);
+  var sleeperIdToPlayer=useMemo(()=>sleeperPlayerMap(rankedPlayers,sleeperRawDb,SLEEPER_IDS),[rankedPlayers,sleeperRawDb]);
+  var refreshedTeams=useMemo(()=>{
+    if(!activeLeague||!importedTeams?.length)return null;
+    return importedTeams.map((t,i)=>({...t,idx:i,players:t.players.map(p=>rankedPlayers.find(x=>x.name===p.name&&x.pos===p.pos)||p)}));
+  },[activeLeague,importedTeams,rankedPlayers]);
+  leagueIntel=useMemo(()=>refreshedTeams?leagueMetrics(refreshedTeams,leagueRosterPositions):null,[refreshedTeams,leagueRosterPositions]);
+  powerRankingTeams=leagueIntel?.teams||null;
+  var ownerIndex=powerRankingTeams?.findIndex(t=>t.ownerId===myTeamOwnerId)??-1;
+  myTeamIdx=ownerIndex>=0?ownerIndex:null;
+  var tfCandidates=useMemo(()=>powerRankingTeams&&myTeamIdx!=null&&!powerRankingTeams.some(t=>t.unvaluedCount>0)?generateTradeCandidates({teams:powerRankingTeams,userIdx:myTeamIdx,posFilter:tfPosNeed==="ALL"?null:tfPosNeed,partnerIdx:tfPartnerFilter,targetPlayerName:tfTargetSearch.trim()||null}):[],[powerRankingTeams,myTeamIdx,tfPosNeed,tfPartnerFilter,tfTargetSearch]);
   var tradePool=rankedPlayers.concat(DRAFT_PICKS.map(makePick));
   useEffect(function(){
     const update=(side)=>side.map(p=>tradePool.find(x=>x.name===p.name&&x.pos===p.pos)||p);
@@ -3269,7 +3264,7 @@ export default function App(){
   },[rankedPlayers]);
   useEffect(function(){resetTradeResult();},[tradeA,tradeB,faabA,faabB,scoring,budget]);
   function resetTradeResult(){setAnalyzed(false);setTradeSaved(false);setTradeSaveError("");setAiAnalysis("");setCounterOffer(null);setAiSuggestions("");}
-  function addToTrade(player){if(player?.name)setTradeAddPending(player);}
+  function addToTrade(player){if(player?.name&&!player.unvalued)setTradeAddPending(player);}
   function confirmAddToSide(side){
     if(!tradeAddPending || (side!=="A"&&side!=="B"))return;
     var player=tradePool.find(p=>p.name===tradeAddPending.name&&p.pos===tradeAddPending.pos);
@@ -3609,7 +3604,7 @@ export default function App(){
           setImpRoster(pls.map(function(pid){
             var f=sleeperIdToPlayer[pid]||rpByName[(sleeperIdToPlayer[pid]&&sleeperIdToPlayer[pid].name||"").toLowerCase()]||null;
             if(!f){var sp=sleeperIdToPlayer[pid];if(sp)f=rpByName[sp.name.toLowerCase()]||rpByNorm[normName(sp.name||"")];}
-            return f||{name:"Unknown ("+pid+")",pos:"?",team:"?",rank:"—",vbd:0,tradeVal:500,ag:{g:"?",c:"#888"},tier:{t:"?",c:"#888"}};
+            return f||{name:"Unknown ("+pid+")",pos:"?",team:"?",rank:"—",vbd:0,tradeVal:0,unvalued:true,ag:{g:"?",c:"#888"},tier:{t:"?",c:"#888"}};
           }));
           setImpStatus("success");
         });
@@ -3617,22 +3612,51 @@ export default function App(){
     }).catch(function(e){setImpErr(e.message||"Import failed");setImpStatus("error");});
   }
 
-  function doLeagueImport(){
-    if(!leagueImportUser.trim())return;
-    setLeagueImportStatus("loading");setLeagueImportErr("");setLeagueImportData(null);
-    fetch("https://api.sleeper.app/v1/user/"+leagueImportUser.trim()).then(function(r){if(!r.ok)throw new Error("User not found");return r.json();}).then(function(u){
-      var uid=u.user_id;
-      setSleeperUserId(uid);try{localStorage.setItem('fdp_sluid_v1',uid);}catch(e){}
-      return Promise.all([
-        fetch("https://api.sleeper.app/v1/user/"+uid+"/leagues/nfl/2025").then(function(r){return r.json();}).catch(function(){return[];}),
-        fetch("https://api.sleeper.app/v1/user/"+uid+"/leagues/nfl/2026").then(function(r){return r.json();}).catch(function(){return[];})
-      ]).then(function(results){
-        setLeagueImportData({username:u.display_name||u.username,leagues2025:results[0]||[],leagues2026:results[1]||[]});
-        setLeagueImportStatus("success");
-      });
-    }).catch(function(e){setLeagueImportErr(e.message||"User not found");setLeagueImportStatus("error");});
+  const sleeperBase=(import.meta as any).env?.VITE_AUTHORIZED_SLEEPER_API_BASE;
+  function requireSleeperBase(){if(!sleeperBase)throw Error("Sleeper connection is awaiting the authorized commercial API configuration. Manual roster import is available.");return sleeperBase;}
+  function showImportError(e){setLeagueImportErr(e?.message||"Import failed");setLeagueImportStatus("error");}
+  function recordLeague(lg,teamsData,positions,ownerId){
+    saveAndSetActiveLeague(lg);saveAndSetImportedTeams(teamsData);setLeagueRosterPositions(positions||null);saveMyTeamOwnerId(ownerId||null,lg.league_id);
+    try{localStorage.setItem("fdp_rpos_v2",JSON.stringify({leagueId:lg.league_id,positions:positions||null}));var at=new Date().toISOString();localStorage.setItem(leagueFetchedAtKey(user?.id||"anon",deriveProvider(lg.league_id),lg.league_id),at);setLeagueFetchedAt(at);}catch(e){}
+    setLeagueImportStatus("connected");setLeagueImportErr("");setLeagueSubTab("power");
   }
-
+  async function connectLeague(lg){
+    if(lg.league_id==="manual"){setLeagueImportErr("Manual leagues are refreshed by reimporting the roster.");setLeagueSubTab("leagimport");setImportPlatform("manual");return;}
+    if(lg.league_id.startsWith("espn_")){setLeagueImportErr("ESPN refresh requires an authorized provider connection.");setLeagueSubTab("leagimport");setImportPlatform("espn");return;}
+    setLeagueImportStatus("connecting");setLeagueImportErr("");
+    try{
+      const result=await fetchSleeperLeague(lg.league_id,requireSleeperBase());
+      const map=sleeperPlayerMap(rankedPlayers,result.db,SLEEPER_IDS);
+      const normalized=normalizeSleeperTeams(result.rosters,result.users,map);
+      const rec=result.league.scoring_settings?.rec;
+      setFormat(rec===1?"PPR":rec===0.5?"Half":"Standard");setCustomPPRVal(typeof rec==="number"?rec:0);
+      setTeams(result.rosters.length);setSfMode((result.league.roster_positions||[]).includes("SUPER_FLEX")||(result.league.roster_positions||[]).filter(p=>p==="QB").length>1);
+      setIdpMode((result.league.roster_positions||[]).some(p=>["DL","LB","DB","IDP_FLEX"].includes(p)));setLeagueType(result.league.settings?.type===2?"Dynasty":"Redraft");
+      setSleeperRawDb(result.db);setLeagueRosters(result.rosters);setLeagueUsers(result.users);
+      recordLeague(result.league,normalized,result.league.roster_positions,normalized.find(t=>t.ownerId===sleeperUserId)?.ownerId||null);
+    }catch(e){showImportError(e);}
+  }
+  async function doLeagueImport(){
+    setLeagueImportStatus("loading");setLeagueImportErr("");setLeagueImportData(null);
+    try{
+      const base=requireSleeperBase(),parsed=parseSleeperInput(leagueImportUser);
+      if(parsed.id){await connectLeague({league_id:parsed.id});return;}
+      const u=await providerJson(base,"/user/"+encodeURIComponent(parsed.username));
+      if(!u.user_id)throw Error("Sleeper user not found.");
+      setSleeperUserId(u.user_id);const state=await providerJson(base,"/state/nfl");
+      const season=Number(state.league_season||state.season);if(!Number.isInteger(season))throw Error("Provider did not report an active NFL season.");
+      const [current,previous]=await Promise.all([season,season-1].map(y=>providerJson(base,"/user/"+encodeURIComponent(u.user_id)+"/leagues/nfl/"+y)));
+      if(!Array.isArray(current)||!Array.isArray(previous))throw Error("Invalid league list.");
+      if(!current.length&&!previous.length)throw Error("No NFL leagues found.");
+      setLeagueImportData({username:u.display_name||u.username,leagues2026:current,leagues2025:previous,currentSeason:season});setLeagueImportStatus("success");
+    }catch(e){showImportError(e);}
+  }
+  function doManualImport(name,input){
+    try{const rows=manualTeams(input,rankedPlayers);recordLeague({league_id:"manual",name,total_rosters:rows.length},rows,null,rows[0].ownerId);setLeagueRosters(null);setLeagueUsers(null);}
+    catch(e){showImportError(e);}
+  }
+  function doEspnImport(){showImportError(Error("Automatic ESPN import requires an authorized server-side provider connection. Use Manual Import until configured."));}
+  function doYahooImport(){doManualImport("My Yahoo League",manualRosterText);}
   var inpS={background:T.bgInput,color:T.text,border:"1px solid "+T.border,borderRadius:10,padding:"12px 16px",fontSize:13,outline:"none",width:"100%",boxSizing:"border-box"};
 
   var appLogoSrc=darkMode?"/logo-shield.png":"/logo-shield-light.png";
@@ -3740,7 +3764,7 @@ export default function App(){
     var pp=ppCanonical;
     var ppPos=pp.pos||"QB";
     var ppColor=POS_COLORS[ppPos]||"#a78bfa";
-    var ppVal=pp.tradeVal||pp.ktcVal||0;
+    var ppVal=pp.tradeVal??0;
     var ppTier=pp.tier?"Tier "+pp.tier.t:"—";
     var ppTierColor=pp.tier?pp.tier.c:T.textDim;
     var ppPrime=PRIME[ppPos]||[23,30];
@@ -3804,7 +3828,7 @@ export default function App(){
           ),
           // Format context + Why this value
           React.createElement("div",{style:{fontSize:11,color:T.textDim,marginBottom:8}},formatContextLabel(isDynasty,isSF,sKey,tePremium)),
-          React.createElement(WhyThisValue,{factors:explainFdpValue(ppPos,pp.age,pp.ktcVal,{isSF:isSF,sKey:sKey,tePremium:tePremium,idpMode:idpMode}),T:T,formatLabel:formatContextLabel(isDynasty,isSF,sKey,tePremium)}),
+          React.createElement("div",{style:{fontSize:12,color:T.textSub,padding:12}},"AFDP projection model: scoring-adjusted projected output, age trajectory and positional scarcity. Data as of "+VALUES_UPDATED_AT+". This is an estimate, not an observed market price."),
           // Note / scouting report
           pp.note&&React.createElement("div",{style:{background:T.bgInput,borderRadius:12,padding:"12px 14px",fontSize:13,color:T.textSub,lineHeight:1.7,marginTop:8}},
             React.createElement("span",{style:{fontWeight:700,color:T.text}},"Scouting Report: "),pp.note
@@ -4007,7 +4031,7 @@ export default function App(){
         ppComps.length>0&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:"16px 18px",marginBottom:20}},
           React.createElement("h2",{style:{fontSize:12,fontWeight:800,color:T.textDim,letterSpacing:1,margin:"0 0 10px"}},"SIMILAR VALUE "+ppPos+"s — TRADE COMPS"),
           ppComps.map(function(c){
-            var cv=c.tradeVal||c.ktcVal||0;var diff=cv-ppVal;
+            var cv=c.tradeVal??0;var diff=cv-ppVal;
             return React.createElement("a",{key:c.name,href:"/players/"+playerSlug(c.name)+"/",onClick:function(e:any){e.preventDefault();setPlayerPage(c);window.history.pushState({},"","/players/"+playerSlug(c.name)+"/");document.title=c.name+" Dynasty Value & Trade Analysis | Fantasy Draft Pros";window.scrollTo(0,0);},style:{display:"flex",alignItems:"center",gap:10,padding:"8px 0",borderBottom:"1px solid "+T.border+"44",textDecoration:"none",color:"inherit"}},
               React.createElement(Avatar,{name:c.name,pos:c.pos,size:32}),
               React.createElement("div",{style:{flex:1}},
@@ -5108,6 +5132,7 @@ export default function App(){
           React.createElement("div",{style:{fontSize:13,color:T.textSub,marginBottom:14}},"Import your Sleeper or ESPN league to unlock personalized roster analysis, position rankings, and actionable advice."),
           React.createElement("button",{onClick:function(){setLeagueSubTab("leagimport");},style:{padding:"10px 24px",borderRadius:10,border:"none",background:T.purple,color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},"Import League")
         ),
+        powerRankingTeams&&powerRankingTeams.some(t=>t.unvaluedCount>0)&&React.createElement("div",{role:"alert",style:{color:T.gold,padding:12}},"Some imported players have no AFDP value. Rankings are partial; trade suggestions are unavailable until coverage is complete."),
         powerRankingTeams&&leagueIntel&&(function(){
           var n=leagueIntel.n;
           var myIdx2=myTeamIdx;
@@ -6951,6 +6976,7 @@ export default function App(){
           React.createElement("span",null,"Connected: "+activeLeague.name),
           React.createElement("button",{onClick:function(){saveAndSetActiveLeague(null);setLeagueRosters(null);setLeagueUsers(null);saveAndSetImportedTeams(null);setLeagueImportStatus(null);saveMyTeamOwnerId(null);setLeagueRosterPositions(null);try{localStorage.removeItem('fdp_rpos_v2');}catch(e){}},style:{background:"none",border:"none",color:T.green,cursor:"pointer",fontSize:16,padding:0}},"×")
         ),
+        leagueImportStatus==="error"&&["manual","yahoo"].includes(importPlatform)&&React.createElement("div",{role:"alert",style:{color:T.red,marginBottom:10}},leagueImportErr),
         // Platform selector
         React.createElement("div",{style:{display:"flex",gap:6,overflowX:"auto",marginBottom:16,paddingBottom:2,scrollbarWidth:"none"}},
           [["sleeper","Sleeper"],["espn","ESPN"],["yahoo","Yahoo"],["nfl","NFL.com"],["fleaflicker","Fleaflicker"],["mfl","MFL"],["manual","Manual"]].map(function(p){
@@ -6961,7 +6987,7 @@ export default function App(){
         // SLEEPER
         importPlatform==="sleeper"&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:16,padding:20}},
           React.createElement("div",{style:{display:"flex",gap:8,marginBottom:12}},
-            React.createElement("input",{value:leagueImportUser,onChange:function(e){setLeagueImportUser(e.target.value);},placeholder:"Sleeper username",style:Object.assign({},inpS,{flex:1})}),
+            React.createElement("input",{value:leagueImportUser,onChange:function(e){setLeagueImportUser(e.target.value);},placeholder:"Sleeper username, league ID or URL",style:Object.assign({},inpS,{flex:1})}),
             React.createElement("button",{onClick:doLeagueImport,style:{padding:"10px 18px",borderRadius:12,border:"none",background:T.purple,color:"#fff",fontWeight:700,fontSize:12,cursor:"pointer"}},"Search")
           ),
           leagueImportStatus==="loading"&&React.createElement("div",{style:{textAlign:"center",padding:"20px",color:T.textSub}},"Loading..."),
@@ -6983,8 +7009,8 @@ export default function App(){
                 });
               }
               var els=[];
-              if(leagueImportData.leagues2026&&leagueImportData.leagues2026.length){els.push(React.createElement("div",{key:"h26",style:{fontSize:11,fontWeight:700,color:T.textSub,letterSpacing:1,marginBottom:6}},"2026 SEASON"));renderLeagues(leagueImportData.leagues2026).forEach(function(el){els.push(el);});}
-              if(leagueImportData.leagues2025&&leagueImportData.leagues2025.length){els.push(React.createElement("div",{key:"h25",style:{fontSize:11,fontWeight:700,color:T.textSub,letterSpacing:1,marginBottom:6,marginTop:leagueImportData.leagues2026&&leagueImportData.leagues2026.length?12:0}},"2025 SEASON"));renderLeagues(leagueImportData.leagues2025).forEach(function(el){els.push(el);});}
+              if(leagueImportData.leagues2026&&leagueImportData.leagues2026.length){els.push(React.createElement("div",{key:"h26",style:{fontSize:11,fontWeight:700,color:T.textSub,letterSpacing:1,marginBottom:6}},String(leagueImportData.currentSeason||2026)+" SEASON"));renderLeagues(leagueImportData.leagues2026).forEach(function(el){els.push(el);});}
+              if(leagueImportData.leagues2025&&leagueImportData.leagues2025.length){els.push(React.createElement("div",{key:"h25",style:{fontSize:11,fontWeight:700,color:T.textSub,letterSpacing:1,marginBottom:6,marginTop:leagueImportData.leagues2026&&leagueImportData.leagues2026.length?12:0}},String((leagueImportData.currentSeason||2026)-1)+" SEASON"));renderLeagues(leagueImportData.leagues2025).forEach(function(el){els.push(el);});}
               return els;
             })()
           )
@@ -6998,12 +7024,7 @@ export default function App(){
               ["2026","2025","2024","2023"].map(function(y){return React.createElement("option",{key:y},y);})
             )
           ),
-          React.createElement("div",{style:{background:T.bgInput,border:"1px solid "+T.border,borderRadius:12,padding:"12px 14px",marginBottom:12}},
-            React.createElement("div",{style:{fontWeight:700,fontSize:12,marginBottom:2,color:T.purpleLight}},"Private League Setup"),
-            React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:10,lineHeight:1.6}},"Find these in Chrome: open ESPN Fantasy → DevTools (F12) → Application → Cookies → fantasy.espn.com"),
-            React.createElement("input",{value:espnS2,onChange:function(e){setEspnS2(e.target.value);},placeholder:"espn_s2",style:Object.assign({},inpS,{width:"100%",boxSizing:"border-box",marginBottom:8,fontSize:11,fontFamily:"monospace"})}),
-            React.createElement("input",{value:espnSWID,onChange:function(e){setEspnSWID(e.target.value);},placeholder:"SWID  (e.g. {XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX})",style:Object.assign({},inpS,{width:"100%",boxSizing:"border-box",fontSize:11,fontFamily:"monospace"})})
-          ),
+          React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:12}},"Private-league credentials are not collected in the browser. Automatic import requires a configured authorized server connection."),
           React.createElement("button",{onClick:doEspnImport,style:{width:"100%",padding:"11px",borderRadius:12,border:"none",background:T.purple,color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer",marginBottom:12}},"Import ESPN League"),
           leagueImportStatus==="loading"&&React.createElement("div",{style:{textAlign:"center",padding:"12px",color:T.textSub}},"Loading..."),
           leagueImportStatus==="error"&&React.createElement("div",{style:{padding:"12px 14px",background:T.red+"15",borderRadius:10,fontSize:12,lineHeight:1.6}},
@@ -10402,7 +10423,7 @@ export default function App(){
           React.createElement("div",{style:{fontWeight:800,fontSize:16,marginBottom:4}},"Import from Sleeper"),
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:16}},"Enter your Sleeper username to sync your roster"),
           React.createElement("div",{style:{display:"flex",gap:8,marginBottom:12}},
-            React.createElement("input",{value:slUser,onChange:function(e){setSlUser(e.target.value);},placeholder:"Sleeper username",style:Object.assign({},inpS,{flex:1})}),
+            React.createElement("input",{value:slUser,onChange:function(e){setSlUser(e.target.value);},placeholder:"Sleeper username, league ID or URL",style:Object.assign({},inpS,{flex:1})}),
             React.createElement("button",{onClick:importSleeper,style:{padding:"10px 18px",borderRadius:12,border:"none",background:T.purple,color:"#fff",fontWeight:700,fontSize:12,cursor:"pointer"}},"Sync")
           ),
           impStatus==="loading"&&React.createElement("div",{style:{textAlign:"center",padding:"20px",color:T.textSub}},"Loading roster..."),
