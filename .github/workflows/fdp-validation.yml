@@ -22,13 +22,24 @@ jobs:
         run: npm ci
       - name: Public-tool regression tests
         if: steps.install.outcome == 'success'
-        run: npx vitest run src/public-tool-corrections.test.ts
+        run: npx vitest run src/public-tool-corrections.test.ts src/trade-actions.integration.test.ts
       - name: Full regression suite
         if: always() && steps.install.outcome == 'success'
-        run: npm run test:run
+        run: |
+          set -o pipefail
+          npm run test:run -- --reporter=verbose --reporter=json --outputFile.json=regression-results.json 2>&1 | tee regression.log
       - name: Type checking
         if: always() && steps.install.outcome == 'success'
         run: npm run typecheck
       - name: Production build
         if: always() && steps.install.outcome == 'success'
         run: npm run build
+      - name: Preserve regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fdp-regression-evidence
+          path: |
+            regression.log
+            regression-results.json
+          if-no-files-found: warn
