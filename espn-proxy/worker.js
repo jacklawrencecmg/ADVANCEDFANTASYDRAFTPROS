@@ -1,100 +1,25 @@
 /**
- * ESPN Fantasy Proxy Worker
- * Deploys to Cloudflare Workers — forwards ESPN API requests with cookie auth
- * https://developers.cloudflare.com/workers/
+ * Public league-only ESPN adapter. Private leagues must use an authorized
+ * server-side authentication integration; this endpoint never accepts cookies.
  */
-
-const ALLOWED_ORIGIN = "*"; // Lock this down to your domain if desired
-
-addEventListener("fetch", (event) => {
-  event.respondWith(handleRequest(event.request));
-});
-
-async function handleRequest(request) {
-  // Handle CORS preflight
-  if (request.method === "OPTIONS") {
-    return new Response(null, {
-      headers: {
-        "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
-        "Access-Control-Allow-Methods": "POST, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type",
-        "Access-Control-Max-Age": "86400",
-      },
-    });
-  }
-
-  if (request.method !== "POST") {
-    return new Response("Method not allowed", { status: 405 });
-  }
-
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonError("Invalid JSON body", 400);
-  }
-
-  const { leagueId, year, espn_s2, swid } = body;
-
-  if (!leagueId || !year) {
-    return jsonError("leagueId and year are required", 400);
-  }
-
-  const url =
-    `https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/${year}/segments/0/leagues/${leagueId}?view=mRoster&view=mTeam&view=mSettings&view=mMembers`;
-
-  const headers = {
-    "User-Agent":
-      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-    Accept: "application/json",
-  };
-
-  if (espn_s2 && swid) {
-    headers["Cookie"] = `espn_s2=${espn_s2}; SWID=${swid}`;
-  }
-
-  let espnRes;
-  try {
-    espnRes = await fetch(url, { headers });
-  } catch (err) {
-    return jsonError("Failed to reach ESPN API: " + err.message, 502);
-  }
-
-  if (!espnRes.ok) {
-    return jsonError(
-      `ESPN returned ${espnRes.status}. Check your League ID and cookies.`,
-      espnRes.status
-    );
-  }
-
-  const data = await espnRes.json();
-
-  // Attach debug info — first team's keys and first member's keys
-  const t0 = data.teams && data.teams[0];
-  const m0 = data.members && data.members[0];
-  data._debug = {
-    teamKeys: t0 ? Object.keys(t0) : [],
-    team0: t0 ? { id: t0.id, location: t0.location, nickname: t0.nickname, name: t0.name, abbrev: t0.abbrev, primaryOwner: t0.primaryOwner, owners: t0.owners } : null,
-    memberKeys: m0 ? Object.keys(m0) : [],
-    member0: m0 || null,
-    teamCount: (data.teams||[]).length,
-    memberCount: (data.members||[]).length,
-  };
-
-  return new Response(JSON.stringify(data), {
-    headers: {
-      "Content-Type": "application/json",
-      "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
-    },
-  });
-}
-
-function jsonError(message, status) {
-  return new Response(JSON.stringify({ error: message }), {
-    status,
-    headers: {
-      "Content-Type": "application/json",
-      "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
-    },
-  });
+const ALLOWED_ORIGINS=new Set(["https://fantasydraftpros.com","https://www.fantasydraftpros.com"]);
+addEventListener("fetch",event=>event.respondWith(handleRequest(event.request)));
+async function handleRequest(request){
+ const origin=request.headers.get("Origin")||"";
+ const cors={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Vary":"Origin","Cache-Control":"no-store"};
+ const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{...cors,"Content-Type":"application/json"}});
+ if(!ALLOWED_ORIGINS.has(origin))return new Response("Origin not allowed",{status:403});
+ if(request.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
+ if(request.method!=="POST")return json({error:"method_not_allowed"},405);
+ let body;try{body=await request.json();}catch{return json({error:"invalid_json"},400);}
+ if(body.espn_s2||body.swid)return json({error:"private_credentials_not_supported"},400);
+ const id=String(body.leagueId||""),year=String(body.year||"");
+ if(!/^\d{1,15}$/.test(id)||!/^20\d{2}$/.test(year))return json({error:"invalid_league_or_season"},400);
+ const url="https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/"+year+"/segments/0/leagues/"+id+"?view=mRoster&view=mTeam&view=mSettings&view=mMembers";
+ let res;try{res=await fetch(url,{headers:{Accept:"application/json"},redirect:"error",signal:AbortSignal.timeout(12000)});}catch{return json({error:"upstream_unavailable"},502);}
+ if(!res.ok)return json({error:"espn_http_"+res.status},res.status);
+ let data;try{data=await res.json();}catch{return json({error:"invalid_provider_response"},502);}
+ if(!Array.isArray(data.teams))return json({error:"missing_rosters"},502);
+ // Do not return members' other personal metadata or any debug records.
+ return json({settings:{name:data.settings?.name},members:(data.members||[]).map(m=>({id:m.id,displayName:m.displayName})),teams:data.teams.map(t=>({id:t.id,name:t.name,location:t.location,nickname:t.nickname,primaryOwner:t.primaryOwner,owners:t.owners,record:t.record,roster:{entries:(t.roster?.entries||[]).map(e=>({playerId:e.playerId,playerPoolEntry:{player:{fullName:e.playerPoolEntry?.player?.fullName}}}))}}))});
 }
