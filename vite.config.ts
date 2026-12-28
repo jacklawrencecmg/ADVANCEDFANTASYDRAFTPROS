@@ -1,3 +1,4 @@
+import { rankIndependentValues } from "./src/afdp-value-intelligence"
 import { generateDynastyBasicsHubHtml, generateTradingStrategiesHubHtml, generateFormatStrategyHubHtml, generatePositionGuideHubHtml } from './src/seo-topical-hubs'
 import { enhanceInternalLinking } from './src/seo-internal-linking'
 import { injectRichSnippets } from './src/seo-rich-snippet-injection'
@@ -502,30 +503,15 @@ type RankedPlayer = {
 
 // Compute canonical dynasty PPR trade values for all players.
 function rankAllPlayers(players: ReturnType<typeof parsePlayers>): RankedPlayer[] {
-  const defaultOpts = { isSF: false, sKey: 'PPR', tePremium: 0, idpMode: false }
-  const withVals = players.map(p => ({
-    name: p.name, pos: p.pos, age: p.age, team: p.team, ktcVal: p.ktcVal,
-    slug: playerSlug(p.name),
-    tradeVal: computeDynastyTradeVal(p.pos, p.age, p.ktcVal, 1, p.proj?.PPR || 0, defaultOpts),
-    posRank: 0, rank: 0,
-    proj: p.proj || { PPR: 0, Half: 0, Standard: 0 },
-    note: p.note,
-  }))
-  withVals.sort((a, b) => b.tradeVal - a.tradeVal)
-  const posCount: Record<string, number> = {}
-  withVals.forEach((p, i) => {
-    posCount[p.pos] = (posCount[p.pos] || 0) + 1
-    p.posRank = posCount[p.pos]
-    p.rank = i + 1
-  })
-  return withVals
+  return rankIndependentValues(players,{dynasty:true,superflex:false,ppr:1,tePremium:0,teams:12,idp:false}).map(p=>({...p,slug:playerSlug(p.name)}))
+
 }
 
 // Eligibility: player gets a generated page (accessible via URL).
 function isPageEligible(p: RankedPlayer): boolean {
   if (!p.team || p.team === 'FA') return false
   if (p.pos === 'K' || p.pos === 'DST') return false
-  if (p.tradeVal < 100) return false
+  // Keep existing player routes even when a new model has low or unavailable values.
   return true
 }
 
