@@ -52,11 +52,6 @@ import { generatePlayerDirectories, generateRegistryLandingPages } from './src/b
 import { generateSitemap as generateSitemapRegistry } from './src/build-sitemap'
 import { getStaticSeoFooterHtml } from './src/seo-footer-static'
 import { injectSchemaMarkupIntoPages } from './src/seo-schema-injection'
-import { generateDynastyBasicsHubHtml, generateTradingStrategiesHubHtml, generateFormatStrategyHubHtml, generatePositionGuideHubHtml } from './src/seo-topical-hubs'
-import { enhanceInternalLinking } from './src/seo-internal-linking'
-import { injectRichSnippets } from './src/seo-rich-snippet-injection'
-import { injectKnowledgeGraphConnections } from './src/seo-knowledge-graph-injection'
-import { injectEeatSignals } from './src/seo-eat-injection'
 import { optimizeForSearchIntent } from './src/seo-search-intent-injection'
 import { generateFeaturedSnippetPageHtml } from './src/seo-featured-snippets'
 import { injectFeaturedSnippetOptimization } from './src/seo-featured-snippet-injection'
@@ -245,7 +240,7 @@ import { generateSWOT } from './src/seo-swot-positioning-analysis'
 import { injectSWOT } from './src/seo-swot-positioning-analysis-injection'
 import { analyzeKeywordGaps } from './src/seo-keyword-gap-analysis'
 import { injectKeywordGaps } from './src/seo-keyword-gap-analysis-injection'
-import { benchmarkPerformance } from './src/seo-benchmarking-comparison'
+import { benchmarkPerformance as benchmarkCompetitivePerformance } from './src/seo-benchmarking-comparison'
 import { injectBenchmarking } from './src/seo-benchmarking-comparison-injection'
 import { generateCompetitiveDashboard } from './src/seo-competitive-intelligence-dashboard'
 import { injectCompetitiveDashboard } from './src/seo-competitive-intelligence-dashboard-injection'
@@ -288,7 +283,7 @@ import { injectTokenIntegration } from './src/seo-crypto-token-integration-injec
 import { generateWeb3Dashboard } from './src/seo-web3-emerging-tech-dashboard'
 import { injectWeb3Dashboard } from './src/seo-web3-emerging-tech-dashboard-injection'
 import { runPredictiveAnalytics } from './src/seo-predictive-analytics-engine'
-import { injectPredictiveAnalytics } from './src/seo-predictive-analytics-engine-injection'
+import { injectPredictiveAnalytics as injectPredictiveAnalyticsEngine } from './src/seo-predictive-analytics-engine-injection'
 import { analyzeCohorts } from './src/seo-cohort-analysis-segmentation'
 import { injectCohortAnalysis } from './src/seo-cohort-analysis-segmentation-injection'
 import { modelCustomerLTV } from './src/seo-customer-lifetime-value-modeling'
@@ -297,7 +292,7 @@ import { predictChurn } from './src/seo-churn-prediction-prevention'
 import { injectChurnPrediction } from './src/seo-churn-prediction-prevention-injection'
 import { analyzeBehavior } from './src/seo-behavioral-analytics-insights'
 import { injectBehavioralAnalytics } from './src/seo-behavioral-analytics-insights-injection'
-import { generateAnalyticsDashboard } from './src/seo-advanced-analytics-dashboard'
+import { generateAnalyticsDashboard as generateAdvancedAnalyticsDashboard } from './src/seo-advanced-analytics-dashboard'
 import { injectAnalyticsDashboard } from './src/seo-advanced-analytics-dashboard-injection'
 import { optimizeVoiceAssistants } from './src/seo-voice-assistant-optimization'
 import { injectVoiceAssistants } from './src/seo-voice-assistant-optimization-injection'
@@ -307,7 +302,7 @@ import { optimizeConversationalSearch } from './src/seo-conversational-search-op
 import { injectConversationalSearch } from './src/seo-conversational-search-optimization-injection'
 import { improveNLU } from './src/seo-natural-language-understanding'
 import { injectNLU } from './src/seo-natural-language-understanding-injection'
-import { optimizeVoiceCommerce } from './src/seo-voice-commerce-integration'
+import { optimizeVoiceCommerce as optimizeVoiceCommerceIntegration } from './src/seo-voice-commerce-integration'
 import { injectVoiceCommerce } from './src/seo-voice-commerce-integration-injection'
 import { generateVoiceDashboard } from './src/seo-voice-conversational-ai-dashboard'
 import { injectVoiceDashboard } from './src/seo-voice-conversational-ai-dashboard-injection'
@@ -326,7 +321,7 @@ import { injectChannelAttribution } from './src/seo-multi-channel-attribution-in
 import { generateOmnichannelDashboard } from './src/seo-omnichannel-dashboard'
 import { injectOmnichannelDashboard } from './src/seo-omnichannel-dashboard-injection'
 import { ensureDataPrivacy } from './src/seo-data-privacy-gdpr'
-import { injectPrivacyCompliance } from './src/seo-data-privacy-gdpr-injection'
+import { injectPrivacyCompliance as injectGDPRPrivacyCompliance } from './src/seo-data-privacy-gdpr-injection'
 import { detectFraud } from './src/seo-fraud-detection-prevention'
 import { injectFraudDetection } from './src/seo-fraud-detection-prevention-injection'
 import { advancedAuthentication } from './src/seo-advanced-authentication'
@@ -463,54 +458,6 @@ import { generateQuantumDashboard } from './src/seo-quantum-edge-dashboard'
 import { injectQuantumDashboard } from './src/seo-quantum-edge-dashboard-injection'
 
 // Phase 27 (all 24 sub-components)
-import { generateAIContent } from './src/seo-ai-content-generation'
-import { injectAIContent } from './src/seo-ai-content-generation-injection'
-import { curateContent } from './src/seo-content-curation'
-import { injectContentCuration } from './src/seo-content-curation-injection'
-import { generateContentCalendar } from './src/seo-automated-content-calendar'
-import { injectContentCalendar } from './src/seo-automated-content-calendar-injection'
-import { repurposeContent } from './src/seo-smart-content-repurposing'
-import { injectContentRepurposing } from './src/seo-smart-content-repurposing-injection'
-import { scoreContentQuality } from './src/seo-content-quality-scoring'
-import { injectQualityScoring } from './src/seo-content-quality-scoring-injection'
-import { generateContentDashboard } from './src/seo-content-strategy-dashboard'
-import { injectContentDashboard } from './src/seo-content-strategy-dashboard-injection'
-import { analyzeUX } from './src/seo-ux-analytics-heatmapping'
-import { injectUXAnalytics } from './src/seo-ux-analytics-heatmapping-injection'
-import { scoreEngagement } from './src/seo-engagement-scoring-personalization'
-import { injectEngagementScoring } from './src/seo-engagement-scoring-personalization-injection'
-import { personalizeContent } from './src/seo-dynamic-content-personalization'
-import { injectPersonalization } from './src/seo-dynamic-content-personalization-injection'
-import { optimizeUserJourney } from './src/seo-user-journey-optimization'
-import { injectJourneyOptimization } from './src/seo-user-journey-optimization-injection'
-import { optimizeCRO } from './src/seo-conversion-rate-optimization'
-import { injectCROOptimization } from './src/seo-conversion-rate-optimization-injection'
-import { generateUXDashboard } from './src/seo-ux-engagement-dashboard'
-import { injectUXDashboard } from './src/seo-ux-engagement-dashboard-injection'
-import { trackCompetitors } from './src/seo-competitor-tracking-monitoring'
-import { injectCompetitorTracking } from './src/seo-competitor-tracking-monitoring-injection'
-import { analyzeTrends } from './src/seo-market-trend-analysis'
-import { injectTrendAnalysis } from './src/seo-market-trend-analysis-injection'
-import { generateSWOT } from './src/seo-swot-positioning-analysis'
-import { injectSWOT } from './src/seo-swot-positioning-analysis-injection'
-import { analyzeKeywordGaps } from './src/seo-keyword-gap-analysis'
-import { injectKeywordGaps } from './src/seo-keyword-gap-analysis-injection'
-import { benchmarkPerformance } from './src/seo-benchmarking-comparison'
-import { injectBenchmarking } from './src/seo-benchmarking-comparison-injection'
-import { generateCompetitiveDashboard } from './src/seo-competitive-intelligence-dashboard'
-import { injectCompetitiveDashboard } from './src/seo-competitive-intelligence-dashboard-injection'
-import { generateGrowthHacks } from './src/seo-growth-hacking-tactics'
-import { injectGrowthHacks } from './src/seo-growth-hacking-tactics-injection'
-import { optimizeRevenue } from './src/seo-revenue-optimization'
-import { injectRevenueOptimization } from './src/seo-revenue-optimization-injection'
-import { integrateAffiliateMarketing } from './src/seo-affiliate-marketing-integration'
-import { injectAffiliateMarketing } from './src/seo-affiliate-marketing-integration-injection'
-import { identifyPartnerships } from './src/seo-partnership-opportunities'
-import { injectPartnerships } from './src/seo-partnership-opportunities-injection'
-import { optimizeCLV } from './src/seo-customer-lifetime-value'
-import { injectCLVOptimization } from './src/seo-customer-lifetime-value-injection'
-import { generateGrowthDashboard } from './src/seo-growth-strategy-dashboard'
-import { injectGrowthDashboard } from './src/seo-growth-strategy-dashboard-injection'
 import { generateHedgeStrategiesHubHtml } from './src/seo-hedge-strategies'
 import { generateInjuryContingencyHubHtml } from './src/seo-injury-contingency'
 import { generateFreeAgentRankingHubHtml } from './src/seo-free-agent-ranking'
@@ -2161,7 +2108,7 @@ function spaRoutesPlugin() {
       try { const r = generateDistributionAnalytics(distDir); console.log(`[spa-routes] Generated distribution analytics (${r.channelsAnalyzed} channels) for Phase 24.23`) } catch (e) { console.error('[spa-routes] Phase 24.23 failed:', e) }
       try { const r = validateABTestResults(distDir); console.log(`[spa-routes] Validated A/B testing for Phase 25.1`) } catch (e) { console.error('[spa-routes] Phase 25.1 failed:', e) }
       try { const r = injectABTestingValidation(distDir); console.log(`[spa-routes] Injected validation for Phase 25.1`) } catch (e) { console.error('[spa-routes] Phase 25.1i failed:', e) }
-      try { const r = benchmarkPerformance(distDir); console.log(`[spa-routes] Benchmarked performance for Phase 25.2`) } catch (e) { console.error('[spa-routes] Phase 25.2 failed:', e) }
+      try { const r = benchmarkCompetitivePerformance(distDir); console.log(`[spa-routes] Benchmarked performance for Phase 25.2`) } catch (e) { console.error('[spa-routes] Phase 25.2 failed:', e) }
       try { const r = injectPerformanceBenchmarking(distDir); console.log(`[spa-routes] Injected benchmarks for Phase 25.2`) } catch (e) { console.error('[spa-routes] Phase 25.2i failed:', e) }
       try { const r = analyzeCompetitors(distDir); console.log(`[spa-routes] Analyzed competitors for Phase 25.3`) } catch (e) { console.error('[spa-routes] Phase 25.3 failed:', e) }
       try { const r = injectCompetitiveBenchmarking(distDir); console.log(`[spa-routes] Injected competitive for Phase 25.3`) } catch (e) { console.error('[spa-routes] Phase 25.3i failed:', e) }
@@ -2183,14 +2130,14 @@ function spaRoutesPlugin() {
       try { const r = injectTrendDetection(distDir); console.log(`[spa-routes] Injected trends for Phase 25.11`) } catch (e) { console.error('[spa-routes] Phase 25.11i failed:', e) }
       try { const r = detectAnomalies(distDir); console.log(`[spa-routes] Detected anomalies for Phase 25.12`) } catch (e) { console.error('[spa-routes] Phase 25.12 failed:', e) }
       try { const r = injectAnomalyDetection(distDir); console.log(`[spa-routes] Injected anomalies for Phase 25.12`) } catch (e) { console.error('[spa-routes] Phase 25.12i failed:', e) }
-      try { const r = optimizeVoiceCommerce(distDir); console.log(`[spa-routes] Optimized voice commerce for Phase 25.13`) } catch (e) { console.error('[spa-routes] Phase 25.13 failed:', e) }
+      try { const r = optimizeVoiceCommerceIntegration(distDir); console.log(`[spa-routes] Optimized voice commerce for Phase 25.13`) } catch (e) { console.error('[spa-routes] Phase 25.13 failed:', e) }
       try { const r = injectVoiceCommerceOptimization(distDir); console.log(`[spa-routes] Injected voice commerce for Phase 25.13`) } catch (e) { console.error('[spa-routes] Phase 25.13i failed:', e) }
       try { const r = optimizeVisualSearch(distDir); console.log(`[spa-routes] Optimized visual search for Phase 25.14`) } catch (e) { console.error('[spa-routes] Phase 25.14 failed:', e) }
       try { const r = injectVisualSearchOptimization(distDir); console.log(`[spa-routes] Injected visual search for Phase 25.14`) } catch (e) { console.error('[spa-routes] Phase 25.14i failed:', e) }
       try { const r = generateAIRecommendations(distDir); console.log(`[spa-routes] Generated AI recommendations for Phase 25.15`) } catch (e) { console.error('[spa-routes] Phase 25.15 failed:', e) }
       try { const r = injectAIRecommendations(distDir); console.log(`[spa-routes] Injected AI for Phase 25.15`) } catch (e) { console.error('[spa-routes] Phase 25.15i failed:', e) }
       try { const r = generatePredictiveAnalytics(distDir); console.log(`[spa-routes] Generated predictive for Phase 25.16`) } catch (e) { console.error('[spa-routes] Phase 25.16 failed:', e) }
-      try { const r = injectPredictiveAnalytics(distDir); console.log(`[spa-routes] Injected predictive for Phase 25.16`) } catch (e) { console.error('[spa-routes] Phase 25.16i failed:', e) }
+      try { const r = injectPredictiveAnalyticsEngine(distDir); console.log(`[spa-routes] Injected predictive for Phase 25.16`) } catch (e) { console.error('[spa-routes] Phase 25.16i failed:', e) }
       try { const r = detectEmergingQueries(distDir); console.log(`[spa-routes] Detected emerging for Phase 25.17`) } catch (e) { console.error('[spa-routes] Phase 25.17 failed:', e) }
       try { const r = injectEmergingQueries(distDir); console.log(`[spa-routes] Injected emerging for Phase 25.17`) } catch (e) { console.error('[spa-routes] Phase 25.17i failed:', e) }
       try { const r = prepareNextGenSEO(distDir); console.log(`[spa-routes] Prepared next-gen SEO for Phase 25.18`) } catch (e) { console.error('[spa-routes] Phase 25.18 failed:', e) }
@@ -2255,7 +2202,7 @@ function spaRoutesPlugin() {
       try { const r = injectSecurityAudit(distDir); console.log(`[spa-routes] Injected security audit for Phase 26.19`) } catch (e) { console.error('[spa-routes] Phase 26.19i failed:', e) }
       // Phase 26.20 - Privacy Compliance
       try { const r = verifyCompliance(distDir); console.log(`[spa-routes] Verified privacy compliance for Phase 26.20`) } catch (e) { console.error('[spa-routes] Phase 26.20 failed:', e) }
-      try { const r = injectPrivacyCompliance(distDir); console.log(`[spa-routes] Injected privacy compliance for Phase 26.20`) } catch (e) { console.error('[spa-routes] Phase 26.20i failed:', e) }
+      try { const r = injectGDPRPrivacyCompliance(distDir); console.log(`[spa-routes] Injected privacy compliance for Phase 26.20`) } catch (e) { console.error('[spa-routes] Phase 26.20i failed:', e) }
       // Phase 26.21 - Bot Protection
       try { const r = configureBotProtection(distDir); console.log(`[spa-routes] Configured bot protection for Phase 26.21`) } catch (e) { console.error('[spa-routes] Phase 26.21 failed:', e) }
       try { const r = injectBotProtection(distDir); console.log(`[spa-routes] Injected bot protection for Phase 26.21`) } catch (e) { console.error('[spa-routes] Phase 26.21i failed:', e) }
