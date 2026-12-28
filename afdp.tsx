@@ -303,30 +303,11 @@ function getNFLWeekForDate(date:Date=new Date()):number{
   var weeksSinceStart=Math.floor((date.getTime()-nflSeasonStart.getTime())/(7*24*60*60*1000));
   return Math.max(1,Math.min(18,weeksSinceStart+1));
 }
-async function fetchHistoricalPropResults(token:string|undefined,week:number,season:number=2026):Promise<any[]>{
-  if(!token)return[];
-  try{
-    var r=await fetch(EDGE_URL+"/fetch-grade-props",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({week:week,season:season})});
-    if(!r.ok)return[];
-    var data=await r.json();
-    return data.results||[];
-  }catch(e){
-    console.error("[Vegas] fetchHistoricalPropResults error:",e);
-    return[];
-  }
-}
-async function fetchHistoricalPropsForUI(week:number):Promise<{props:any[],results:any}>{
-  if(!user?.token)return {props:[],results:{}};
-  try{
-    var url=EDGE_URL+"/fetch-grade-props";
-    var r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+user.token},body:JSON.stringify({week:week,season:2026,fetch_only:true})});
-    if(!r.ok)return {props:[],results:{}};
-    var data=await r.json();
-    return {props:data.props||[],results:data.results||{}};
-  }catch(e){
-    console.error("[Player Props] Error fetching week "+week+" props:",e);
-    return {props:[],results:{}};
-  }
+async function fetchHistoricalPropsForUI(token:string,week:number,season:number):Promise<{props:any[],results:any[],possibly_truncated?:boolean}>{
+  if(!token)throw Error("Sign in to view historical props.");
+  const data=await callEdgeFn("fetch-grade-props",{week,season,fetch_only:true},token);
+  if(!Array.isArray(data?.props)||!Array.isArray(data?.results))throw Error("Historical props unavailable.");
+  return data;
 }
 function buildHardcodedOdds():{[t:string]:{spread:number|null,total:number|null,opp:string|null}}{var r:{[t:string]:{spread:number|null,total:number|null,opp:string}}={};WEEKLY_LINES.forEach(function(g){r[g[0]]={spread:g[2],total:g[3],opp:g[1]};r[g[1]]={spread:-g[2],total:g[3],opp:g[0]};});return r;}
 // fetchOdds calls the server-side fetch-odds Edge Function (never the provider directly).
@@ -360,7 +341,6 @@ async function fetchVegasOdds(token:string|undefined,forceRefresh:boolean=false)
 }
 async function fetchOdds():Promise<{odds:{[t:string]:{spread:number|null,total:number|null,opp:string}},source:string,fetchedAt:string,stale:boolean}>{
   return fetchVegasOdds(undefined);
-async function triggerPropGrading(token:string|undefined,week:number,season:number=2026):Promise<void>{  if(!token)return;  try{    setPropGradingInProgress=true;    await fetch(EDGE_URL+"/fetch-grade-props",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({week:week,season:season,grade:true})});    var results=await fetchHistoricalPropResults(token,week,season);    setHistoricalPropResults=results;  }catch(e){    console.error("[Vegas] triggerPropGrading error:",e);  }finally{    setPropGradingInProgress=false;  }}
 }
 function getGameScript(team:string,odds:{[t:string]:{spread:number|null,total:number|null,opp:string}}|null):{spread:number|null,total:number|null,script:string,label:string,color:string,opp:string}|null{
   if(!odds)return null;
@@ -3084,11 +3064,11 @@ export default function App(){
   var [newsPos,setNewsPos]=useState("All");
   var [counterOffer,setCounterOffer]=useState<any>(null);
   var [aiSuggestions,setAiSuggestions]=useState("");
-  var historicalPropResults:any = {}; // Vegas pipeline state
-  var setPropGradingInProgress:any = null; // Vegas pipeline state
+  var [historicalPropResults,updateHistoricalProps]=useState<Record<number,any>>({});
+  var [propGradingInProgress,updatePropLoading]=useState<Record<number,boolean>>({});
   var [valueTrendsPos,setValueTrendsPos]=useState("QB");
-  var setHistoricalPropResults:any = null; // Vegas pipeline setter
-  var propGradingInProgress:any = {}; // Vegas pipeline state
+  var [historicalPropErrors,setHistoricalPropErrors]=useState<Record<number,string>>({});
+
   var [trendingFilter,setTrendingFilter]=useState("all");
   var [trendingPosFilter,setTrendingPosFilter]=useState("All");
   var [marketFilter,setMarketFilter]=useState("buylow");
@@ -3199,6 +3179,12 @@ export default function App(){
   var T=darkMode?DARK:LIGHT;
   var isPro = user && (user.plan === "pro" || user.plan === "elite");
   function PaywallCard(feature:FeatureKey){const copy=getFeaturePaywallCopy(feature);return React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:12,padding:24,textAlign:"center"}},React.createElement("h3",{style:{color:T.purpleLight,marginBottom:12}},user?copy.title:"Sign in to access "+(feature==="trade_analyzer_limit"?"AI analysis":copy.title.replace(" is a Pro Feature",""))),React.createElement("p",{style:{color:T.textSub,marginBottom:16}},copy.description),React.createElement("button",{onClick:function(){if(user){setReportSubTab("upgrade");setTab("reports");}else{setAuthMode("signup");setShowAuth(true);}},style:{background:T.purple,color:"#fff",padding:"12px 24px",borderRadius:8,border:"none",fontWeight:700,cursor:"pointer"}},user?copy.cta:"Create Account"),!user&&React.createElement("button",{onClick:function(){setAuthMode("signin");setShowAuth(true);},style:{background:"transparent",color:T.purpleLight,padding:"12px 16px",border:"none",cursor:"pointer"}},"Sign In"));}
+  useEffect(function(){
+    if(rankSubTab!=="vegas"||vegasSubTab!=="history"||!user?.token||!isPro)return;
+    let cancelled=false;const week=selectedHistoryWeek;updatePropLoading(v=>({...v,[week]:true}));setHistoricalPropErrors(v=>({...v,[week]:""}));
+    fetchHistoricalPropsForUI(user.token,week,2026).then(data=>{if(!cancelled)updateHistoricalProps(v=>({...v,[week]:data}));}).catch(e=>{if(!cancelled)setHistoricalPropErrors(v=>({...v,[week]:e.message||"Historical props unavailable."}));}).finally(()=>{if(!cancelled)updatePropLoading(v=>({...v,[week]:false}));});
+    return ()=>{cancelled=true;};
+  },[rankSubTab,vegasSubTab,selectedHistoryWeek,user?.token,isPro]);
   var isDynasty=leagueType==="Dynasty";
   var isSF=sfMode;
   var sKey=isDynasty?"PPR":(format==="Half"?"Half":(format==="Standard"?"Standard":"PPR"));
@@ -3331,7 +3317,7 @@ export default function App(){
 
   async function analyzeTrade(){
           if((tradeA.length===0&&faabA<=0)||(tradeB.length===0&&faabB<=0))return;
-          if(!user?.token||(!isPro&&(tradeQuota.loading||tradeQuota.error||tradeQuota.remaining_count<=0))){setAnalyzed(true);setAiAnalysis(!user?.token?"Sign in to request AI analysis.":tradeQuota.loading?"AI quota is loading. Try again shortly.":tradeQuota.error?"AI quota is unavailable. Retry after refreshing.":"Daily AI quota reached.");setTradeSaved(false);setPollVote(null);setPollResults(null);return;}
+          if(!user?.token||(!isPro&&(tradeQuota.loading||tradeQuota.error||tradeQuota.remaining_count<=0))){setAnalyzed(true);setAiAnalysis(!user?.token?"Sign in to request AI analysis.":tradeQuota.loading?"AI quota is loading. Try again shortly.":tradeQuota.error?"AI quota is unavailable. Retry after refreshing.":"Lifetime AI trade limit reached.");setTradeSaved(false);setPollVote(null);setPollResults(null);return;}
           var tCtx=tradeContext;
           var currentPayloadKey=getPayloadKey(tradeA,tradeB,tvA,tvB,scoring,tCtx.posImpact,tCtx.ageA.avg!=null||tCtx.ageB.avg!=null?{avgA:tCtx.ageA.avg,avgB:tCtx.ageB.avg}:undefined,tCtx.draftCap.sent.length>0||tCtx.draftCap.received.length>0?{valSent:tCtx.draftCap.valSent,valReceived:tCtx.draftCap.valReceived,net:tCtx.draftCap.net}:undefined,tCtx.rosterImpact?{side:tCtx.rosterImpact.side,team:tCtx.rosterImpact.team,valDelta:tCtx.rosterImpact.delta,lineupDelta:tCtx.rosterImpact.lnA&&tCtx.rosterImpact.lnB?tCtx.rosterImpact.lnA.sv-tCtx.rosterImpact.lnB.sv:null}:undefined,tCtx.warnings.length>0?tCtx.warnings:undefined,tCtx.fmtNotes.length>0?tCtx.fmtNotes:undefined);
           var shouldGenerateNewId=!pendingRequestRef.current.requestId||pendingRequestRef.current.payloadKey!==currentPayloadKey;
@@ -3340,7 +3326,7 @@ export default function App(){
           setAnalyzed(true);setAiAnalysis("Analyzing...");setTradeSaved(false);setPollVote(null);setPollResults(null);
           try{
             var aiRes=await callEdgeFn("analyze-trade",{requestId:requestId,sideA:tradeA.map(function(p){return{name:p.name,pos:p.pos,age:p.age,val:p.tradeVal||0};}),sideB:tradeB.map(function(p){return{name:p.name,pos:p.pos,age:p.age,val:p.tradeVal||0};}),tvA,tvB,scoring,posImpact:tCtx.posImpact,ageContext:tCtx.ageA.avg!=null||tCtx.ageB.avg!=null?{avgA:tCtx.ageA.avg,avgB:tCtx.ageB.avg}:undefined,draftCapital:tCtx.draftCap.sent.length>0||tCtx.draftCap.received.length>0?{valSent:tCtx.draftCap.valSent,valReceived:tCtx.draftCap.valReceived,net:tCtx.draftCap.net}:undefined,rosterFit:tCtx.rosterImpact?{side:tCtx.rosterImpact.side,team:tCtx.rosterImpact.team,valDelta:tCtx.rosterImpact.delta,lineupDelta:tCtx.rosterImpact.lnA&&tCtx.rosterImpact.lnB?tCtx.rosterImpact.lnA.sv-tCtx.rosterImpact.lnB.sv:null}:undefined,warnings:tCtx.warnings.length>0?tCtx.warnings:undefined,formatNotes:tCtx.fmtNotes.length>0?tCtx.fmtNotes:undefined},user?.token);
-            if(aiRes?.code){if(aiRes.code==="daily_limit_reached"){setTradeQuota({...tradeQuota,remaining_count:0});setAiAnalysis("Daily quota reached - upgrade to Pro for unlimited");pendingRequestRef.current.requestId=null;pendingRequestRef.current.payloadKey=null;}else if(aiRes.code==="request_in_progress"){setAiAnalysis("Analysis in progress - please wait...");}else if(aiRes.code==="request_id_conflict"){pendingRequestRef.current.requestId=null;pendingRequestRef.current.payloadKey=null;setAiAnalysis("Request conflict - please try again");}else{setAiAnalysis("Analysis failed - please try again");pendingRequestRef.current.requestId=null;pendingRequestRef.current.payloadKey=null;}}else if(aiRes?.quota){setTradeQuota({...aiRes.quota,loading:false,error:null});}
+            if(aiRes?.code){if((aiRes.code==="lifetime_limit_reached"||aiRes.code==="daily_limit_reached")){setTradeQuota({...tradeQuota,remaining_count:0});setAiAnalysis("Lifetime AI trade limit reached - upgrade to Pro for unlimited");pendingRequestRef.current.requestId=null;pendingRequestRef.current.payloadKey=null;}else if(aiRes.code==="request_in_progress"){setAiAnalysis("Analysis in progress - please wait...");}else if(aiRes.code==="request_id_conflict"){pendingRequestRef.current.requestId=null;pendingRequestRef.current.payloadKey=null;setAiAnalysis("Request conflict - please try again");}else{setAiAnalysis("Analysis failed - please try again");pendingRequestRef.current.requestId=null;pendingRequestRef.current.payloadKey=null;}}else if(aiRes?.quota){setTradeQuota({...aiRes.quota,loading:false,error:null});}
             if(aiRes?._replayed){setAiAnalysis(aiRes.analysis||"Analysis unavailable");pendingRequestRef.current.requestId=null;pendingRequestRef.current.payloadKey=null;}else if(aiRes?.analysis){setAiAnalysis(aiRes.analysis);pendingRequestRef.current.requestId=null;pendingRequestRef.current.payloadKey=null;}
           }catch(e){
             setAiAnalysis("Analysis failed - please try again");
@@ -3553,13 +3539,12 @@ export default function App(){
           var pm={};
           Object.keys(data).forEach(function(pid){
             var s=data[pid]||{};
-            if(s.pts_ppr||s.pts_half_ppr||s.pts_std){
-              pm[pid]={ppr:+(s.pts_ppr||0).toFixed(1),half:+(s.pts_half_ppr||0).toFixed(1),std:+(s.pts_std||0).toFixed(1)};
-            }
+            var valid=v=>typeof v==="number"&&Number.isFinite(v)&&v>=0;
+            var row={};if(valid(s.pts_ppr))row.ppr=s.pts_ppr;if(valid(s.pts_half_ppr))row.half=s.pts_half_ppr;if(valid(s.pts_std))row.std=s.pts_std;
+            if(Object.keys(row).length)pm[pid]=row;
           });
           var payload={map:pm,week:week,season:season,ts:Date.now()};
-          try{localStorage.setItem('fdp_lp_v1',JSON.stringify(payload));}catch(e){}
-          setLiveProj(payload);
+          if(Object.keys(pm).length){try{localStorage.setItem('fdp_lp_v1',JSON.stringify(payload));}catch(e){}setLiveProj(payload);}else{setLiveProj(null);try{localStorage.removeItem('fdp_lp_v1');}catch(e){}}
         }
         setLiveProjLoading(false);
       });
@@ -8529,8 +8514,8 @@ export default function App(){
                 var isFinal=result!==null;
                 var actualTotal=isFinal?(homeScore as number)+(awayScore as number):0;
                 var actualMargin=isFinal?(homeScore as number)-(awayScore as number):0;
-                var spreadCover=isFinal?(actualMargin+spread>0?"HOME":actualMargin+spread<0?"AWAY":"PUSH"):"";
-                var ouResult=isFinal?(actualTotal>total?"OVER":actualTotal<total?"UNDER":"PUSH"):"";
+                var spreadCover=isFinal&&typeof spread==="number"?(actualMargin+spread>0?"HOME":actualMargin+spread<0?"AWAY":"PUSH"):"";
+                var ouResult=isFinal&&typeof total==="number"?(actualTotal>total?"OVER":actualTotal<total?"UNDER":"PUSH"):"";
                 return{home,away,spread,total,homeScore,awayScore,isFinal,actualTotal,spreadCover,ouResult};
               });
               var totalGames=pwGames.length;
@@ -8547,16 +8532,24 @@ export default function App(){
                 React.createElement("div",{style:{display:"flex",gap:8,marginBottom:12}},
                   React.createElement("div",{style:{flex:1,background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"10px 12px",textAlign:"center"}},
                     React.createElement("div",{style:{fontSize:9,color:T.textDim,fontWeight:700,letterSpacing:0.5,marginBottom:3}},"FAVORITES"),
-                    React.createElement("div",{style:{fontWeight:900,fontSize:18,color:"#22c55e"}},favCovers+"-"+(totalGames-favCovers))
+                    React.createElement("div",{style:{fontWeight:900,fontSize:18,color:"#22c55e"}},favCovers+"-"+dogCovers)
                   ),
                   React.createElement("div",{style:{flex:1,background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"10px 12px",textAlign:"center"}},
                     React.createElement("div",{style:{fontSize:9,color:T.textDim,fontWeight:700,letterSpacing:0.5,marginBottom:3}},"DOGS"),
-                    React.createElement("div",{style:{fontWeight:900,fontSize:18,color:"#f87171"}},dogCovers+"-"+(totalGames-dogCovers))
+                    React.createElement("div",{style:{fontWeight:900,fontSize:18,color:"#f87171"}},dogCovers+"-"+favCovers)
                   ),
                   React.createElement("div",{style:{flex:1,background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"10px 12px",textAlign:"center"}},
                     React.createElement("div",{style:{fontSize:9,color:T.textDim,fontWeight:700,letterSpacing:0.5,marginBottom:3}},"O/U"),
                     React.createElement("div",{style:{fontWeight:900,fontSize:18,color:"#f59e0b"}},overs+"O / "+unders+"U")
                   )
+                ),
+                React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:12,marginBottom:12}},
+                  React.createElement("div",{style:{fontWeight:800,marginBottom:8}},"Historical player props"),
+                  propGradingInProgress[pw.week]?React.createElement("div",null,"Loading historical results…"):historicalPropErrors[pw.week]?React.createElement("div",{role:"alert",style:{color:T.red}},historicalPropErrors[pw.week]):(function(){
+                    const data=historicalPropResults[pw.week];if(!data?.props?.length)return React.createElement("div",{style:{color:T.textSub}},"No stored props available for this week.");
+                    const byId=new Map(data.results.map(r=>[String(r.prop_id),r]));
+                    return React.createElement(React.Fragment,null,React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:6}},"Stored results; legacy grades have not been independently revalidated."+(data.possibly_truncated?" Results may be incomplete.":"")),data.props.map(p=>{const result=byId.get(String(p.id));return React.createElement("div",{key:p.id,style:{display:"flex",justifyContent:"space-between",gap:8,padding:"7px 0",borderBottom:"1px solid "+T.border,fontSize:11}},React.createElement("span",null,p.player_name+" · "+p.market_key+" · "+p.line),React.createElement("span",null,result?String(result.grade)+" · "+String(result.actual_value):"Ungraded"));}));
+                  })()
                 ),
                 // Game cards
                 // Check if props already loaded or currently loading
