@@ -22,9 +22,9 @@ jobs:
         with:
           node-version: 22.19.0
           cache: npm
-      - run: npm install
+      - run: npm ci
       - run: npm run typecheck
-      - run: timeout 180 npm run test:run || true
+      - run: npm run test:run -- --maxWorkers=2 --minWorkers=1
         env:
           NODE_OPTIONS: --max-old-space-size=12288 --max-semi-space-size=4096
       - run: npm run build
@@ -32,6 +32,8 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           VITE_EDGE_FUNCTIONS_URL: ${{ secrets.VITE_EDGE_FUNCTIONS_URL }}
+          VITE_AUTHORIZED_SLEEPER_API_BASE: ${{ vars.VITE_AUTHORIZED_SLEEPER_API_BASE }}
+          VITE_AUTHORIZED_ESPN_PROXY_URL: ${{ vars.VITE_AUTHORIZED_ESPN_PROXY_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
