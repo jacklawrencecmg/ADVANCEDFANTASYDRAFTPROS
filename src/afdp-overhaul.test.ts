@@ -38,3 +38,14 @@ describe("league connectivity",()=>{
    expect(()=>manualTeams("Fake",players)).toThrow("Unmatched");
  });
 });
+
+import {fetchEspnPublicLeague,normalizeEspnTeams} from "./league-import";
+describe("authorized ESPN public league adapter",()=>{
+ it("does not send private cookies and resolves imported roster entries",async()=>{
+   let sent:any;
+   const payload={teams:[{id:3,name:"Team",roster:{entries:[{playerPoolEntry:{player:{fullName:"QB One"}}}]},record:{overall:{wins:2,losses:1}}}]};
+   const data=await fetchEspnPublicLeague("123","2026","https://example.test",async(_url,init)=>{sent=JSON.parse(String(init?.body));return new Response(JSON.stringify(payload));});
+   expect(sent).toEqual({leagueId:"123",year:"2026"});
+   expect(normalizeEspnTeams(data,players)[0].players[0].name).toBe("QB One");
+ });
+});
