@@ -103,11 +103,17 @@ export function simulateRosterTrade(teams:any[]|null,ownerIdx:number|null,a:Play
  const all=aa.concat(bb);
  if(new Set(all.map(key)).size!==all.length)return unavailable("Duplicate player assets prevent roster simulation.");
  const isMine=(players:Player[])=>players.length>0&&players.every(p=>owned.has(key(p)));
+ const describeMissing=(players:Player[])=>players.map(p=>{const other=teams.find((t,i)=>i!==ownerIdx&&t.players.some(q=>key(q)===key(p)));return p.name+(other?" (on another roster: "+other.name+")":" (not on any imported roster)");}).join(", ");
  const side=isMine(aa)&&bb.every(p=>!owned.has(key(p)))?"A":isMine(bb)&&aa.every(p=>!owned.has(key(p)))?"B":null;
- if(!side)return unavailable("Cannot confirm which side belongs to your connected roster.");
+ if(!side){
+  const aHas=aa.some(p=>owned.has(key(p))),bHas=bb.some(p=>owned.has(key(p)));
+  if(aHas&&bHas)return unavailable("Both sides contain your rostered players; ownership is ambiguous.");
+  if(aHas!==bHas){const invalid=(aHas?aa:bb).filter(p=>!owned.has(key(p)));return unavailable("Some outgoing players are not on your roster: "+describeMissing(invalid)+".");}
+  return unavailable("Cannot confirm which side belongs to your connected roster.");
+ }
  const sent=side==="A"?aa:bb,received=side==="A"?bb:aa;
  const matching=teams.map((t,i)=>({t,i})).filter(({t,i})=>i!==ownerIdx&&received.length>0&&received.every(p=>t.players.some(q=>key(q)===key(p))));
- if(matching.length!==1)return unavailable("Cannot confirm all received players belong to one opposing roster.");
+ if(matching.length!==1)return unavailable("Cannot confirm all received players belong to one opposing roster: "+describeMissing(received)+".");
  const partner=matching[0];const sentKeys=new Set(sent.map(key)),receivedKeys=new Set(received.map(key));
  const outgoing:Player[]=user.players.filter(p=>sentKeys.has(key(p)));
  const incoming:Player[]=partner.t.players.filter(p=>receivedKeys.has(key(p)));

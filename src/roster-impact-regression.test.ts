@@ -9,7 +9,7 @@ describe('Roster Impact Regression Tests', () => {
     expect(afdpSrc).toContain('var rosterImpact=simulation.impact;');
     const logic=readFileSync(resolve(__dirname,'./league-import.ts'),'utf-8');
     expect(logic).toContain('impact:null,userSide:null');
-    expect(logic).toContain('if(!side)return unavailable(');
+    expect(logic).toContain('if(!side){');
     // Ensure the old incomplete object initialization is removed
     expect(afdpSrc).not.toContain('var rosterImpact={ownr:[],lnA:null,lnB:null};');
   });
