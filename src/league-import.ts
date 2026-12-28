@@ -1,12 +1,12 @@
 import {computeTeamPosValues,computePosRanksForTeams,computeOptimalLineupFromSlots} from "./logic";
 type Player={name:string;pos:string;tradeVal?:number;age?:number;[k:string]:any};
 type Fetcher=typeof fetch;
-export function normalizeName(name:string){return name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g,"");}
+export function normalizeName(name:string){return name.toLowerCase().normalize("NFKD").replace(/\s+(jr\.?|sr\.?|ii|iii|iv)$/i,"").replace(/[^a-z0-9]/g,"");}
 export function resolvePlayer(name:string,players:Player[]){const matches=players.filter(p=>normalizeName(p.name)===normalizeName(name));return matches.length===1?matches[0]:null;}
 export function sleeperPlayerMap(players:Player[],db:Record<string,any>,known:Record<string,string>){
  const out:Record<string,Player>={}; const names=new Map<string,Player|null>(); for(const p of players){const k=normalizeName(p.name);names.set(k,names.has(k)?null:p);}
- for(const p of players){const id=known[p.name];if(id)out[id]=p;}
- for(const [id,p] of Object.entries(db||{})){if(out[id])continue;const name=p.full_name||p.name||[p.first_name,p.last_name].filter(Boolean).join(" ");const match=names.get(normalizeName(name));if(match)out[id]=match;else if(name)out[id]={name,pos:p.position||"?",team:p.team||"—",age:p.age||0,tradeVal:0,unvalued:true};}
+ for(const p of players){const id=known[p.name];if(id&&!db?.[id])out[id]=p;}
+ for(const [id,p] of Object.entries(db||{})){if(out[id])continue;const name=p.full_name||p.name||[p.first_name,p.last_name].filter(Boolean).join(" ");const match=names.get(normalizeName(name))||(p.position==="DEF"?players.find(x=>x.pos==="DST"&&x.team===p.team):null);if(match)out[id]=match.valuationStatus==="unavailable"?{...match,unvalued:true}:match;else if(name)out[id]={name,pos:p.position||"?",team:p.team||"—",age:p.age||0,tradeVal:0,unvalued:true};}
  return out;
 }
 export function manualTeams(text:string,players:Player[]){
@@ -23,9 +23,11 @@ export function manualTeams(text:string,players:Player[]){
 }
 export function parseSleeperInput(input:string){const s=input.trim();if(/^\d{5,25}$/.test(s))return {id:s};if(/^https:\/\//i.test(s)){const u=new URL(s);if(!["sleeper.com","www.sleeper.com","sleeper.app","www.sleeper.app"].includes(u.hostname))throw Error("Enter a valid Sleeper league URL.");const m=u.pathname.match(/\/(?:leagues?|league)\/(\d{5,25})(?:\/|$)/);if(!m)throw Error("Sleeper URL does not contain a league ID.");return {id:m[1]};}if(!/^[a-zA-Z0-9_.-]{1,80}$/.test(s))throw Error("Enter a Sleeper username, league ID or league URL.");return {username:s};}
 export async function providerJson(base:string,path:string,request:Fetcher=fetch){const res=await request(base.replace(/\/$/,"")+path,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(15000)});if(!res.ok)throw Error("Provider returned HTTP "+res.status);const data=await res.json();if(data==null)throw Error("Provider returned no data.");return data;}
+const dbCache=new Map<string,{at:number;data:Record<string,any>}>();
 export async function fetchSleeperLeague(id:string,base:string,request:Fetcher=fetch){
  if(!/^\d{5,25}$/.test(id))throw Error("Invalid Sleeper league ID.");
- const [league,rosters,users,db]=await Promise.all(["/league/"+id,"/league/"+id+"/rosters","/league/"+id+"/users","/players/nfl"].map(p=>providerJson(base,p,request)));
+ const cached=request===fetch?dbCache.get(base):null;const dbPromise=cached&&Date.now()-cached.at<86400000?Promise.resolve(cached.data):providerJson(base,"/players/nfl",request).then(data=>{if(request===fetch&&data&&!Array.isArray(data))dbCache.set(base,{at:Date.now(),data});return data;});
+ const [league,rosters,users,db]=await Promise.all([...["/league/"+id,"/league/"+id+"/rosters","/league/"+id+"/users"].map(p=>providerJson(base,p,request)),dbPromise]);
  if(league.league_id!==id||league.sport!=="nfl"||!Array.isArray(rosters)||!rosters.length||!Array.isArray(users)||!db||Array.isArray(db))throw Error("Incomplete NFL league response.");
  return {league,rosters,users,db};
 }
@@ -41,4 +43,22 @@ export function leagueMetrics(teams:any[],positions:string[]|null){
  for(const row of rows)row.overallRank=1+rows.filter(t=>t.totalVal>row.totalVal).length;
  const posRanks=computePosRanksForTeams(rows.map(t=>t.posVal));const avg={posVal:Object.fromEntries(["QB","RB","WR","TE"].map(p=>[p,rows.reduce((s,t)=>s+t.posVal[p],0)/n])),starterVal:hasSlotData?rows.reduce((s,t)=>s+t.starterVal,0)/n:null,benchVal:hasSlotData?rows.reduce((s,t)=>s+t.benchVal,0)/n:null};
  return {n,teams:rows,posRanks,avg,hasSlotData,totalStarters:hasSlotData?rosterSlots.length:null};
+}
+
+export function normalizeEspnTeams(data:any,players:Player[]){
+ if(!Array.isArray(data?.teams)||!data.teams.length)throw Error("ESPN did not return any teams.");
+ const names=new Map<string,Player|null>();for(const p of players){const k=normalizeName(p.name);names.set(k,names.has(k)?null:p);}
+ return data.teams.map((t:any,idx:number)=>{
+   if(!Array.isArray(t.roster?.entries))throw Error("ESPN roster data incomplete.");
+   const owner=data.members?.find((m:any)=>(t.owners||[]).includes(m.id)||m.id===t.primaryOwner);
+   const roster=t.roster.entries.map((e:any)=>{const player=e.playerPoolEntry?.player;const name=player?.fullName||"Unmatched ESPN ID "+e.playerId;return names.get(normalizeName(name))||{name,pos:"?",tradeVal:0,unvalued:true};});
+   return {idx,ownerId:String(t.id),owner:owner?.displayName||"",name:t.name||[t.location,t.nickname].filter(Boolean).join(" ")||"Team "+t.id,players:roster,wins:t.record?.overall?.wins??null,losses:t.record?.overall?.losses??null,record:t.record?.overall?.wins!=null?t.record.overall.wins+"-"+t.record.overall.losses:"Unknown",pickDetails:[]};
+ });
+}
+export async function fetchEspnPublicLeague(id:string,year:string,endpoint:string,request:Fetcher=fetch){
+ if(!/^\d{1,15}$/.test(id)||!/^20\d{2}$/.test(year))throw Error("Enter a valid ESPN league ID and season.");
+ const res=await request(endpoint,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({leagueId:id,year}),signal:AbortSignal.timeout(15000)});
+ if(!res.ok)throw Error("ESPN provider returned HTTP "+res.status+". Private leagues require authorized access.");
+ const json=await res.json();if(!Array.isArray(json?.teams)||!json.teams.length)throw Error("Incomplete ESPN league response.");
+ return json;
 }
