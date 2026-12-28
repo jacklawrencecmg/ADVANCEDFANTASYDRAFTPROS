@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { createClient } from "@supabase/supabase-js";
-import { tVal as canonicalTradeTotal, computeDynastyTradeVal, computeRedraftTradeVal, REDRAFT_TV_MULT, VALUES_UPDATED_AT, PRODUCT_STATS, formatContextLabel, explainFdpValue, generateTradeCandidates, computeTeamPosValues, computeTeamNeeds, computePosRanksForTeams, computeValueChange, isSnapshotContextSupported, normalizeSnapshotContext, HISTORY_PAGE_SIZE, findComparisonSnapshots, explainValueMovement, formatCalendarDate, formatRelativeTime, leagueFetchedAtKey, deriveProvider, freshnessFetchVerb } from "./src/logic";
+import { tVal as canonicalTradeTotal, computeTradePositionalImpact, computeTradeAgeImpact, computeDynastyTradeVal, computeRedraftTradeVal, REDRAFT_TV_MULT, VALUES_UPDATED_AT, PRODUCT_STATS, formatContextLabel, explainFdpValue, generateTradeCandidates, computeTeamPosValues, computeTeamNeeds, computePosRanksForTeams, computeValueChange, isSnapshotContextSupported, normalizeSnapshotContext, HISTORY_PAGE_SIZE, findComparisonSnapshots, explainValueMovement, formatCalendarDate, formatRelativeTime, leagueFetchedAtKey, deriveProvider, freshnessFetchVerb } from "./src/logic";
 import type { FdpSnapshot } from "./src/logic";
 import type { ValueFactor } from "./src/logic";
 import { canAccessLeagueFeatures, canAccessVegas, canAccessValueHistory, canAccessWhyValueChanged, isPaidTier } from "./src/entitlements";
@@ -37,7 +37,7 @@ function generateRequestId(){return crypto.randomUUID();}
 
 // Prompt 28: Payload key for idempotency lifecycle (frontend only, not security)
 function getPayloadKey(sideA,sideB,tvA,tvB,scoring,posImpact,ageContext,draftCapital,rosterFit,warnings,formatNotes){
-  const key={sideA:sideA.map(p=>({n:p.name,p:p.pos,v:p.val})),sideB:sideB.map(p=>({n:p.name,p:p.pos,v:p.val})),tvA,tvB,scoring:scoring||"PPR Dynasty",posImpact:posImpact?posImpact.map(p=>({p:p.pos,n:p.net})):null,ageContext:ageContext?{a:ageContext.avgA,b:ageContext.avgB}:null,draftCapital:draftCapital?{s:draftCapital.valSent,r:draftCapital.valReceived}:null,rosterFit:rosterFit?{t:rosterFit.team,d:rosterFit.valDelta}:null,warnings:warnings?[...warnings].sort():null,formatNotes:formatNotes?[...formatNotes].sort():null};
+  const key={sideA:sideA.map(p=>({n:p.name,p:p.pos,v:p.val??p.tradeVal??p.est??0})),sideB:sideB.map(p=>({n:p.name,p:p.pos,v:p.val??p.tradeVal??p.est??0})),tvA,tvB,scoring:scoring||"PPR Dynasty",posImpact:posImpact?posImpact.map(p=>({p:p.pos,n:p.net})):null,ageContext:ageContext?{a:ageContext.avgA,b:ageContext.avgB}:null,draftCapital:draftCapital?{s:draftCapital.valSent,r:draftCapital.valReceived}:null,rosterFit:rosterFit?{t:rosterFit.team,d:rosterFit.valDelta}:null,warnings:warnings?[...warnings].sort():null,formatNotes:formatNotes?[...formatNotes].sort():null};
   return JSON.stringify(key);
 }
 
@@ -2085,7 +2085,7 @@ function scarcityLabel(pr,bl){
   if(r<=0.75) return {l:"Available",c:"#10b981"};
   return {l:"Deep",c:"#4b5563"};
 }
-function makePick(pk){var fdpBoost=pk.round<=1?1.05:pk.round<=2?1.03:1.0;var tv=Math.round(pk.est*fdpBoost);return Object.assign({},pk,{pos:"PICK",age:0,pts:tv,vbd:tv,tradeVal:tv,ag:{g:"N/A",c:"#5c5880"},tier:tierLabel(pk.round,"PICK"),scarcity:{l:"—",c:"#5c5880"},auction:tv,ffabVal:tv,rank:999,team:"—"});}
+function makePick(pk){var tv=Math.max(0,Number(pk.est)||0);return Object.assign({},pk,{pos:"PICK",age:0,pts:tv,vbd:tv,tradeVal:tv,ag:{g:"N/A",c:"#5c5880"},tier:tierLabel(pk.round,"PICK"),scarcity:{l:"—",c:"#5c5880"},auction:tv,ffabVal:tv,rank:999,team:"—"});}
 
 var Avatar=React.memo(function Avatar(props){
   var hs=headshot(props.name),pc=POS_COLORS[props.pos]||"#888";
@@ -3122,6 +3122,7 @@ export default function App(){
   var [oddsChecked,setOddsChecked]=useState(false);
   var [tradeHistory,setTradeHistory]=useState(function(){try{var s=localStorage.getItem('fdp_th_v1');return s?JSON.parse(s):[];}catch(e){return [];}});
   var [tradeSaved,setTradeSaved]=useState(false);
+  var [tradeSaveError,setTradeSaveError]=useState("");
   var [aiAnalysis,setAiAnalysis]=useState("");
   var [showShareModal,setShowShareModal]=useState(false);
   var [shareCopied,setShareCopied]=useState(false);
@@ -3262,8 +3263,41 @@ export default function App(){
     return list;
   },[sKey,isSF,tePremium,isDynasty,customPPRVal,liveProj,adminTvMult,idpMode,teams,budget,ffab]);
   var tradePool=rankedPlayers.concat(DRAFT_PICKS.map(makePick));
+  useEffect(function(){
+    const update=(side)=>side.map(p=>tradePool.find(x=>x.name===p.name&&x.pos===p.pos)||p);
+    setTradeA(update);setTradeB(update);
+  },[rankedPlayers]);
+  useEffect(function(){resetTradeResult();},[tradeA,tradeB,faabA,faabB,scoring,budget]);
+  function resetTradeResult(){setAnalyzed(false);setTradeSaved(false);setTradeSaveError("");setAiAnalysis("");setCounterOffer(null);setAiSuggestions("");}
+  function addToTrade(player){if(player?.name)setTradeAddPending(player);}
+  function confirmAddToSide(side){
+    if(!tradeAddPending || (side!=="A"&&side!=="B"))return;
+    var player=tradePool.find(p=>p.name===tradeAddPending.name&&p.pos===tradeAddPending.pos);
+    if(!player){setTradeAddPending(null);return;}
+    if(tradeA.concat(tradeB).some(p=>p.name===player.name&&p.pos===player.pos)){setTradeAddPending(null);return;}
+    (side==="A"?setTradeA:setTradeB)(prev=>prev.concat(player));
+    setTradeAddPending(null);resetTradeResult();setTab("trade");
+  }
+  function savedAsset(p){return {name:p.name,pos:p.pos,age:p.age||0,val:canonicalTradeTotal([p],0,budget)};}
+  function saveCurrentTrade(){
+    if(!analyzed||tradeSaved)return;
+    const entry={id:generateRequestId(),date:new Date().toISOString().slice(0,10),sideA:tradeA.map(savedAsset),sideB:tradeB.map(savedAsset),tvA,tvB,faabA,faabB,scoring,settings:{format,leagueType,sfMode,idpMode,teams,budget,tePremium,customPPRVal}};
+    try{const next=[entry,...tradeHistory];localStorage.setItem("fdp_th_v1",JSON.stringify(next));setTradeHistory(next);setTradeSaved(true);setTradeSaveError("");}
+    catch(e){setTradeSaveError("Trade could not be saved. Check browser storage permissions and try again.");}
+  }
+  function genCounterOffer(){
+    const gap=Math.abs(tvA-tvB),lower=tvA<tvB?"A":"B";
+    const pool=tradePool.filter(p=>!tradeA.concat(tradeB).some(q=>p.name===q.name&&p.pos===q.pos)&&canonicalTradeTotal([p],0,budget)>0);
+    const best=pool.sort((a,b)=>Math.abs(canonicalTradeTotal([a],0,budget)-gap)-Math.abs(canonicalTradeTotal([b],0,budget)-gap))[0];
+    if(!best)return {description:"Team "+lower+" needs approximately "+Math.round(gap).toLocaleString()+" additional value points. No eligible asset is available in the current pool."};
+    return {description:"Example only: Team "+lower+" could offer "+best.name+" to narrow the "+Math.round(gap).toLocaleString()+"-point gap. Confirm ownership, roster needs and availability before proposing.",action:"add",player:best};
+  }
+  function genAiSuggestions(){return "Value-based tip (not AI): "+verdict().sub+". Review positional depth, age, bye weeks, scoring settings, and whether the additional assets fit your roster before accepting.";}
+
   var tradeContext=useMemo(function(){
-    var posImpact=[],avgAgeA=null,avgAgeB=null,aPrime=0,bPrime=0,draftCap={valSent:0,valReceived:0,sent:[],received:[],net:0},picksSent=[],picksRcvd=[],aAged=[],bAged=[];
+    var posImpact=computeTradePositionalImpact(tradeA,tradeB),age=computeTradeAgeImpact(tradeA,tradeB),avgAgeA=age.avgAgeSent,avgAgeB=age.avgAgeReceived,aPrime=age.primeSent,bPrime=age.primeReceived;
+    var picksSent=tradeA.filter(p=>p.pos==="PICK"),picksRcvd=tradeB.filter(p=>p.pos==="PICK"),aAged=tradeA.filter(p=>p.pos!=="PICK"&&p.age>0),bAged=tradeB.filter(p=>p.pos!=="PICK"&&p.age>0);
+    var sentVal=canonicalTradeTotal(picksSent,0,budget),receivedVal=canonicalTradeTotal(picksRcvd,0,budget),draftCap={valSent:sentVal,valReceived:receivedVal,sent:picksSent,received:picksRcvd,net:receivedVal-sentVal};
     var rosterImpact=null;var userSide=null;
     var warnings=[] as string[];
     if(powerRankingTeams&&myTeamIdx!=null&&!userSide){var ut3=powerRankingTeams[myTeamIdx as number];if(ut3&&ut3.players){var uN3=ut3.players.map(function(p){return p.name;});var a3=tradeA.filter(function(p){return p.pos!=="PICK"&&uN3.indexOf(p.name)>=0;}).length;var b3=tradeB.filter(function(p){return p.pos!=="PICK"&&uN3.indexOf(p.name)>=0;}).length;if(a3>0&&b3>0)warnings.push("Both sides contain your rostered players — roster impact cannot be determined. Use the standalone positional and value analysis above.");}}
@@ -3295,8 +3329,32 @@ export default function App(){
     if(isDynasty&&(aAged.length>0||bAged.length>0))fmtNotes.push("Age and draft picks are significant factors in dynasty.");
     if(!isDynasty&&(picksSent.length>0||picksRcvd.length>0))fmtNotes.push("Draft pick values reflect redraft context.");
     return{posImpact:posImpact,ageA:{avg:avgAgeA,count:aAged.length,prime:aPrime},ageB:{avg:avgAgeB,count:bAged.length,prime:bPrime},draftCap:draftCap,rosterImpact:rosterImpact,warnings:warnings,fmtNotes:fmtNotes,userSide:userSide};
-  },[tradeA,tradeB,isSF,isDynasty,tePremium,idpMode,leagueIntel,powerRankingTeams,myTeamIdx]);
+  },[tradeA,tradeB,isSF,isDynasty,tePremium,idpMode,budget,leagueIntel,powerRankingTeams,myTeamIdx]);
 
+  async function analyzeTrade(){
+          if((tradeA.length===0&&faabA<=0)||(tradeB.length===0&&faabB<=0))return;
+          if(!user?.token||(!isPro&&(tradeQuota.loading||tradeQuota.error||tradeQuota.remaining_count<=0))){setAnalyzed(true);setAiAnalysis(!user?.token?"Sign in to request AI analysis.":tradeQuota.loading?"AI quota is loading. Try again shortly.":tradeQuota.error?"AI quota is unavailable. Retry after refreshing.":"Daily AI quota reached.");setTradeSaved(false);setPollVote(null);setPollResults(null);return;}
+          var tCtx=tradeContext;
+          var currentPayloadKey=getPayloadKey(tradeA,tradeB,tvA,tvB,scoring,tCtx.posImpact,tCtx.ageA.avg!=null||tCtx.ageB.avg!=null?{avgA:tCtx.ageA.avg,avgB:tCtx.ageB.avg}:undefined,tCtx.draftCap.sent.length>0||tCtx.draftCap.received.length>0?{valSent:tCtx.draftCap.valSent,valReceived:tCtx.draftCap.valReceived,net:tCtx.draftCap.net}:undefined,tCtx.rosterImpact?{side:tCtx.rosterImpact.side,team:tCtx.rosterImpact.team,valDelta:tCtx.rosterImpact.delta,lineupDelta:tCtx.rosterImpact.lnA&&tCtx.rosterImpact.lnB?tCtx.rosterImpact.lnA.sv-tCtx.rosterImpact.lnB.sv:null}:undefined,tCtx.warnings.length>0?tCtx.warnings:undefined,tCtx.fmtNotes.length>0?tCtx.fmtNotes:undefined);
+          var shouldGenerateNewId=!pendingRequestRef.current.requestId||pendingRequestRef.current.payloadKey!==currentPayloadKey;
+          if(shouldGenerateNewId){pendingRequestRef.current.requestId=generateRequestId();pendingRequestRef.current.payloadKey=currentPayloadKey;}
+          var requestId=pendingRequestRef.current.requestId;
+          setAnalyzed(true);setAiAnalysis("Analyzing...");setTradeSaved(false);setPollVote(null);setPollResults(null);
+          try{
+            var aiRes=await callEdgeFn("analyze-trade",{requestId:requestId,sideA:tradeA.map(function(p){return{name:p.name,pos:p.pos,age:p.age,val:p.tradeVal||0};}),sideB:tradeB.map(function(p){return{name:p.name,pos:p.pos,age:p.age,val:p.tradeVal||0};}),tvA,tvB,scoring,posImpact:tCtx.posImpact,ageContext:tCtx.ageA.avg!=null||tCtx.ageB.avg!=null?{avgA:tCtx.ageA.avg,avgB:tCtx.ageB.avg}:undefined,draftCapital:tCtx.draftCap.sent.length>0||tCtx.draftCap.received.length>0?{valSent:tCtx.draftCap.valSent,valReceived:tCtx.draftCap.valReceived,net:tCtx.draftCap.net}:undefined,rosterFit:tCtx.rosterImpact?{side:tCtx.rosterImpact.side,team:tCtx.rosterImpact.team,valDelta:tCtx.rosterImpact.delta,lineupDelta:tCtx.rosterImpact.lnA&&tCtx.rosterImpact.lnB?tCtx.rosterImpact.lnA.sv-tCtx.rosterImpact.lnB.sv:null}:undefined,warnings:tCtx.warnings.length>0?tCtx.warnings:undefined,formatNotes:tCtx.fmtNotes.length>0?tCtx.fmtNotes:undefined},user?.token);
+            if(aiRes?.code){if(aiRes.code==="daily_limit_reached"){setTradeQuota({...tradeQuota,remaining_count:0});setAiAnalysis("Daily quota reached - upgrade to Pro for unlimited");pendingRequestRef.current.requestId=null;pendingRequestRef.current.payloadKey=null;}else if(aiRes.code==="request_in_progress"){setAiAnalysis("Analysis in progress - please wait...");}else if(aiRes.code==="request_id_conflict"){pendingRequestRef.current.requestId=null;pendingRequestRef.current.payloadKey=null;setAiAnalysis("Request conflict - please try again");}else{setAiAnalysis("Analysis failed - please try again");pendingRequestRef.current.requestId=null;pendingRequestRef.current.payloadKey=null;}}else if(aiRes?.quota){setTradeQuota({...aiRes.quota,loading:false,error:null});}
+            if(aiRes?._replayed){setAiAnalysis(aiRes.analysis||"Analysis unavailable");pendingRequestRef.current.requestId=null;pendingRequestRef.current.payloadKey=null;}else if(aiRes?.analysis){setAiAnalysis(aiRes.analysis);pendingRequestRef.current.requestId=null;pendingRequestRef.current.payloadKey=null;}
+          }catch(e){
+            setAiAnalysis("Analysis failed - please try again");
+          }
+          var device=window.innerWidth>=1024?"desktop":"mobile";
+          var ua=navigator.userAgent.toLowerCase();
+          var platform=ua.includes("iphone")||ua.includes("ipad")?"iOS":ua.includes("android")?"Android":"Web";
+          var geo=await getGeo().catch(function(){return null;});
+          var country=geo?.country||"";var city=geo?.city||"";var region=geo?.region||"";var flag=geo?.flag||"";
+          var cityState=city&&region?city+", "+region:city||region||"";
+          trackEvent("trade_analyzed",{scoring,sideA:tradeA.map(function(x){return x.name;}),sideB:tradeB.map(function(x){return x.name;}),origin:window.location.hash||"#trade",device,platform,country,city:cityState,flag});
+        }
   function downloadGradeCard(team:any){
     try{
       var totalVal=team.totalVal||0;
@@ -4456,32 +4514,7 @@ export default function App(){
           isPro&&React.createElement("div",{style:{fontSize:11,color:T.green}},"Unlimited analyses"),
           (tradeA.length>0||tradeB.length>0)&&React.createElement("button",{onClick:function(){setTradeA([]);setTradeB([]);setFaabA(0);setFaabB(0);setAnalyzed(false);setAiAnalysis("");setCounterOffer(null);setAiSuggestions("");},style:{fontSize:11,color:T.red,background:"none",border:"none",cursor:"pointer",fontWeight:700}},"Clear All")
         ),
-        React.createElement("button",{disabled:(tradeA.length===0&&faabA<=0)||(tradeB.length===0&&faabB<=0),onClick:async function(){
-          if((tradeA.length===0&&faabA<=0)||(tradeB.length===0&&faabB<=0))return;
-          if(!user?.token||(!isPro&&(tradeQuota.loading||tradeQuota.error||tradeQuota.remaining_count<=0))){setAnalyzed(true);setAiAnalysis("");setTradeSaved(false);setPollVote(null);setPollResults(null);return;}
-          var tCtx=tradeContext;
-          var currentPayloadKey=getPayloadKey(tradeA,tradeB,tvA,tvB,scoring,tCtx.posImpact,tCtx.ageA.avg!=null||tCtx.ageB.avg!=null?{avgA:tCtx.ageA.avg,avgB:tCtx.ageB.avg}:undefined,tCtx.draftCap.sent.length>0||tCtx.draftCap.received.length>0?{valSent:tCtx.draftCap.valSent,valReceived:tCtx.draftCap.valReceived,net:tCtx.draftCap.net}:undefined,tCtx.rosterImpact?{side:tCtx.rosterImpact.side,team:tCtx.rosterImpact.team,valDelta:tCtx.rosterImpact.delta,lineupDelta:tCtx.rosterImpact.lnA&&tCtx.rosterImpact.lnB?tCtx.rosterImpact.lnA.sv-tCtx.rosterImpact.lnB.sv:null}:undefined,tCtx.warnings.length>0?tCtx.warnings:undefined,tCtx.fmtNotes.length>0?tCtx.fmtNotes:undefined);
-          var shouldGenerateNewId=!pendingRequestRef.current.requestId||pendingRequestRef.current.payloadKey!==currentPayloadKey;
-          if(shouldGenerateNewId){pendingRequestRef.current.requestId=generateRequestId();pendingRequestRef.current.payloadKey=currentPayloadKey;}
-          var requestId=pendingRequestRef.current.requestId;
-          setAnalyzed(true);setAiAnalysis("Analyzing...");setTradeSaved(false);setPollVote(null);setPollResults(null);
-          try{
-            var aiRes=await callEdgeFn("analyze-trade",{requestId:requestId,sideA:tradeA.map(function(p){return{name:p.name,pos:p.pos,age:p.age,val:p.tradeVal||0};}),sideB:tradeB.map(function(p){return{name:p.name,pos:p.pos,age:p.age,val:p.tradeVal||0};}),tvA,tvB,scoring,posImpact:tCtx.posImpact,ageContext:tCtx.ageA.avg!=null||tCtx.ageB.avg!=null?{avgA:tCtx.ageA.avg,avgB:tCtx.ageB.avg}:undefined,draftCapital:tCtx.draftCap.sent.length>0||tCtx.draftCap.received.length>0?{valSent:tCtx.draftCap.valSent,valReceived:tCtx.draftCap.valReceived,net:tCtx.draftCap.net}:undefined,rosterFit:tCtx.rosterImpact?{side:tCtx.rosterImpact.side,team:tCtx.rosterImpact.team,valDelta:tCtx.rosterImpact.delta,lineupDelta:tCtx.rosterImpact.lnA&&tCtx.rosterImpact.lnB?tCtx.rosterImpact.lnA.sv-tCtx.rosterImpact.lnB.sv:null}:undefined,warnings:tCtx.warnings.length>0?tCtx.warnings:undefined,formatNotes:tCtx.fmtNotes.length>0?tCtx.fmtNotes:undefined},user?.token);
-            if(aiRes?.code){if(aiRes.code==="daily_limit_reached"){setTradeQuota({...tradeQuota,remaining_count:0});setAiAnalysis("Daily quota reached - upgrade to Pro for unlimited");pendingRequestRef.current.requestId=null;pendingRequestRef.current.payloadKey=null;}else if(aiRes.code==="request_in_progress"){setAiAnalysis("Analysis in progress - please wait...");}else if(aiRes.code==="request_id_conflict"){pendingRequestRef.current.requestId=null;pendingRequestRef.current.payloadKey=null;setAiAnalysis("Request conflict - please try again");}else{setAiAnalysis("Analysis failed - please try again");pendingRequestRef.current.requestId=null;pendingRequestRef.current.payloadKey=null;}}else if(aiRes?.quota){setTradeQuota({...aiRes.quota,loading:false,error:null});}
-            if(aiRes?._replayed){setAiAnalysis(aiRes.analysis||"Analysis unavailable");pendingRequestRef.current.requestId=null;pendingRequestRef.current.payloadKey=null;}else if(aiRes?.analysis){setAiAnalysis(aiRes.analysis);pendingRequestRef.current.requestId=null;pendingRequestRef.current.payloadKey=null;}
-          }catch(e){
-            setAiAnalysis("Analysis failed - please try again");
-            pendingRequestRef.current.requestId=null;
-            pendingRequestRef.current.payloadKey=null;
-          }
-          var device=window.innerWidth>=1024?"desktop":"mobile";
-          var ua=navigator.userAgent.toLowerCase();
-          var platform=ua.includes("iphone")||ua.includes("ipad")?"iOS":ua.includes("android")?"Android":"Web";
-          var geo=await getGeo().catch(function(){return null;});
-          var country=geo?.country||"";var city=geo?.city||"";var region=geo?.region||"";var flag=geo?.flag||"";
-          var cityState=city&&region?city+", "+region:city||region||"";
-          trackEvent("trade_analyzed",{scoring,sideA:tradeA.map(function(x){return x.name;}),sideB:tradeB.map(function(x){return x.name;}),origin:window.location.hash||"#trade",device,platform,country,city:cityState,flag});
-        },style:{width:"100%",padding:"15px",borderRadius:14,border:"none",cursor:"pointer",fontWeight:800,fontSize:15,
+        React.createElement("button",{disabled:(tradeA.length===0&&faabA<=0)||(tradeB.length===0&&faabB<=0),onClick:analyzeTrade,style:{width:"100%",padding:"15px",borderRadius:14,border:"none",cursor:"pointer",fontWeight:800,fontSize:15,
           background:(tradeA.length>0||tradeB.length>0||faabA>0||faabB>0)?"linear-gradient(135deg,"+T.purple+",#5b21b6)":T.purpleDim,
           color:(tradeA.length>0||tradeB.length>0)?"#fff":T.textDim}},
           (!user?.token||(!isPro&&(tradeQuota.loading||tradeQuota.error||tradeQuota.remaining_count<=0)))?"Compare Trade Values":"Analyze Trade"
@@ -4724,9 +4757,10 @@ export default function App(){
               );
             })(),
             React.createElement("div",{style:{display:"flex",gap:8,marginTop:8}},
-              React.createElement("button",{onClick:function(){setTradeSaved(true);},disabled:tradeSaved,style:{flex:1,padding:"10px",borderRadius:10,border:"1px solid "+(tradeSaved?T.green:T.border),cursor:tradeSaved?"default":"pointer",fontWeight:700,fontSize:12,background:tradeSaved?T.green:T.bgInput,color:tradeSaved?"#fff":T.textSub}},tradeSaved?"Saved ✓":"Save Trade"),
-              React.createElement("button",{onClick:async function(){setAiAnalysis("Analyzing...");var rCtx=tradeContext;try{var rr=await callEdgeFn("analyze-trade",{sideA:tradeA.map(function(p){return{name:p.name,pos:p.pos,age:p.age,val:p.tradeVal||0};}),sideB:tradeB.map(function(p){return{name:p.name,pos:p.pos,age:p.age,val:p.tradeVal||0};}),tvA,tvB,scoring,posImpact:rCtx.posImpact,ageContext:rCtx.ageA.avg!=null||rCtx.ageB.avg!=null?{avgA:rCtx.ageA.avg,avgB:rCtx.ageB.avg}:undefined,draftCapital:rCtx.draftCap.sent.length>0||rCtx.draftCap.received.length>0?{valSent:rCtx.draftCap.valSent,valReceived:rCtx.draftCap.valReceived,net:rCtx.draftCap.net}:undefined,rosterFit:rCtx.rosterImpact?{side:rCtx.rosterImpact.side,team:rCtx.rosterImpact.team,valDelta:rCtx.rosterImpact.delta,lineupDelta:rCtx.rosterImpact.lnA&&rCtx.rosterImpact.lnB?rCtx.rosterImpact.lnA.sv-rCtx.rosterImpact.lnB.sv:null}:undefined,warnings:rCtx.warnings.length>0?rCtx.warnings:undefined,formatNotes:rCtx.fmtNotes.length>0?rCtx.fmtNotes:undefined},user?.token);setAiAnalysis(rr.analysis||genAiAnalysis(tradeA,tradeB,tvA,tvB));}catch(e){setAiAnalysis(genAiAnalysis(tradeA,tradeB,tvA,tvB));}},style:{flex:1,padding:"10px",borderRadius:10,border:"1px solid "+T.borderPurple,cursor:"pointer",fontWeight:700,fontSize:12,background:T.bgInput,color:T.textSub}},"↻")
+              React.createElement("button",{onClick:saveCurrentTrade,disabled:tradeSaved,style:{flex:1,padding:"10px",borderRadius:10,border:"1px solid "+(tradeSaved?T.green:T.border),cursor:tradeSaved?"default":"pointer",fontWeight:700,fontSize:12,background:tradeSaved?T.green:T.bgInput,color:tradeSaved?"#fff":T.textSub}},tradeSaved?"Saved ✓":"Save Trade"),
+              React.createElement("button",{disabled:aiAnalysis==="Analyzing...",onClick:function(){if(!user?.token){setAuthMode("signin");setShowAuth(true);}else{analyzeTrade();}},style:{flex:1,padding:"10px",borderRadius:10,border:"1px solid "+T.borderPurple,cursor:"pointer",fontWeight:700,fontSize:12,background:T.bgInput,color:T.textSub}},!user?"Sign In for AI":"Retry AI")
             ),
+            tradeSaveError&&React.createElement("div",{role:"alert",style:{color:T.red,fontSize:12,marginTop:6}},tradeSaveError),
             (function(){var v=verdict();var pct=v.pct;var isUnfair=Math.abs(tvA-tvB)/Math.max(1,Math.max(tvA,tvB))*100>=8;
             return React.createElement(React.Fragment,null,
               isUnfair&&React.createElement("div",{style:{display:"flex",gap:8,marginTop:8}},
@@ -9279,15 +9313,16 @@ export default function App(){
           var diff=entry.tvA-entry.tvB;
           var maxVal=Math.max(entry.tvA,entry.tvB);var pct=maxVal>0?Math.abs(diff)/maxVal*100:0;
           var fair=pct<8;
-          var aWins=diff>0;
+          var aWins=diff<0;
           var vc=fair?T.green:aWins?T.gold:T.red;
-          var vt=fair?"Fair Trade":aWins?"You won ("+pct.toFixed(0)+"%)":"You overpaid ("+pct.toFixed(0)+"%)";
+          var vt=fair?"Fair Trade":aWins?"Team A wins ("+pct.toFixed(0)+"%)":"Team A overpays ("+pct.toFixed(0)+"%)";
           // Calculate current values for comparison
-          var curA=entry.sideA.reduce(function(s,p){var cur=rankedPlayers.find(function(x){return x.name===p.name;});return s+(cur?cur.tradeVal:p.val||0);},0);
-          var curB=entry.sideB.reduce(function(s,p){var cur=rankedPlayers.find(function(x){return x.name===p.name;});return s+(cur?cur.tradeVal:p.val||0);},0);
+          var comparable=entry.scoring===scoring&&(!entry.settings||entry.settings.budget===budget&&entry.settings.teams===teams&&entry.settings.tePremium===tePremium&&entry.settings.customPPRVal===customPPRVal)&&entry.sideA.concat(entry.sideB).every(p=>tradePool.some(x=>x.name===p.name&&x.pos===p.pos));
+          var currentTotal=(assets,faab)=>assets.reduce((sum,p)=>{var cur=tradePool.find(x=>x.name===p.name&&x.pos===p.pos);return sum+(cur?canonicalTradeTotal([cur],0,budget):p.val||0);},canonicalTradeTotal([],Math.max(0,faab||0),budget));
+          var curA=currentTotal(entry.sideA,entry.faabA),curB=currentTotal(entry.sideB,entry.faabB);
           var valShift=curB-curA-(entry.tvB-entry.tvA);
-          var shiftLabel=valShift>200?"Trade improved":valShift<-200?"Trade worsened":"Holding steady";
-          var shiftColor=valShift>200?T.green:valShift<-200?T.red:T.textSub;
+          var shiftLabel=!comparable?"Current values are not directly comparable":valShift>200?"Trade improved":valShift<-200?"Trade worsened":"Holding steady";
+          var shiftColor=!comparable?T.textSub:valShift>200?T.green:valShift<-200?T.red:T.textSub;
           return React.createElement("div",{key:entry.id,style:{background:T.bgCard,border:"1px solid "+(fair?T.green+"44":aWins?T.gold+"44":T.red+"44"),borderRadius:12,padding:"14px",marginBottom:10}},
             React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}},
               React.createElement("div",{style:{fontWeight:800,fontSize:13,color:vc}},vt),
@@ -9295,7 +9330,7 @@ export default function App(){
             ),
             React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr auto 1fr",gap:8,alignItems:"start"}},
               React.createElement("div",null,
-                React.createElement("div",{style:{fontSize:9,fontWeight:700,color:T.textSub,letterSpacing:1,marginBottom:4}},"YOU GAVE"),
+                React.createElement("div",{style:{fontSize:9,fontWeight:700,color:T.textSub,letterSpacing:1,marginBottom:4}},"TEAM A GIVES"),
                 entry.sideA.map(function(p){
                   var cur=rankedPlayers.find(function(x){return x.name===p.name;});
                   var curVal=cur?cur.tradeVal:0;
@@ -9307,11 +9342,12 @@ export default function App(){
                     curVal>0&&delta!==0&&React.createElement("span",{style:{fontSize:8,fontWeight:700,color:delta>0?T.green:T.red}},(delta>0?"+":"")+delta)
                   );
                 }),
-                React.createElement("div",{style:{fontSize:12,fontWeight:900,color:T.purple,marginTop:4}},entry.tvA.toLocaleString())
+                React.createElement("div",{style:{fontSize:12,fontWeight:900,color:T.purple,marginTop:4}},entry.tvA.toLocaleString()),
+                entry.faabA>0&&React.createElement("div",{style:{fontSize:10,color:T.textSub}},"FAAB: $"+entry.faabA)
               ),
               React.createElement("div",{style:{fontSize:14,color:T.textDim,marginTop:12,textAlign:"center"}},"⇄"),
               React.createElement("div",null,
-                React.createElement("div",{style:{fontSize:9,fontWeight:700,color:T.textSub,letterSpacing:1,marginBottom:4}},"YOU GOT"),
+                React.createElement("div",{style:{fontSize:9,fontWeight:700,color:T.textSub,letterSpacing:1,marginBottom:4}},"TEAM B GIVES"),
                 entry.sideB.map(function(p){
                   var cur=rankedPlayers.find(function(x){return x.name===p.name;});
                   var curVal=cur?cur.tradeVal:0;
@@ -9323,20 +9359,23 @@ export default function App(){
                     curVal>0&&delta!==0&&React.createElement("span",{style:{fontSize:8,fontWeight:700,color:delta>0?T.green:T.red}},(delta>0?"+":"")+delta)
                   );
                 }),
-                React.createElement("div",{style:{fontSize:12,fontWeight:900,color:T.purpleLight,marginTop:4}},entry.tvB.toLocaleString())
+                React.createElement("div",{style:{fontSize:12,fontWeight:900,color:T.purpleLight,marginTop:4}},entry.tvB.toLocaleString()),
+                entry.faabB>0&&React.createElement("div",{style:{fontSize:10,color:T.textSub}},"FAAB: $"+entry.faabB)
               )
             ),
             React.createElement("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:10,paddingTop:8,borderTop:"1px solid "+T.border}},
-              React.createElement("div",{style:{fontSize:10,fontWeight:700,color:shiftColor}},shiftLabel+(Math.abs(valShift)>200?" ("+(valShift>0?"+":"")+valShift+")":"")),
+              React.createElement("div",{style:{fontSize:10,fontWeight:700,color:shiftColor}},shiftLabel+(comparable&&Math.abs(valShift)>200?" ("+(valShift>0?"+":"")+valShift+")":"")),
               React.createElement("div",{style:{display:"flex",gap:6}},
                 React.createElement("button",{onClick:function(){
                   var txt="Trade Analysis (Fantasy Draft Pros)\nGave: "+entry.sideA.map(function(p){return p.name+" ("+p.pos+")";}).join(", ")+" = "+entry.tvA.toLocaleString()+"\nGot: "+entry.sideB.map(function(p){return p.name+" ("+p.pos+")";}).join(", ")+" = "+entry.tvB.toLocaleString()+"\nVerdict: "+vt+"\nfantasydraftpros.com";
                   navigator.clipboard&&navigator.clipboard.writeText(txt);
                 },style:{padding:"4px 10px",borderRadius:6,border:"1px solid "+T.border,background:"transparent",color:T.textSub,fontWeight:700,fontSize:10,cursor:"pointer"}},"Copy"),
                 React.createElement("button",{onClick:function(){
-                  var loadA=entry.sideA.map(function(p){return rankedPlayers.find(function(x){return x.name===p.name;})||p;});
-                  var loadB=entry.sideB.map(function(p){return rankedPlayers.find(function(x){return x.name===p.name;})||p;});
-                  setTradeA(loadA);setTradeB(loadB);setAnalyzed(false);setTab("trade");
+                  var resolve=p=>tradePool.find(x=>x.name===p.name&&x.pos===p.pos);
+                  var loadA=entry.sideA.map(resolve),loadB=entry.sideB.map(resolve);
+                  if(loadA.some(p=>!p)||loadB.some(p=>!p)){window.alert("A saved asset is no longer in the current player pool. Please select the current equivalent manually.");return;}
+                  if(entry.settings){const st=entry.settings;setFormat(st.format);setLeagueType(st.leagueType);setSfMode(st.sfMode);setIdpMode(st.idpMode);setTeams(st.teams);setBudget(st.budget);setTePremium(st.tePremium);setCustomPPRVal(st.customPPRVal);}
+                  setTradeA(loadA);setTradeB(loadB);setFaabA(Math.max(0,entry.faabA||0));setFaabB(Math.max(0,entry.faabB||0));resetTradeResult();setTab("trade");
                 },style:{padding:"4px 12px",borderRadius:6,border:"1px solid "+T.purple+"44",background:T.purple+"11",color:T.purpleLight,fontWeight:700,fontSize:10,cursor:"pointer"}},"Re-analyze →")
               )
             )
