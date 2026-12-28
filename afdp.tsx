@@ -8,7 +8,7 @@ import type { UserProfile } from "./src/entitlements";
 import { getFeaturePaywallCopy } from "./src/paywall-config";
 import type { FeatureKey } from "./src/paywall-config";
 import { rankIndependentValues } from "./src/afdp-value-intelligence";
-import { parseSleeperInput, providerJson, fetchSleeperLeague, fetchEspnPublicLeague, normalizeEspnTeams, normalizeSleeperTeams, sleeperPlayerMap, manualTeams, leagueMetrics } from "./src/league-import";
+import { parseSleeperInput, providerJson, fetchSleeperLeague, fetchEspnPublicLeague, normalizeEspnTeams, normalizeSleeperTeams, sleeperPlayerMap, manualTeams, leagueMetrics, simulateRosterTrade } from "./src/league-import";
 import { matchupInputs, simulateMatchup, keeperRecommendations, eligibleRookies } from "./src/public-tool-corrections";
 
 // ── Supabase ─────────────────────────────────────────────────────────────────
@@ -3178,7 +3178,7 @@ export default function App(){
 
   var T=darkMode?DARK:LIGHT;
   var isPro = user && (user.plan === "pro" || user.plan === "elite");
-  function PaywallCard(feature:FeatureKey){const copy=getFeaturePaywallCopy(feature);return React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:12,padding:24,textAlign:"center"}},React.createElement("h3",{style:{color:T.purpleLight,marginBottom:12}},user?copy.title:"Sign in to access "+(feature==="trade_analyzer_limit"?"AI analysis":copy.title.replace(" is a Pro Feature",""))),React.createElement("p",{style:{color:T.textSub,marginBottom:16}},copy.description),React.createElement("button",{onClick:function(){if(user){setReportSubTab("upgrade");setTab("reports");}else{setAuthMode("signup");setShowAuth(true);}},style:{background:T.purple,color:"#fff",padding:"12px 24px",borderRadius:8,border:"none",fontWeight:700,cursor:"pointer"}},user?copy.cta:"Create Account"),!user&&React.createElement("button",{onClick:function(){setAuthMode("signin");setShowAuth(true);},style:{background:"transparent",color:T.purpleLight,padding:"12px 16px",border:"none",cursor:"pointer"}},"Sign In"));}
+  function PaywallCard(feature:FeatureKey){const copy=getFeaturePaywallCopy(feature);return React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:12,padding:24,textAlign:"center"}},React.createElement("h3",{style:{color:T.purpleLight,marginBottom:12}},user?copy.title:"Sign in to access "+(feature==="trade_analyzer_limit"?"AI analysis":copy.title.replace(" is a Pro Feature",""))),React.createElement("p",{style:{color:T.textSub,marginBottom:16}},copy.description),React.createElement("button",{onClick:function(){if(user){setReportSubTab("upgrade");setTab("reports");}else{setAuthMode("signup");setShowAuth(true);}},style:{background:T.purple,color:"#fff",padding:"12px 24px",borderRadius:8,border:"none",fontWeight:700,cursor:"pointer"}},user?copy.cta:"Create Account"),!user&&React.createElement("button",{onClick:function(){setAuthMode("signin");setShowAuth(true);},style:{background:"transparent",color:T.purpleLight,padding:"12px 16px",border:"none",cursor:"pointer"}},"Sign In to Continue"));}
   useEffect(function(){
     if(rankSubTab!=="vegas"||vegasSubTab!=="history"||!user?.token||!isPro)return;
     let cancelled=false;const week=selectedHistoryWeek;updatePropLoading(v=>({...v,[week]:true}));setHistoricalPropErrors(v=>({...v,[week]:""}));
@@ -3282,8 +3282,9 @@ export default function App(){
     var posImpact=computeTradePositionalImpact(tradeA,tradeB),age=computeTradeAgeImpact(tradeA,tradeB),avgAgeA=age.avgAgeSent,avgAgeB=age.avgAgeReceived,aPrime=age.primeSent,bPrime=age.primeReceived;
     var picksSent=tradeA.filter(p=>p.pos==="PICK"),picksRcvd=tradeB.filter(p=>p.pos==="PICK"),aAged=tradeA.filter(p=>p.pos!=="PICK"&&p.age>0),bAged=tradeB.filter(p=>p.pos!=="PICK"&&p.age>0);
     var sentVal=canonicalTradeTotal(picksSent,0,budget),receivedVal=canonicalTradeTotal(picksRcvd,0,budget),draftCap={valSent:sentVal,valReceived:receivedVal,sent:picksSent,received:picksRcvd,net:receivedVal-sentVal};
-    var rosterImpact=null;var userSide=null;
-    var warnings=[] as string[];
+    var simulation=simulateRosterTrade(powerRankingTeams,myTeamIdx,tradeA,tradeB,leagueRosterPositions);
+    var rosterImpact=simulation.impact;var userSide=simulation.userSide;
+    var warnings=[...simulation.warnings] as string[];
     if(powerRankingTeams&&myTeamIdx!=null&&!userSide){var ut3=powerRankingTeams[myTeamIdx as number];if(ut3&&ut3.players){var uN3=ut3.players.map(function(p){return p.name;});var a3=tradeA.filter(function(p){return p.pos!=="PICK"&&uN3.indexOf(p.name)>=0;}).length;var b3=tradeB.filter(function(p){return p.pos!=="PICK"&&uN3.indexOf(p.name)>=0;}).length;if(a3>0&&b3>0)warnings.push("Both sides contain your rostered players — roster impact cannot be determined. Use the standalone positional and value analysis above.");}}
     if(isSF){
       var qbSA=tradeA.filter(function(p){return p.pos==="QB";}).length;var qbSB=tradeB.filter(function(p){return p.pos==="QB";}).length;
@@ -3313,7 +3314,7 @@ export default function App(){
     if(isDynasty&&(aAged.length>0||bAged.length>0))fmtNotes.push("Age and draft picks are significant factors in dynasty.");
     if(!isDynasty&&(picksSent.length>0||picksRcvd.length>0))fmtNotes.push("Draft pick values reflect redraft context.");
     return{posImpact:posImpact,ageA:{avg:avgAgeA,count:aAged.length,prime:aPrime},ageB:{avg:avgAgeB,count:bAged.length,prime:bPrime},draftCap:draftCap,rosterImpact:rosterImpact,warnings:warnings,fmtNotes:fmtNotes,userSide:userSide};
-  },[tradeA,tradeB,isSF,isDynasty,tePremium,idpMode,budget,leagueIntel,powerRankingTeams,myTeamIdx]);
+  },[tradeA,tradeB,isSF,isDynasty,tePremium,idpMode,budget,leagueIntel,powerRankingTeams,myTeamIdx,leagueRosterPositions]);
 
   async function analyzeTrade(){
           if((tradeA.length===0&&faabA<=0)||(tradeB.length===0&&faabB<=0))return;

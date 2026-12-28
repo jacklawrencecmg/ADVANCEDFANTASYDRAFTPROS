@@ -29,7 +29,7 @@ describe("Gate 1B: Modern Supabase Key Migration — Architecture Tests", () => 
     it("should initialize Supabase client as null if key is missing", () => {
       const afdpPath = path.join(process.cwd(), "afdp.tsx");
       const content = fs.readFileSync(afdpPath, "utf-8");
-      expect(content).toContain("createClient(SUPA_URL, SUPA_KEY) : null");
+      expect(content).toContain("SUPA_URL && SUPA_KEY ? createClient(SUPA_URL, SUPA_KEY, {auth:{storageKey:\"fdp-auth\"}}) : null");
     });
 
     it("should not expose service-role key in browser code", () => {

@@ -49,3 +49,37 @@ describe("authorized ESPN public league adapter",()=>{
    expect(normalizeEspnTeams(data,players)[0].players[0].name).toBe("QB One");
  });
 });
+
+import {simulateRosterTrade} from "./league-import";
+describe("connected trade roster impact",()=>{
+ const rosters=[{name:"Mine",players:[players[0],players[1]]},{name:"Opponent",players:[players[2]]}];
+ it("uses imported ownership and simulates both teams, ranks and lineup",()=>{
+  const result=simulateRosterTrade(rosters,0,[players[1]],[players[2]],["QB","WR","BN"]);
+  expect(result.userSide).toBe("A");expect(result.impact).toMatchObject({bVal:9000,aVal:6500,delta:-2500,lnB:{sv:9000,bv:0},lnA:{sv:6500,bv:0},prB:{WR:1},prA:{WR:2}});
+  expect(simulateRosterTrade(rosters,0,[players[2]],[players[1]],null).userSide).toBe("B");
+  expect(rosters[0].players).toHaveLength(2);
+ });
+ it("does not invent ownership or missing values",()=>{
+  expect(simulateRosterTrade(rosters,0,[players[0]],[players[1]],null).impact).toBeNull();
+  expect(simulateRosterTrade(rosters,0,[players[0]],[{name:"Unowned",pos:"QB",tradeVal:8000}],null).impact).toBeNull();
+  const missing=[{...rosters[0],players:[{...players[0],unvalued:true},players[1]]},rosters[1]];
+  expect(simulateRosterTrade(missing,0,[players[1]],[players[2]],null).impact).toBeNull();
+ });
+ it("withholds league-wide rank when a third roster is incomplete, without discarding verified local impact",()=>{
+  const result=simulateRosterTrade([...rosters,{name:"Unknown",players:[{name:"Unknown",pos:"WR",unvalued:true}]}],0,[players[1]],[players[2]],null);
+  expect(result.impact).toMatchObject({delta:-2500,prA:null,prB:null,lnA:null,lnB:null});
+ });
+});
+
+import {tVal} from "./logic";
+describe("valuation and trade-context parity",()=>{
+ it("uses age in dynasty but not redraft, and applies TE premium",()=>{
+  const pool=[{name:"Old",pos:"WR",age:34,proj:{PPR:300,Standard:200}},{name:"Young",pos:"WR",age:22,proj:{PPR:280,Standard:180}},{name:"TE",pos:"TE",age:25,proj:{PPR:220,Standard:140}}];
+  expect(rankIndependentValues(pool,context).find(p=>p.name==="Young")!.tradeVal).toBeGreaterThan(rankIndependentValues(pool,context).find(p=>p.name==="Old")!.tradeVal);
+  expect(rankIndependentValues(pool,{...context,dynasty:false}).find(p=>p.name==="Old")!.tradeVal).toBeGreaterThan(rankIndependentValues(pool,{...context,dynasty:false}).find(p=>p.name==="Young")!.tradeVal);
+  expect(rankIndependentValues(pool,{...context,tePremium:1}).find(p=>p.pos==="TE")!.tradeVal).toBeGreaterThan(rankIndependentValues(pool,context).find(p=>p.pos==="TE")!.tradeVal);
+ });
+ it("uses the shared total for players, picks and FAAB",()=>{
+  expect(tVal([players[0],{pos:"PICK",est:1000}],10,200)).toBe(5100);
+ });
+});

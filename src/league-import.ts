@@ -62,3 +62,43 @@ export async function fetchEspnPublicLeague(id:string,year:string,endpoint:strin
  const json=await res.json();if(!Array.isArray(json?.teams)||!json.teams.length)throw Error("Incomplete ESPN league response.");
  return json;
 }
+
+// Simulate a two-team player exchange only when imported ownership and values are known.
+export function simulateRosterTrade(teams:any[]|null,ownerIdx:number|null,a:Player[],b:Player[],positions:string[]|null){
+ const unavailable=(warning:string)=>({impact:null,userSide:null,warnings:[warning]});
+ const user=ownerIdx==null?null:teams?.[ownerIdx];
+ if(!user||!teams||ownerIdx==null||!a.length||!b.length)return {impact:null,userSide:null,warnings:[]};
+ const key=(p:Player)=>p.name+"|"+p.pos;
+ const owned=new Set<string>(user.players.map(key));
+ const aa=a.filter(p=>p.pos!=="PICK"),bb=b.filter(p=>p.pos!=="PICK");
+ const all=aa.concat(bb);
+ if(new Set(all.map(key)).size!==all.length)return unavailable("Duplicate player assets prevent roster simulation.");
+ const isMine=(players:Player[])=>players.length>0&&players.every(p=>owned.has(key(p)));
+ const side=isMine(aa)&&bb.every(p=>!owned.has(key(p)))?"A":isMine(bb)&&aa.every(p=>!owned.has(key(p)))?"B":null;
+ if(!side)return unavailable("Cannot confirm which side belongs to your connected roster.");
+ const sent=side==="A"?aa:bb,received=side==="A"?bb:aa;
+ const matching=teams.map((t,i)=>({t,i})).filter(({t,i})=>i!==ownerIdx&&received.length>0&&received.every(p=>t.players.some(q=>key(q)===key(p))));
+ if(matching.length!==1)return unavailable("Cannot confirm all received players belong to one opposing roster.");
+ const partner=matching[0];const sentKeys=new Set(sent.map(key)),receivedKeys=new Set(received.map(key));
+ const outgoing:Player[]=user.players.filter(p=>sentKeys.has(key(p)));
+ const incoming:Player[]=partner.t.players.filter(p=>receivedKeys.has(key(p)));
+ const before:Player[]=user.players;
+ const after=before.filter(p=>!sentKeys.has(key(p))).concat(incoming);
+ const valued=(p:Player)=>!p.unvalued&&p.valuationStatus!=="unavailable"&&typeof p.tradeVal==="number"&&Number.isFinite(p.tradeVal)&&p.tradeVal>=0;
+ if(!before.concat(after).every(valued))return unavailable("Roster impact is unavailable until all affected roster players have AFDP values.");
+ const afterTeams=teams.map((t,i)=>i===ownerIdx?{...t,players:after}:i===partner.i?{...t,players:t.players.filter(p=>!receivedKeys.has(key(p))).concat(outgoing)}:t);
+ const total=(players:Player[])=>players.reduce((sum,p)=>sum+p.tradeVal!,0);
+ const bVal=total(before),aVal=total(after);
+ const pgB=computeTeamPosValues(before),pgA=computeTeamPosValues(after);
+ const fullyValued=teams.every(t=>t.players.every(valued));
+ const prB=fullyValued?computePosRanksForTeams(teams.map(t=>computeTeamPosValues(t.players)))[ownerIdx]:null;
+ const prA=fullyValued?computePosRanksForTeams(afterTeams.map(t=>computeTeamPosValues(t.players)))[ownerIdx]:null;
+ const starterSlots=["QB","RB","WR","TE","FLEX","SUPER_FLEX"];
+ const supported=positions?.some(p=>starterSlots.includes(p))&&positions.every(p=>starterSlots.includes(p)||["BN","IR","TAXI","K","DEF","DL","LB","DB","IDP_FLEX"].includes(p));
+ const slots=Object.fromEntries(starterSlots.map(p=>[p,positions?.filter(s=>s===p).length??0])) as Parameters<typeof computeOptimalLineupFromSlots>[1];
+ const lineup=(players:Player[])=>{const l=computeOptimalLineupFromSlots(players.filter(p=>["QB","RB","WR","TE"].includes(p.pos)).map(p=>({...p,name:key(p)})),slots);return {sv:l.starterVal,bv:l.benchVal};};
+ const warnings:string[]=[];
+ if(!fullyValued)warnings.push("League-wide positional ranks unavailable because some player values are missing.");
+ if(a.concat(b).some(p=>p.pos==="PICK"))warnings.push("Roster impact excludes draft picks; pick ownership and future capital are not verified.");
+ return {userSide:side,warnings,impact:{side,team:user.name,bVal,aVal,delta:aVal-bVal,pgA,pgB,prA,prB,lnB:supported?lineup(before):null,lnA:supported?lineup(after):null,ownr:outgoing.map(p=>({name:p.name,onRoster:true,otherTeam:null}))}};
+}

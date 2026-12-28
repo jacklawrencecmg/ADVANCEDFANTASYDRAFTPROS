@@ -495,8 +495,10 @@ describe('product statistics: centralized and truthful', () => {
     expect(afdpSrc).toContain('function importSleeper()')
     expect(afdpSrc).toContain('api.sleeper.app')
     // ESPN: doEspnImport() calls fantasy.espn.com API
-    expect(afdpSrc).toContain('function doEspnImport()')
-    expect(afdpSrc).toContain('fantasy.espn.com')
+    expect(afdpSrc).toContain('async function doEspnImport(id?,year?)')
+    expect(afdpSrc).toContain('VITE_AUTHORIZED_ESPN_PROXY_URL')
+    expect(afdpSrc).toContain('await fetchEspnPublicLeague(leagueId,season,endpoint)')
+    expect(afdpSrc).toContain('normalizeEspnTeams(data,rankedPlayers)')
   })
 
   it('Yahoo import is manual paste (not counted as supported)', () => {

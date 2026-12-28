@@ -496,7 +496,7 @@ describe('connected league mode', () => {
   })
 
   it('roster impact section only renders when connected', () => {
-    expect(afdpSrc).toContain('ctx.rosterImpact&&(function()')
+    expect(afdpSrc).toContain('ctx.rosterImpact&&ctx.rosterImpact.bVal!=null&&ctx.rosterImpact.aVal!=null')
   })
 
   it.skip('position group ranks computed from league data', () => {
@@ -580,7 +580,8 @@ describe('user-side detection integrity', () => {
   it('AI payload does not send rosterFit when userSide is null', () => {
     // rosterFit is gated on tCtx.rosterImpact which is null when userSide is null
     expect(afdpSrc).toContain('rosterFit:tCtx.rosterImpact?')
-    expect(afdpSrc).toContain('rosterFit:rCtx.rosterImpact?')
+    expect(afdpSrc).toContain('var simulation=simulateRosterTrade(powerRankingTeams,myTeamIdx,tradeA,tradeB,leagueRosterPositions)')
+    expect(afdpSrc).toContain('else{analyzeTrade();}')
   })
 
   it.skip('ownership warnings remain neutral when side is ambiguous', () => {
@@ -694,7 +695,11 @@ describe('AI payload and prompt', () => {
   })
 
   it('core result works when AI unavailable (fallback)', () => {
-    expect(afdpSrc).toContain('catch(e){setAiAnalysis(genAiAnalysis(tradeA,tradeB,tvA,tvB));}')
+    const handler=afdpSrc.slice(afdpSrc.indexOf('async function analyzeTrade()'),afdpSrc.indexOf('function downloadGradeCard'))
+    expect(handler.indexOf('setAnalyzed(true);setAiAnalysis("Analyzing...")')).toBeGreaterThan(0)
+    expect(handler.indexOf('setAnalyzed(true);setAiAnalysis("Analyzing...")')).toBeLessThan(handler.indexOf('await callEdgeFn("analyze-trade"'))
+    expect(handler).toMatch(/catch\(e\)\{\s*setAiAnalysis\("Analysis failed - please try again"\)/)
+    expect(handler).not.toContain('setAnalyzed(false)')
   })
 
   it('deterministic verdict renders before AI', () => {
@@ -802,7 +807,7 @@ describe('regression safety', () => {
   })
 
   it('canonical rankings unchanged', () => {
-    expect(afdpSrc).toContain('computeDynastyTradeVal(p.pos,p.age,p.ktcVal,p.posRank')
+    expect(afdpSrc).toContain('rankIndependentValues(list,{dynasty:isDynasty,superflex:isSF')
   })
 
   it('odds architecture unchanged', () => {
@@ -837,7 +842,8 @@ describe('regression safety', () => {
   })
 
   it('save trade preserved', () => {
-    expect(afdpSrc).toContain('saveTrade')
+    expect(afdpSrc).toContain('onClick:saveCurrentTrade')
+    expect(afdpSrc).toContain('localStorage.setItem("fdp_th_v1",JSON.stringify(next))')
     expect(afdpSrc).toContain('tradeHistory')
   })
 

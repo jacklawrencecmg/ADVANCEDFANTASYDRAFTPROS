@@ -264,7 +264,7 @@ describe('mobile: product logic regression safety', () => {
       const p = lookup.get(name)
       expect(p).toBeDefined()
       expect(p!.ktcVal).toBe(exp.ktcVal)
-      const tv = computeDynastyTradeVal(p!.pos, p!.age, p!.ktcVal, 1, (p!.proj || {}).PPR || 0, opts)
+      const tv = rankIndependentValues(list,{dynasty:isDynasty,superflex:isSFp!.pos, p!.age, p!.ktcVal, 1, (p!.proj || {}).PPR || 0, opts)
       expect(tv).toBe(exp.tradeVal)
     }
   })

@@ -45,8 +45,11 @@ describe('Prior Weeks Week Selector - Regression Tests', () => {
 
   it('should update historical props loading for selected week only', () => {
     expect(afdpContent).toMatch(/selectedHistoryWeek/);
-    expect(afdpContent).toMatch(/triggerPropGrading/);
-    expect(afdpContent).not.toMatch(/PAST_WEEKS\.forEach.*triggerPropGrading/);
+    expect(afdpContent).toContain('const week=selectedHistoryWeek');
+    expect(afdpContent).toContain('fetchHistoricalPropsForUI(user.token,week,2026)');
+    expect(afdpContent).toContain('if(!cancelled)updateHistoricalProps(v=>({...v,[week]:data}))');
+    expect(afdpContent).toContain('return ()=>{cancelled=true;};');
+    expect(afdpContent).not.toMatch(/PAST_WEEKS\.forEach.*(?:triggerPropGrading|fetchHistoricalPropsForUI)/);
   });
 
   it('should handle empty historical props gracefully', () => {
