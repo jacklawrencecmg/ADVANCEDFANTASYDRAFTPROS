@@ -19,7 +19,7 @@ async function handleRequest(request){
  let res;try{res=await fetch(url,{headers:{Accept:"application/json"},redirect:"error",signal:AbortSignal.timeout(12000)});}catch{return json({error:"upstream_unavailable"},502);}
  if(!res.ok)return json({error:"espn_http_"+res.status},res.status);
  let data;try{data=await res.json();}catch{return json({error:"invalid_provider_response"},502);}
- if(!Array.isArray(data.teams))return json({error:"missing_rosters"},502);
+ if(!Array.isArray(data.teams)||data.teams.some(t=>!Array.isArray(t.roster?.entries)))return json({error:"missing_rosters"},502);
  // Do not return members' other personal metadata or any debug records.
  return json({settings:{name:data.settings?.name},members:(data.members||[]).map(m=>({id:m.id,displayName:m.displayName})),teams:data.teams.map(t=>({id:t.id,name:t.name,location:t.location,nickname:t.nickname,primaryOwner:t.primaryOwner,owners:t.owners,record:t.record,roster:{entries:(t.roster?.entries||[]).map(e=>({playerId:e.playerId,playerPoolEntry:{player:{fullName:e.playerPoolEntry?.player?.fullName}}}))}}))});
 }
