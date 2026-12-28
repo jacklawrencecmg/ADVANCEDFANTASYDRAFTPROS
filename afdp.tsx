@@ -3235,7 +3235,7 @@ export default function App(){
       p.ffabVal=p.vbd>0?Math.max(1,Math.round((p.vbd/totVbd)*ffab*4)):1;
     })
     return rankIndependentValues(list,{dynasty:isDynasty,superflex:isSF,ppr:customPPRVal===1?(format==="Half"?.5:format==="Standard"?0:1):customPPRVal,tePremium,teams,idp:idpMode}).map(p=>({...p,_rawTV:p.tradeVal,tier:tierLabel(p.posRank,p.pos),scarcity:scarcityLabel(p.posRank,getBaselines(teams,isSF)[p.pos]||teams)}));
-  },[sKey,isSF,tePremium,isDynasty,customPPRVal,liveProj,adminTvMult,idpMode,teams,budget,ffab]);
+  },[sKey,format,isSF,tePremium,isDynasty,customPPRVal,liveProj,adminTvMult,idpMode,teams,budget,ffab]);
   var sleeperIdToPlayer=useMemo(()=>sleeperPlayerMap(rankedPlayers,sleeperRawDb,SLEEPER_IDS),[rankedPlayers,sleeperRawDb]);
   var refreshedTeams=useMemo(()=>{
     if(!activeLeague||!importedTeams?.length)return null;
@@ -3568,37 +3568,8 @@ export default function App(){
 
   function importSleeper(){
     if(!slUser.trim())return;
-    setImpStatus("loading");setImpData(null);setImpErr("");
-    function normName(n){return (n||"").toLowerCase().replace(/[''`]/g,"'").replace(/\./g,"").replace(/\s+(jr|sr|ii|iii|iv)$/,"").trim();}
-    var rpByName={},rpByNorm={};
-    rankedPlayers.forEach(function(p){rpByName[p.name.toLowerCase()]=p;rpByNorm[normName(p.name)]=p;});
-    var byName=rpByName;rankedPlayers.forEach(function(p){var enriched=byName[p.name.toLowerCase()]||p;});
-    fetch("https://api.sleeper.app/v1/user/"+slUser.trim()).then(function(r){if(!r.ok)throw new Error("User not found");return r.json();}).then(function(u){
-      // Try 2026 first (dynasty offseason), fall back to 2025
-      return fetch("https://api.sleeper.app/v1/user/"+u.user_id+"/leagues/nfl/2026").then(function(r){return r.json();}).then(function(leagues2026){
-        var yr="2026",leagues=leagues2026;
-        if(!leagues||leagues.length===0){
-          return fetch("https://api.sleeper.app/v1/user/"+u.user_id+"/leagues/nfl/2025").then(function(r){return r.json();}).then(function(l){yr="2025";leagues=l;return{leagues:leagues,yr:yr};});
-        }
-        return {leagues:leagues,yr:yr};
-      }).then(function(res){
-        var leagues=res.leagues,yr=res.yr;
-        if(!leagues||leagues.length===0)throw new Error("No NFL leagues found for 2025 or 2026");
-        var lg=leagues[0];
-        return fetch("https://api.sleeper.app/v1/league/"+lg.league_id+"/rosters").then(function(r){return r.json();}).then(function(rosters){
-          var my=rosters.find(function(r){return r.owner_id===u.user_id;});
-          var rec=lg.scoring_settings?lg.scoring_settings.rec:0;
-          var pls=my&&my.players?my.players:[];
-          setImpData({username:u.display_name||u.username,leagueName:lg.name,totalTeams:rosters.length,scoringFormat:rec===1?"PPR":rec===0.5?"Half-PPR":"Standard",season:yr});
-          setImpRoster(pls.map(function(pid){
-            var f=sleeperIdToPlayer[pid]||rpByName[(sleeperIdToPlayer[pid]&&sleeperIdToPlayer[pid].name||"").toLowerCase()]||null;
-            if(!f){var sp=sleeperIdToPlayer[pid];if(sp)f=rpByName[sp.name.toLowerCase()]||rpByNorm[normName(sp.name||"")];}
-            return f||{name:"Unknown ("+pid+")",pos:"?",team:"?",rank:"—",vbd:0,tradeVal:0,unvalued:true,ag:{g:"?",c:"#888"},tier:{t:"?",c:"#888"}};
-          }));
-          setImpStatus("success");
-        });
-      });
-    }).catch(function(e){setImpErr(e.message||"Import failed");setImpStatus("error");});
+    setLeagueImportUser(slUser.trim());setImportPlatform("sleeper");setTab("league");setLeagueSubTab("leagimport");
+    doLeagueImport(slUser.trim());
   }
 
   const sleeperBase=(import.meta as any).env?.VITE_AUTHORIZED_SLEEPER_API_BASE||"https://api.sleeper.app/v1";
@@ -3619,21 +3590,21 @@ export default function App(){
       const map=sleeperPlayerMap(rankedPlayers,result.db,SLEEPER_IDS);
       const normalized=normalizeSleeperTeams(result.rosters,result.users,map);
       const rec=result.league.scoring_settings?.rec;
-      setFormat(rec===1?"PPR":rec===0.5?"Half":"Standard");setCustomPPRVal(typeof rec==="number"?rec:0);
+      if(typeof rec==="number"&&Number.isFinite(rec)&&rec>=0){setFormat(rec===1?"PPR":rec===0.5?"Half":"Standard");setCustomPPRVal(rec);}
       setTeams(result.rosters.length);setSfMode((result.league.roster_positions||[]).includes("SUPER_FLEX")||(result.league.roster_positions||[]).filter(p=>p==="QB").length>1);
-      setIdpMode((result.league.roster_positions||[]).some(p=>["DL","LB","DB","IDP_FLEX"].includes(p)));setLeagueType(result.league.settings?.type===2?"Dynasty":"Redraft");
+      setIdpMode((result.league.roster_positions||[]).some(p=>["DL","LB","DB","IDP_FLEX"].includes(p)));if(result.league.settings?.type!=null)setLeagueType(Number(result.league.settings.type)===2?"Dynasty":"Redraft");
       setSleeperRawDb(result.db);setLeagueRosters(result.rosters);setLeagueUsers(result.users);
-      recordLeague(result.league,normalized,result.league.roster_positions,normalized.find(t=>t.ownerId===sleeperUserId)?.ownerId||null);
+      const owner=normalized.find(t=>t.ownerId===sleeperUserId)?.ownerId||(activeLeague?.league_id===result.league.league_id&&normalized.some(t=>t.ownerId===myTeamOwnerId)?myTeamOwnerId:null);recordLeague(result.league,normalized,result.league.roster_positions,owner);
     }catch(e){showImportError(e);}
   }
-  async function doLeagueImport(){
+  async function doLeagueImport(input?){
     setLeagueImportStatus("loading");setLeagueImportErr("");setLeagueImportData(null);
     try{
-      const base=requireSleeperBase(),parsed=parseSleeperInput(leagueImportUser);
+      const base=requireSleeperBase(),parsed=parseSleeperInput(typeof input==="string"?input:leagueImportUser);
       if(parsed.id){await connectLeague({league_id:parsed.id});return;}
       const u=await providerJson(base,"/user/"+encodeURIComponent(parsed.username));
       if(!u.user_id)throw Error("Sleeper user not found.");
-      setSleeperUserId(u.user_id);const state=await providerJson(base,"/state/nfl");
+      setSleeperUserId(u.user_id);try{localStorage.setItem("fdp_sluid_v1",u.user_id);}catch(e){}const state=await providerJson(base,"/state/nfl");
       const season=Number(state.league_season||state.season);if(!Number.isInteger(season))throw Error("Provider did not report an active NFL season.");
       const [current,previous]=await Promise.all([season,season-1].map(y=>providerJson(base,"/user/"+encodeURIComponent(u.user_id)+"/leagues/nfl/"+y)));
       if(!Array.isArray(current)||!Array.isArray(previous))throw Error("Invalid league list.");
@@ -3642,7 +3613,7 @@ export default function App(){
     }catch(e){showImportError(e);}
   }
   function doManualImport(name,input){
-    try{const rows=manualTeams(input,rankedPlayers);recordLeague({league_id:"manual",name,total_rosters:rows.length},rows,null,rows[0].ownerId);setLeagueRosters(null);setLeagueUsers(null);}
+    try{const rows=manualTeams(input,rankedPlayers);recordLeague({league_id:"manual",name,total_rosters:rows.length},rows,null,null);setLeagueRosters(null);setLeagueUsers(null);}
     catch(e){showImportError(e);}
   }
   async function doEspnImport(id?,year?){
@@ -4468,7 +4439,7 @@ export default function App(){
           React.createElement("div",{style:{display:"flex",gap:6,flexWrap:"wrap"}},
             ["PPR","Half","Standard"].map(function(f){
               var realActive=format===f;
-              return React.createElement("button",{key:f,onClick:function(){setFormat(f);setAnalyzed(false);setAiAnalysis("");},style:{flex:1,padding:"7px 4px",borderRadius:9,border:"1px solid "+(realActive?T.purple:T.border),background:realActive?T.purple+"22":"transparent",color:realActive?T.purpleLight:T.textSub,fontWeight:700,fontSize:11,cursor:"pointer"}},f);
+              return React.createElement("button",{key:f,onClick:function(){setFormat(f);setCustomPPRVal(f==="Half"?.5:f==="Standard"?0:1);setAnalyzed(false);setAiAnalysis("");},style:{flex:1,padding:"7px 4px",borderRadius:9,border:"1px solid "+(realActive?T.purple:T.border),background:realActive?T.purple+"22":"transparent",color:realActive?T.purpleLight:T.textSub,fontWeight:700,fontSize:11,cursor:"pointer"}},f);
             }),
             React.createElement("button",{onClick:function(){setSfMode(function(v){return !v;});setAnalyzed(false);setAiAnalysis("");},style:{padding:"7px 10px",borderRadius:9,border:"1px solid "+(sfMode?"#f59e0b":T.border),background:sfMode?"#f59e0b":"transparent",color:sfMode?"#000":T.textSub,fontWeight:700,fontSize:11,cursor:"pointer"}},"SF"),
             React.createElement("button",{onClick:function(){var next=tePremium>0?0:0.5;setTePremium(next);try{localStorage.setItem('fdp_tep_v1',String(next));}catch(e){}setAnalyzed(false);setAiAnalysis("");},style:{padding:"7px 10px",borderRadius:9,border:"1px solid "+(tePremium>0?"#f59e0b":T.border),background:tePremium>0?"#f59e0b":"transparent",color:tePremium>0?"#000":T.textSub,fontWeight:700,fontSize:11,cursor:"pointer"}},"TEP"),
@@ -5316,13 +5287,13 @@ export default function App(){
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:8}},"Import your Sleeper league to see real power rankings"),
           React.createElement("button",{onClick:function(){setLeagueSubTab("leagimport");},style:{padding:"8px 20px",borderRadius:10,border:"none",background:T.purple,color:"#fff",fontWeight:700,fontSize:12,cursor:"pointer"}},"Import League")
         ),
-        (powerRankingTeams||LEAGUE_TEAMS).map(function(team,i){
+        (powerRankingTeams||[]).map(function(team,i){
           var ords=["1st","2nd","3rd","4th","5th","6th","7th","8th","9th","10th","11th","12th"];
           var ord=ords[i]||(i+1)+"th";
           var isMyTeam=powerRankingTeams&&myTeamOwnerId&&team.ownerId===myTeamOwnerId;
           var badgeBg=i===0?"#f59e0b":i===1?"#9ca3af":i===2?"#b45309":T.bgInput;
           var badgeText=i<3?"#000":T.textSub;
-          var record=powerRankingTeams?(team.wins||0)+"-"+(team.losses||0):(team.record||"0-0");
+          var record=team.record||"Unknown";
           var playerCount=powerRankingTeams?(team.players||[]).length:(team.players||0);
           // Dynasty window calculation — weighted by value, star power, roster composition
           var dWin=(function(){
@@ -7503,7 +7474,7 @@ export default function App(){
               React.createElement("div",{style:{flex:1}},
                 React.createElement("div",{style:{fontSize:10,color:T.textSub,fontWeight:700,marginBottom:4,letterSpacing:1}},"SCORING"),
                 React.createElement("div",{style:{display:"flex",gap:4}},
-                  ["PPR","Half","Standard"].map(function(f){return React.createElement("button",{key:f,onClick:function(){setFormat(f);},style:{flex:1,padding:"8px 4px",borderRadius:8,border:"1px solid "+(format===f?T.purple:T.border),background:format===f?T.purple+"22":"transparent",color:format===f?T.purpleLight:T.textSub,fontWeight:700,fontSize:11,cursor:"pointer"}},f);})
+                  ["PPR","Half","Standard"].map(function(f){return React.createElement("button",{key:f,onClick:function(){setFormat(f);setCustomPPRVal(f==="Half"?.5:f==="Standard"?0:1);},style:{flex:1,padding:"8px 4px",borderRadius:8,border:"1px solid "+(format===f?T.purple:T.border),background:format===f?T.purple+"22":"transparent",color:format===f?T.purpleLight:T.textSub,fontWeight:700,fontSize:11,cursor:"pointer"}},f);})
                 )
               ),
               React.createElement("div",{style:{flex:1}},
@@ -7666,7 +7637,7 @@ export default function App(){
               React.createElement("div",{style:{flex:1}},
                 React.createElement("div",{style:{fontSize:10,color:T.textSub,fontWeight:700,marginBottom:4,letterSpacing:1}},"SCORING"),
                 React.createElement("div",{style:{display:"flex",gap:4}},
-                  ["PPR","Half","Standard"].map(function(f){return React.createElement("button",{key:f,onClick:function(){setFormat(f);},style:{flex:1,padding:"8px 4px",borderRadius:8,border:"1px solid "+(format===f?T.purple:T.border),background:format===f?T.purple+"22":"transparent",color:format===f?T.purpleLight:T.textSub,fontWeight:700,fontSize:11,cursor:"pointer"}},f);})
+                  ["PPR","Half","Standard"].map(function(f){return React.createElement("button",{key:f,onClick:function(){setFormat(f);setCustomPPRVal(f==="Half"?.5:f==="Standard"?0:1);},style:{flex:1,padding:"8px 4px",borderRadius:8,border:"1px solid "+(format===f?T.purple:T.border),background:format===f?T.purple+"22":"transparent",color:format===f?T.purpleLight:T.textSub,fontWeight:700,fontSize:11,cursor:"pointer"}},f);})
                 )
               ),
               React.createElement("div",{style:{flex:1}},

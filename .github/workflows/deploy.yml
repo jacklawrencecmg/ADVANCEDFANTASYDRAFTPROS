@@ -20,13 +20,23 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22.19.0
+          node-version: '24'
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      - run: npm run test:run -- --maxWorkers=2 --minWorkers=1
-        env:
-          NODE_OPTIONS: --max-old-space-size=12288 --max-semi-space-size=4096
+      - name: Full regression suite (isolated batches)
+        run: |
+          set -o pipefail
+          mapfile -t files < <(find src -type f \( -name '*.test.ts' -o -name '*.test.tsx' \) | sort)
+          if [ "${#files[@]}" -eq 0 ]; then echo "No regression tests found"; exit 1; fi
+          result=0
+          : > regression.log
+          for ((i=0; i<${#files[@]}; i+=8)); do
+            shard=$((i/8+1))
+            echo "Running shard $shard: ${files[*]:i:8}" | tee -a regression.log
+            npm run test:run -- "${files[@]:i:8}" --maxWorkers=1 --minWorkers=1 --reporter=default --reporter=json --outputFile.json="regression-results-$shard.json" 2>&1 | tee -a regression.log || result=1
+          done
+          exit "$result"
       - run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}

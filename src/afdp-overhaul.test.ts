@@ -94,3 +94,27 @@ describe("independent AFDP explanation",()=>{
   expect(explainIndependentValue(players[2],{...context,dynasty:false}).find(f=>f.label==="Age trajectory")?.detail).toContain("disabled");
  });
 });
+
+describe("league metrics sorting and coverage",()=>{
+ it("sorts by verified roster value without disconnecting the team identifier or ranking index",()=>{
+  const rows=[{ownerId:"lower",players:[players[2]]},{ownerId:"higher",players:[players[0],players[1]]}];
+  const league=leagueMetrics(rows,["QB","WR","BN"]);
+  expect(league.teams[0]).toMatchObject({ownerId:"higher",idx:0,overallRank:1,starterRank:1});
+  expect(league.teams[1]).toMatchObject({ownerId:"lower",idx:1,overallRank:2,starterRank:2});
+  expect(league.avg.totalVal).toBe(5750);
+  expect(leagueMetrics(rows,null).starterSlots).toBeNull();
+  expect(rows[0].ownerId).toBe("lower");
+ });
+});
+
+import {offensiveLineup,leagueSlotConfig,normalizeLeaguePosition} from "./league-import";
+describe("provider lineup slot semantics",()=>{
+ it("preserves restricted flex eligibility and avoids double counting",()=>{
+  const p=[{name:"WR",pos:"WR",tradeVal:100},{name:"RB",pos:"RB",tradeVal:90},{name:"TE",pos:"TE",tradeVal:80}];
+  expect(offensiveLineup(p,["REC_FLEX","WRRB_FLEX"])).toEqual({starterVal:190,benchVal:80});
+  expect(offensiveLineup(p,["REC_FLEX"])).toEqual({starterVal:100,benchVal:170});
+  expect(leagueSlotConfig(["QB","QB","IDP_FLEX","BN"]).totalStarters).toBe(2);
+  expect(offensiveLineup(p,["UNKNOWN"])).toBeNull();
+  expect(["DE","OLB","CB","DEF"].map(normalizeLeaguePosition)).toEqual(["DL","LB","DB","DST"]);
+ });
+});

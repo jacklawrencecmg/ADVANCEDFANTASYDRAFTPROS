@@ -1017,7 +1017,7 @@ describe('Redraft vs Dynasty value separation', () => {
 describe('active context — no double adjustments', () => {
   it('powerRankingTeams inherits tradeVal from rankedPlayers (source verification)', () => {
     // Verify the data flow: powerRankingTeams maps importedTeams through rankedPlayers
-    expect(afdpSrc).toContain('byName[p.name.toLowerCase()]||p')
+    expect(afdpSrc).toContain('rankedPlayers.find(x=>x.name===p.name&&x.pos===p.pos)')
   })
 
   it('rankedPlayers tradeVal has separate dynasty and redraft paths', () => {

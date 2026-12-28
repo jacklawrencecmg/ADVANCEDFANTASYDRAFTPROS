@@ -1,12 +1,41 @@
 import {computeTeamPosValues,computePosRanksForTeams,computeOptimalLineupFromSlots} from "./logic";
 type Player={name:string;pos:string;tradeVal?:number;age?:number;[k:string]:any};
 type Fetcher=typeof fetch;
+
+const offenseSlots=["QB","RB","WR","TE","FLEX","SUPER_FLEX","REC_FLEX","WRRB_FLEX"];
+const excludedSlots=["BN","IR","TAXI","K","DEF","DL","LB","DB","IDP_FLEX","DE","DT","CB","S"];
+export function leagueSlotConfig(positions:string[]|null){
+ const hasSlotData=!!positions?.some(p=>offenseSlots.includes(p))&&positions.every(p=>offenseSlots.includes(p)||excludedSlots.includes(p));
+ const slots=Object.fromEntries([...offenseSlots,...excludedSlots].map(p=>[p,positions?.filter(s=>s===p).length??0]));
+ return {hasSlotData,slots,totalStarters:hasSlotData?offenseSlots.reduce((n,p)=>n+slots[p],0):null};
+}
+export function offensiveLineup(players:Player[],positions:string[]|null){
+ const {hasSlotData,slots}=leagueSlotConfig(positions);
+ if(!hasSlotData)return null;
+ const eligible=players.filter(p=>["QB","RB","WR","TE"].includes(p.pos));
+ if(!slots.REC_FLEX&&!slots.WRRB_FLEX)return computeOptimalLineupFromSlots(eligible,slots as Parameters<typeof computeOptimalLineupFromSlots>[1]);
+ // Weighted bipartite matching: add highest-value eligible players first and
+ // reroute earlier matches when necessary. Never assign one player twice.
+ const allowed:Record<string,string[]>={QB:["QB"],RB:["RB"],WR:["WR"],TE:["TE"],FLEX:["RB","WR","TE"],SUPER_FLEX:["QB","RB","WR","TE"],REC_FLEX:["WR","TE"],WRRB_FLEX:["WR","RB"]};
+ const slotList=offenseSlots.flatMap(s=>Array(slots[s]).fill(s));
+ const assigned:(Player|null)[]=slotList.map(()=>null);
+ function place(p:Player,seen:Set<number>):boolean{
+  for(let i=0;i<slotList.length;i++){if(seen.has(i)||!allowed[slotList[i]].includes(p.pos))continue;seen.add(i);
+   if(assigned[i]===null||place(assigned[i]!,seen)){assigned[i]=p;return true;}
+  }return false;
+ }
+ for(const p of eligible.slice().sort((a,b)=>(b.tradeVal??0)-(a.tradeVal??0)||a.name.localeCompare(b.name)))place(p,new Set());
+ const starterVal=assigned.reduce((sum,p)=>sum+(p?.tradeVal??0),0);
+ return {starterVal,benchVal:eligible.reduce((sum,p)=>sum+(p.tradeVal??0),0)-starterVal};
+}
+export function normalizeLeaguePosition(p:string){if(["DE","DT","EDGE","NT"].includes(p))return "DL";if(["ILB","OLB","MLB"].includes(p))return "LB";if(["CB","S","FS","SS"].includes(p))return "DB";return p==="DEF"?"DST":p;}
+
 export function normalizeName(name:string){return name.toLowerCase().normalize("NFKD").replace(/\s+(jr\.?|sr\.?|ii|iii|iv)$/i,"").replace(/[^a-z0-9]/g,"");}
 export function resolvePlayer(name:string,players:Player[]){const matches=players.filter(p=>normalizeName(p.name)===normalizeName(name));return matches.length===1?matches[0]:null;}
 export function sleeperPlayerMap(players:Player[],db:Record<string,any>,known:Record<string,string>){
  const out:Record<string,Player>={}; const names=new Map<string,Player|null>(); for(const p of players){const k=normalizeName(p.name);names.set(k,names.has(k)?null:p);}
  for(const p of players){const id=known[p.name];if(id&&!db?.[id])out[id]=p;}
- for(const [id,p] of Object.entries(db||{})){if(out[id])continue;const name=p.full_name||p.name||[p.first_name,p.last_name].filter(Boolean).join(" ");const match=names.get(normalizeName(name))||(p.position==="DEF"?players.find(x=>x.pos==="DST"&&x.team===p.team):null);if(match)out[id]=match.valuationStatus==="unavailable"?{...match,unvalued:true}:match;else if(name)out[id]={name,pos:p.position||"?",team:p.team||"—",age:p.age||0,tradeVal:0,unvalued:true};}
+ for(const [id,p] of Object.entries(db||{})){if(out[id])continue;const name=p.full_name||p.name||[p.first_name,p.last_name].filter(Boolean).join(" ");const match=names.get(normalizeName(name))||(p.position==="DEF"?players.find(x=>x.pos==="DST"&&x.team===p.team):null);if(match)out[id]=match.valuationStatus==="unavailable"?{...match,unvalued:true}:match;else if(name)out[id]={name,pos:normalizeLeaguePosition(p.position||"?"),team:p.team||"—",age:p.age||0,tradeVal:0,unvalued:true};}
  return out;
 }
 export function manualTeams(text:string,players:Player[]){
@@ -36,13 +65,13 @@ export function normalizeSleeperTeams(rosters:any[],users:any[],byId:Record<stri
  return {idx:i,rosterId:r.roster_id,ownerId:r.owner_id||"roster-"+r.roster_id,name:u?.metadata?.team_name||u?.display_name||"Roster "+r.roster_id,owner:u?.display_name||"",players,wins:r.settings?.wins??null,losses:r.settings?.losses??null,record:r.settings?.wins!=null?r.settings.wins+"-"+r.settings.losses:"Unknown",pickDetails:[]};});
 }
 export function leagueMetrics(teams:any[],positions:string[]|null){
- const n=teams.length;const supported=["QB","RB","WR","TE","FLEX","SUPER_FLEX"];const rosterSlots=(positions||[]).filter(x=>supported.includes(x));const hasSlotData=rosterSlots.length>0 && (positions||[]).every(p=>supported.includes(p)||["BN","IR","TAXI","K","DEF","DL","LB","DB","IDP_FLEX"].includes(p));
- const slots=Object.fromEntries(supported.map(p=>[p,rosterSlots.filter(x=>x===p).length])) as any;
- const rows=teams.map((t,idx)=>{const players=t.players.filter(p=>!p.unvalued);const posVal=computeTeamPosValues(players);const offensiveVal=Object.values(posVal).reduce((a,b)=>a+b,0);const totalVal=players.reduce((s,p)=>s+(p.tradeVal||0),0);const ages=players.filter(p=>p.age>0);const lineup=hasSlotData?computeOptimalLineupFromSlots(players.filter(p=>["QB","RB","WR","TE"].includes(p.pos)),slots):{starterVal:null,benchVal:null};return {...t,idx,totalVal,offensiveVal,posVal,pickValue:0,...lineup,avgAge:ages.length?ages.reduce((s,p)=>s+p.age,0)/ages.length:null,playerCount:t.players.length,youngCt:ages.filter(p=>p.age<({QB:26,RB:22,WR:23,TE:25}[p.pos]||23)).length,primeCt:ages.filter(p=>p.age>=({QB:26,RB:22,WR:23,TE:25}[p.pos]||23)&&p.age<=({QB:35,RB:27,WR:29,TE:30}[p.pos]||30)).length,postCt:ages.filter(p=>p.age>({QB:35,RB:27,WR:29,TE:30}[p.pos]||30)).length,unvaluedCount:t.players.length-players.length,overallRank:1};});
- // Do not present relative league ranks if roster valuation coverage is incomplete.
- for(const row of rows)row.overallRank=1+rows.filter(t=>t.totalVal>row.totalVal).length;
- const posRanks=computePosRanksForTeams(rows.map(t=>t.posVal));const avg={posVal:Object.fromEntries(["QB","RB","WR","TE"].map(p=>[p,rows.reduce((s,t)=>s+t.posVal[p],0)/n])),starterVal:hasSlotData?rows.reduce((s,t)=>s+t.starterVal,0)/n:null,benchVal:hasSlotData?rows.reduce((s,t)=>s+t.benchVal,0)/n:null};
- return {n,teams:rows,posRanks,avg,hasSlotData,totalStarters:hasSlotData?rosterSlots.length:null};
+ const n=teams.length;const {hasSlotData,slots,totalStarters}=leagueSlotConfig(positions);
+ const rows=teams.map((t,idx)=>{const players=t.players.filter(p=>!p.unvalued&&p.valuationStatus!=="unavailable"&&typeof p.tradeVal==="number"&&Number.isFinite(p.tradeVal)&&p.tradeVal>=0);const posVal=computeTeamPosValues(players);const offensiveVal=Object.values(posVal).reduce((a,b)=>a+b,0);const totalVal=players.reduce((s,p)=>s+(p.tradeVal||0),0);const ages=players.filter(p=>p.age>0);const lineup=offensiveLineup(players,positions)||{starterVal:null,benchVal:null};return {...t,idx,totalVal,offensiveVal,posVal,pickValue:0,...lineup,avgAge:ages.length?ages.reduce((s,p)=>s+p.age,0)/ages.length:null,playerCount:t.players.length,youngCt:ages.filter(p=>p.age<({QB:26,RB:22,WR:23,TE:25}[p.pos]||23)).length,primeCt:ages.filter(p=>p.age>=({QB:26,RB:22,WR:23,TE:25}[p.pos]||23)&&p.age<=({QB:35,RB:27,WR:29,TE:30}[p.pos]||30)).length,postCt:ages.filter(p=>p.age>({QB:35,RB:27,WR:29,TE:30}[p.pos]||30)).length,unvaluedCount:t.players.length-players.length,overallRank:1};});
+ // Sort deterministically, keeping stable owner identity and positional rank alignment.
+ rows.sort((a,b)=>b.totalVal-a.totalVal||String(a.ownerId).localeCompare(String(b.ownerId)));
+ for(const [idx,row] of rows.entries()){row.idx=idx;row.overallRank=1+rows.filter(t=>t.totalVal>row.totalVal).length;row.starterRank=hasSlotData?1+rows.filter(t=>t.starterVal>row.starterVal).length:null;}
+ const posRanks=computePosRanksForTeams(rows.map(t=>t.posVal));const avg={totalVal:n?rows.reduce((s,t)=>s+t.totalVal,0)/n:null,posVal:Object.fromEntries(["QB","RB","WR","TE"].map(p=>[p,rows.reduce((s,t)=>s+t.posVal[p],0)/n])),starterVal:hasSlotData?rows.reduce((s,t)=>s+t.starterVal,0)/n:null,benchVal:hasSlotData?rows.reduce((s,t)=>s+t.benchVal,0)/n:null};
+ return {n,teams:rows,posRanks,avg,hasSlotData,starterSlots:hasSlotData?slots:null,totalStarters};
 }
 
 export function normalizeEspnTeams(data:any,players:Player[]){
@@ -93,10 +122,8 @@ export function simulateRosterTrade(teams:any[]|null,ownerIdx:number|null,a:Play
  const fullyValued=teams.every(t=>t.players.every(valued));
  const prB=fullyValued?computePosRanksForTeams(teams.map(t=>computeTeamPosValues(t.players)))[ownerIdx]:null;
  const prA=fullyValued?computePosRanksForTeams(afterTeams.map(t=>computeTeamPosValues(t.players)))[ownerIdx]:null;
- const starterSlots=["QB","RB","WR","TE","FLEX","SUPER_FLEX"];
- const supported=positions?.some(p=>starterSlots.includes(p))&&positions.every(p=>starterSlots.includes(p)||["BN","IR","TAXI","K","DEF","DL","LB","DB","IDP_FLEX"].includes(p));
- const slots=Object.fromEntries(starterSlots.map(p=>[p,positions?.filter(s=>s===p).length??0])) as Parameters<typeof computeOptimalLineupFromSlots>[1];
- const lineup=(players:Player[])=>{const l=computeOptimalLineupFromSlots(players.filter(p=>["QB","RB","WR","TE"].includes(p.pos)).map(p=>({...p,name:key(p)})),slots);return {sv:l.starterVal,bv:l.benchVal};};
+ const supported=leagueSlotConfig(positions).hasSlotData;
+ const lineup=(players:Player[])=>{const l=offensiveLineup(players.map(p=>({...p,name:key(p)})),positions);return l?{sv:l.starterVal,bv:l.benchVal}:null;};
  const warnings:string[]=[];
  if(!fullyValued)warnings.push("League-wide positional ranks unavailable because some player values are missing.");
  if(a.concat(b).some(p=>p.pos==="PICK"))warnings.push("Roster impact excludes draft picks; pick ownership and future capital are not verified.");
