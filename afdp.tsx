@@ -8,7 +8,7 @@ import type { UserProfile } from "./src/entitlements";
 import { getFeaturePaywallCopy } from "./src/paywall-config";
 import type { FeatureKey } from "./src/paywall-config";
 import { rankIndependentValues } from "./src/afdp-value-intelligence";
-import { parseSleeperInput, providerJson, fetchSleeperLeague, normalizeSleeperTeams, sleeperPlayerMap, manualTeams, leagueMetrics } from "./src/league-import";
+import { parseSleeperInput, providerJson, fetchSleeperLeague, fetchEspnPublicLeague, normalizeEspnTeams, normalizeSleeperTeams, sleeperPlayerMap, manualTeams, leagueMetrics } from "./src/league-import";
 import { matchupInputs, simulateMatchup, keeperRecommendations, eligibleRookies } from "./src/public-tool-corrections";
 
 // ── Supabase ─────────────────────────────────────────────────────────────────
@@ -3041,6 +3041,9 @@ export default function App(){
   var [espnSWID,setEspnSWID]=useState("");
   var espnWorkerUrl="https://espn-proxy.fantasydraftpros.workers.dev";
   var [manualRosterText,setManualRosterText]=useState("");
+  var savedLeagueKey="fdp_saved_leagues_v1:"+(user?.id||"anon");
+  var [savedLeagues,setSavedLeagues]=useState<any[]>([]);
+  useEffect(function(){try{const data=JSON.parse(localStorage.getItem(savedLeagueKey)||"[]");setSavedLeagues(Array.isArray(data)?data:[]);}catch(e){setSavedLeagues([]);}},[savedLeagueKey]);
   var [importedTeams,setImportedTeams]=useState(function(){try{var s=localStorage.getItem('fdp_teams_v1');return s?JSON.parse(s):null;}catch(e){return null;}});
   function saveAndSetImportedTeams(teams){try{if(teams)localStorage.setItem('fdp_teams_v1',JSON.stringify(teams));else localStorage.removeItem('fdp_teams_v1');}catch(e){}setImportedTeams(teams);}
   var [simCount,setSimCount]=useState("1,000 (Recommended)");
@@ -3250,7 +3253,7 @@ export default function App(){
   var sleeperIdToPlayer=useMemo(()=>sleeperPlayerMap(rankedPlayers,sleeperRawDb,SLEEPER_IDS),[rankedPlayers,sleeperRawDb]);
   var refreshedTeams=useMemo(()=>{
     if(!activeLeague||!importedTeams?.length)return null;
-    return importedTeams.map((t,i)=>({...t,idx:i,players:t.players.map(p=>rankedPlayers.find(x=>x.name===p.name&&x.pos===p.pos)||p)}));
+    return importedTeams.map((t,i)=>({...t,idx:i,players:t.players.map(p=>{const match=rankedPlayers.find(x=>x.name===p.name&&x.pos===p.pos);return match?(match.valuationStatus==="unavailable"?{...match,unvalued:true}:match):p;})}));
   },[activeLeague,importedTeams,rankedPlayers]);
   leagueIntel=useMemo(()=>refreshedTeams?leagueMetrics(refreshedTeams,leagueRosterPositions):null,[refreshedTeams,leagueRosterPositions]);
   powerRankingTeams=leagueIntel?.teams||null;
@@ -3612,17 +3615,18 @@ export default function App(){
     }).catch(function(e){setImpErr(e.message||"Import failed");setImpStatus("error");});
   }
 
-  const sleeperBase=(import.meta as any).env?.VITE_AUTHORIZED_SLEEPER_API_BASE;
-  function requireSleeperBase(){if(!sleeperBase)throw Error("Sleeper connection is awaiting the authorized commercial API configuration. Manual roster import is available.");return sleeperBase;}
+  const sleeperBase=(import.meta as any).env?.VITE_AUTHORIZED_SLEEPER_API_BASE||"https://api.sleeper.app/v1";
+  function requireSleeperBase(){return sleeperBase;}
   function showImportError(e){setLeagueImportErr(e?.message||"Import failed");setLeagueImportStatus("error");}
   function recordLeague(lg,teamsData,positions,ownerId){
     saveAndSetActiveLeague(lg);saveAndSetImportedTeams(teamsData);setLeagueRosterPositions(positions||null);saveMyTeamOwnerId(ownerId||null,lg.league_id);
+    try{const prior=JSON.parse(localStorage.getItem(savedLeagueKey)||"[]");const next=[{league:lg,teams:teamsData,positions:positions||null,ownerId:ownerId||null,savedAt:new Date().toISOString()},...(Array.isArray(prior)?prior:[]).filter(x=>x.league?.league_id!==lg.league_id)].slice(0,25);localStorage.setItem(savedLeagueKey,JSON.stringify(next));setSavedLeagues(next);}catch(e){}
     try{localStorage.setItem("fdp_rpos_v2",JSON.stringify({leagueId:lg.league_id,positions:positions||null}));var at=new Date().toISOString();localStorage.setItem(leagueFetchedAtKey(user?.id||"anon",deriveProvider(lg.league_id),lg.league_id),at);setLeagueFetchedAt(at);}catch(e){}
     setLeagueImportStatus("connected");setLeagueImportErr("");setLeagueSubTab("power");
   }
   async function connectLeague(lg){
     if(lg.league_id==="manual"){setLeagueImportErr("Manual leagues are refreshed by reimporting the roster.");setLeagueSubTab("leagimport");setImportPlatform("manual");return;}
-    if(lg.league_id.startsWith("espn_")){setLeagueImportErr("ESPN refresh requires an authorized provider connection.");setLeagueSubTab("leagimport");setImportPlatform("espn");return;}
+    if(lg.league_id.startsWith("espn_")){await doEspnImport(lg.providerLeagueId,lg.season);return;}
     setLeagueImportStatus("connecting");setLeagueImportErr("");
     try{
       const result=await fetchSleeperLeague(lg.league_id,requireSleeperBase());
@@ -3655,7 +3659,18 @@ export default function App(){
     try{const rows=manualTeams(input,rankedPlayers);recordLeague({league_id:"manual",name,total_rosters:rows.length},rows,null,rows[0].ownerId);setLeagueRosters(null);setLeagueUsers(null);}
     catch(e){showImportError(e);}
   }
-  function doEspnImport(){showImportError(Error("Automatic ESPN import requires an authorized server-side provider connection. Use Manual Import until configured."));}
+  async function doEspnImport(id?,year?){
+    setLeagueImportStatus("loading");setLeagueImportErr("");
+    try{
+      const endpoint=(import.meta as any).env?.VITE_AUTHORIZED_ESPN_PROXY_URL;
+      if(!endpoint)throw Error("ESPN public import requires the authorized server proxy to be configured. Use Manual Import meanwhile.");
+      const leagueId=typeof id==="string"?id:espnLeagueId,season=typeof year==="string"?year:espnYear;
+      const data=await fetchEspnPublicLeague(leagueId,season,endpoint);
+      const rows=normalizeEspnTeams(data,rankedPlayers);
+      setTeams(rows.length);setLeagueRosters(null);setLeagueUsers(null);
+      recordLeague({league_id:"espn_"+season+"_"+leagueId,providerLeagueId:leagueId,season,name:data.settings?.name||"ESPN League",total_rosters:rows.length},rows,null,null);
+    }catch(e){showImportError(e);}
+  }
   function doYahooImport(){doManualImport("My Yahoo League",manualRosterText);}
   var inpS={background:T.bgInput,color:T.text,border:"1px solid "+T.border,borderRadius:10,padding:"12px 16px",fontSize:13,outline:"none",width:"100%",boxSizing:"border-box"};
 
@@ -5160,7 +5175,7 @@ export default function App(){
                   React.createElement("div",{style:{fontSize:11,color:T.textDim,marginTop:2}},fmtLabel2),
                   leagueFetchedAt&&React.createElement("div",{style:{fontSize:10,color:T.textDim,marginTop:2}},provLabel+" roster "+freshnessFetchVerb(deriveProvider(activeLeague.league_id))+" "+(formatRelativeTime(leagueFetchedAt)||""))
                 ),
-                React.createElement("div",{style:{display:"flex",gap:8}},React.createElement("button",{onClick:function(){if(activeLeague){if(activeLeague.league_id.startsWith("espn_"))doEspnImport();else connectLeague(activeLeague);}},disabled:leagueImportStatus==="connecting",style:{padding:"8px 14px",borderRadius:10,border:"1px solid "+T.borderPurple,background:T.purpleDim,color:T.purple,fontWeight:700,fontSize:11,cursor:"pointer",opacity:leagueImportStatus==="connecting"?0.6:1}},leagueImportStatus==="connecting"?"Syncing...":"↻ Refresh"),React.createElement("button",{onClick:function(){saveAndSetActiveLeague(null);setLeagueRosters(null);setLeagueUsers(null);saveAndSetImportedTeams(null);setLeagueImportStatus(null);saveMyTeamOwnerId(null);setLeagueRosterPositions(null);try{localStorage.removeItem("fdp_rpos_v2");}catch(e){}setLeagueSubTab("leagimport");},style:{padding:"8px 14px",borderRadius:10,border:"1px solid "+T.border,background:"transparent",color:T.textSub,fontWeight:700,fontSize:11,cursor:"pointer"}},"Change League"))
+                React.createElement("div",{style:{display:"flex",gap:8}},React.createElement("button",{onClick:function(){if(activeLeague){connectLeague(activeLeague);}},disabled:leagueImportStatus==="connecting",style:{padding:"8px 14px",borderRadius:10,border:"1px solid "+T.borderPurple,background:T.purpleDim,color:T.purple,fontWeight:700,fontSize:11,cursor:"pointer",opacity:leagueImportStatus==="connecting"?0.6:1}},leagueImportStatus==="connecting"?"Syncing...":"↻ Refresh"),React.createElement("button",{onClick:function(){saveAndSetActiveLeague(null);setLeagueRosters(null);setLeagueUsers(null);saveAndSetImportedTeams(null);setLeagueImportStatus(null);saveMyTeamOwnerId(null);setLeagueRosterPositions(null);try{localStorage.removeItem("fdp_rpos_v2");}catch(e){}setLeagueSubTab("leagimport");},style:{padding:"8px 14px",borderRadius:10,border:"1px solid "+T.border,background:"transparent",color:T.textSub,fontWeight:700,fontSize:11,cursor:"pointer"}},"Change League"))
               )
             ),
             // Your Team or team selector
@@ -5735,7 +5750,7 @@ export default function App(){
                     React.createElement("div",{style:{fontSize:13,color:"#fff",opacity:0.9,lineHeight:1.4}},modeDesc)
                   )
                 ),
-                React.createElement("button",{onClick:function(){if(activeLeague){if(activeLeague.league_id.startsWith("espn_"))doEspnImport();else connectLeague(activeLeague);}else{setLeagueSubTab("leagimport");}},disabled:leagueImportStatus==="connecting",style:{padding:"8px 14px",borderRadius:10,border:"1px solid "+modeColor+"44",background:modeColor+"22",color:"#fff",fontWeight:700,fontSize:12,cursor:"pointer",display:"flex",alignItems:"center",gap:4,flexShrink:0,opacity:leagueImportStatus==="connecting"?0.6:1}},
+                React.createElement("button",{onClick:function(){if(activeLeague){connectLeague(activeLeague);}else{setLeagueSubTab("leagimport");}},disabled:leagueImportStatus==="connecting",style:{padding:"8px 14px",borderRadius:10,border:"1px solid "+modeColor+"44",background:modeColor+"22",color:"#fff",fontWeight:700,fontSize:12,cursor:"pointer",display:"flex",alignItems:"center",gap:4,flexShrink:0,opacity:leagueImportStatus==="connecting"?0.6:1}},
                   React.createElement("span",null,"↻"),leagueImportStatus==="connecting"?" Refreshing...":" Refresh"
                 )
               ),
@@ -6977,6 +6992,7 @@ export default function App(){
           React.createElement("button",{onClick:function(){saveAndSetActiveLeague(null);setLeagueRosters(null);setLeagueUsers(null);saveAndSetImportedTeams(null);setLeagueImportStatus(null);saveMyTeamOwnerId(null);setLeagueRosterPositions(null);try{localStorage.removeItem('fdp_rpos_v2');}catch(e){}},style:{background:"none",border:"none",color:T.green,cursor:"pointer",fontSize:16,padding:0}},"×")
         ),
         leagueImportStatus==="error"&&["manual","yahoo"].includes(importPlatform)&&React.createElement("div",{role:"alert",style:{color:T.red,marginBottom:10}},leagueImportErr),
+        savedLeagues.length>0&&React.createElement("div",{style:{marginBottom:12}},React.createElement("label",{style:{fontSize:12,color:T.textSub}},"Saved leagues"),React.createElement("select",{value:activeLeague?.league_id||"",onChange:function(e){const entry=savedLeagues.find(x=>x.league.league_id===e.target.value);if(entry){saveAndSetActiveLeague(entry.league);saveAndSetImportedTeams(entry.teams);setLeagueRosterPositions(entry.positions);saveMyTeamOwnerId(entry.ownerId,entry.league.league_id);setLeagueRosters(null);setLeagueUsers(null);setLeagueSubTab("power");}},style:{...inpS,marginTop:6}},React.createElement("option",{value:""},"Choose a saved league"),savedLeagues.map(x=>React.createElement("option",{key:x.league.league_id,value:x.league.league_id},x.league.name)))),
         // Platform selector
         React.createElement("div",{style:{display:"flex",gap:6,overflowX:"auto",marginBottom:16,paddingBottom:2,scrollbarWidth:"none"}},
           [["sleeper","Sleeper"],["espn","ESPN"],["yahoo","Yahoo"],["nfl","NFL.com"],["fleaflicker","Fleaflicker"],["mfl","MFL"],["manual","Manual"]].map(function(p){
