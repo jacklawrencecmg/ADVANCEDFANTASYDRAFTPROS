@@ -1068,3 +1068,43 @@ select:focus {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* AFDP premium visual refinement — shared components, both themes */
+:root {
+  --font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  --afdp-page-gradient: radial-gradient(ellipse at 85% 0%, #18345b66 0%, transparent 48%), linear-gradient(155deg, #0b1018, #101b2b);
+  --afdp-card-gradient: linear-gradient(145deg, #1b293b, #121b28 80%);
+  --afdp-action-gradient: linear-gradient(115deg, #1d4ed8, #2563eb 60%, #1764bd);
+  --afdp-focus: #60a5fa;
+}
+[data-theme="light"] {
+  --afdp-page-gradient: radial-gradient(ellipse at 85% 0%, #dbeafe 0%, transparent 50%), linear-gradient(155deg, #ffffff, #eef3f9);
+  --afdp-card-gradient: linear-gradient(145deg, #ffffff, #f5f8fc);
+  --afdp-focus: #1d4ed8;
+}
+html, body, #root { font-family: var(--font-family); }
+#root { background: var(--afdp-page-gradient); }
+.card { background: var(--afdp-card-gradient); box-shadow: var(--shadow-sm); }
+.header-title, .card-title, h1, h2 { letter-spacing: -0.025em; }
+.header-title, h1 { font-weight: 800; }
+.btn { font-weight: 650; letter-spacing: 0.005em; }
+.btn-primary, .sidebar-nav-item.active {
+  background: var(--afdp-action-gradient);
+  color: #fff;
+  box-shadow: 0 4px 14px #1d4ed833;
+}
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(115deg, #1e40af, #1d4ed8 60%, #1557a6);
+}
+.btn:focus-visible, .sidebar-nav-item:focus-visible, .tab-item:focus-visible {
+  outline: 2px solid var(--afdp-focus);
+  outline-offset: 3px;
+}
+.badge-success { background: color-mix(in srgb, var(--status-success) 14%, transparent); opacity: 1; }
+.badge-danger { background: color-mix(in srgb, var(--status-danger) 14%, transparent); opacity: 1; }
+.badge-warning { background: color-mix(in srgb, var(--status-warning) 14%, transparent); opacity: 1; }
+.badge-info { background: color-mix(in srgb, var(--status-info) 14%, transparent); opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .btn, .card, .sidebar-nav-item, .tab-item { transition: none; }
+}
