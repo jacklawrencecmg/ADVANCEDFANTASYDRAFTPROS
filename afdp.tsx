@@ -259,7 +259,7 @@ const SLEEPER_IDS={
 "Hunter Henry":"3214","Oronde Gadsden II":"12493","Terrance Ferguson":"12487","AJ Barner":"11603"};
 var _sleeperNameMap:{[k:string]:string}={};
 function initSleeperNameMap(db:{[id:string]:{name?:string}}){_sleeperNameMap={};Object.keys(db).forEach(function(id){var p=db[id];if(p&&p.name)_sleeperNameMap[p.name]=id;});}
-function headshot(n:string){var id=SLEEPER_IDS[n]||_sleeperNameMap[n];return id?"https://sleepercdn.com/content/nfl/players/thumb/"+id+".jpg":null;}
+function headshot(n:string){var id=SCORING_PLAYER_IDS[n]||_sleeperNameMap[n];return id?"https://sleepercdn.com/content/nfl/players/thumb/"+id+".jpg":null;}
 
 // ── Vegas Lines / Game Script (via fetch-odds Edge Function) ─────────────────
 // ── PAST WEEKS ARCHIVE ──
@@ -2031,6 +2031,7 @@ const DIV_ODDS=[
 const BYE_WEEKS:{[k:string]:number}={"DET":5,"LAC":5,"PHI":5,"SF":5,"ARI":6,"CAR":6,"NYG":6,"TB":6,"ATL":7,"BUF":7,"CIN":7,"JAX":7,"DAL":8,"HOU":8,"PIT":8,"SEA":8,"CHI":9,"CLE":9,"DEN":9,"IND":9,"BAL":10,"LV":10,"MIA":10,"MIN":10,"GB":11,"KC":11,"NE":11,"NO":11,"LAR":12,"NYJ":12,"TEN":12,"WAS":12};
 
 const CURRENT_PLAYERS=applySeasonEvidence(PLAYERS);
+const SCORING_PLAYER_IDS={...SLEEPER_IDS,...Object.fromEntries(CURRENT_PLAYERS.filter(p=>p.seasonEvidence).map(p=>[p.name,p.seasonEvidence!.id]))};
 const UNQ=CURRENT_PLAYERS.filter(function(p,i,a){return a.findIndex(function(x){return x.name===p.name;})===i;});
 
 const POS_COUNTS=(function(){var qb=0,rb=0,wr=0,te=0,idp=0;for(var i=0;i<CURRENT_PLAYERS.length;i++){var p=CURRENT_PLAYERS[i];if(p.pos==="QB")qb++;else if(p.pos==="RB")rb++;else if(p.pos==="WR")wr++;else if(p.pos==="TE")te++;else if(p.pos==="DL"||p.pos==="LB"||p.pos==="DB")idp++;}return {QB:qb,RB:rb,WR:wr,TE:te,IDP:idp};})();
@@ -3262,7 +3263,7 @@ export default function App(){
     })
     return rankIndependentValues(list,{dynasty:isDynasty,superflex:isSF,ppr:customPPRVal===1?(format==="Half"?.5:format==="Standard"?0:1):customPPRVal,tePremium,teams,idp:idpMode}).map(p=>({...p,_rawTV:p.tradeVal,tier:tierLabel(p.posRank,p.pos),scarcity:scarcityLabel(p.posRank,getBaselines(teams,isSF)[p.pos]||teams)}));
   },[sKey,format,isSF,tePremium,isDynasty,customPPRVal,liveProj,adminTvMult,idpMode,teams,budget,ffab]);
-  var sleeperIdToPlayer=useMemo(()=>sleeperPlayerMap(rankedPlayers,sleeperRawDb,SLEEPER_IDS),[rankedPlayers,sleeperRawDb]);
+  var sleeperIdToPlayer=useMemo(()=>sleeperPlayerMap(rankedPlayers,sleeperRawDb,SCORING_PLAYER_IDS),[rankedPlayers,sleeperRawDb]);
   var refreshedTeams=useMemo(()=>{
     if(!activeLeague||!importedTeams?.length)return null;
     return importedTeams.map((t,i)=>({...t,idx:i,players:t.players.map(p=>{const match=rankedPlayers.find(x=>x.name===p.name&&x.pos===p.pos);return match?(match.valuationStatus==="unavailable"?{...match,unvalued:true}:match):p;})}));
@@ -3603,7 +3604,7 @@ export default function App(){
     setLeagueImportStatus("connecting");setLeagueImportErr("");
     try{
       const result=await fetchSleeperLeague(lg.league_id,requireSleeperBase());
-      const map=sleeperPlayerMap(rankedPlayers,result.db,SLEEPER_IDS);
+      const map=sleeperPlayerMap(rankedPlayers,result.db,SCORING_PLAYER_IDS);
       const normalized=normalizeSleeperTeams(result.rosters,result.users,map);
       const rec=result.league.scoring_settings?.rec;
       if(typeof rec==="number"&&Number.isFinite(rec)&&rec>=0){setFormat(rec===1?"PPR":rec===0.5?"Half":"Standard");setCustomPPRVal(rec);}
@@ -6055,7 +6056,7 @@ export default function App(){
             return React.createElement("div",{key:p.name,style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"12px 14px",marginBottom:8,display:"flex",alignItems:"center",gap:10}},
               React.createElement(Avatar,{name:p.name,pos:p.pos,size:40}),
               React.createElement("div",{style:{flex:1,minWidth:0}},
-                React.createElement("div",{style:{fontWeight:700,fontSize:13}},p.name),
+                React.createElement("div",{style:{fontWeight:700,fontSize:13}},p.name,p.evidenceKind==="archived projection"&&React.createElement("span",{title:playerEvidenceLabel(p),style:{fontSize:9,fontWeight:600,color:T.textSub,marginLeft:6}},"Archived")),
                 React.createElement("div",{style:{display:"flex",alignItems:"center",gap:6,fontSize:11,color:T.textSub,flexWrap:"wrap"}},
                   React.createElement(PBadge,{pos:p.pos,rank:p.posRank}),
                   React.createElement("span",null,p.team+" · Age "+p.age),
@@ -7238,7 +7239,7 @@ export default function App(){
               React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10}},
                 React.createElement(Avatar,{name:p.name,pos:p.pos,size:36}),
                 React.createElement("div",null,
-                  React.createElement("div",{style:{fontWeight:700,fontSize:14,color:T.text}},p.name),
+                  React.createElement("div",{style:{fontWeight:700,fontSize:14,color:T.text}},p.name,p.evidenceKind==="archived projection"&&React.createElement("span",{title:playerEvidenceLabel(p),style:{fontSize:9,fontWeight:600,color:T.textSub,marginLeft:6}},"Archived")),
                   React.createElement("div",{style:{display:"flex",alignItems:"center",gap:4,marginTop:2,flexWrap:"wrap"}},
                     React.createElement("span",{style:{fontSize:10,color:T.textSub,fontWeight:600}},p.team),
                     p.age&&React.createElement("span",{style:{fontSize:10,color:T.textDim}},"· "+p.age),
@@ -7908,7 +7909,7 @@ export default function App(){
         ),
         (h2hTeamA.length>=1&&h2hTeamB.length>=1)&&React.createElement("button",{onClick:function(){
           var sk=format==="Half"?"Half":format==="Standard"?"Standard":"PPR";
-          var inputs=matchupInputs(h2hTeamA.concat(h2hTeamB),sk,SLEEPER_IDS,liveProj);
+          var inputs=matchupInputs(h2hTeamA.concat(h2hTeamB),sk,SCORING_PLAYER_IDS,liveProj);
           if(inputs.missing.length){setH2hResult(null);setH2hError("Missing projection for "+inputs.missing.join(", ")+". Load current weekly projections or choose other players.");return;}
           setH2hError("");
           var result=simulateMatchup(inputs.points.slice(0,h2hTeamA.length),inputs.points.slice(h2hTeamA.length));
@@ -10342,7 +10343,7 @@ export default function App(){
             return React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}},
               hits.map(function(p){
                 var url=headshot(p.name);
-                var slId=SLEEPER_IDS[p.name];
+                var slId=SCORING_PLAYER_IDS[p.name];
                 return React.createElement("div",{key:p.name,style:{background:T.bgInput,borderRadius:12,padding:12,textAlign:"center",border:"1px solid "+T.border}},
                   url?React.createElement("img",{src:url,alt:p.name,style:{width:64,height:64,borderRadius:"50%",objectFit:"cover",border:"2px solid "+T.border,marginBottom:8},onError:function(e){e.currentTarget.style.display="none";}})
                     :React.createElement("div",{style:{width:64,height:64,borderRadius:"50%",background:T.purpleDim,display:"flex",alignItems:"center",justifyContent:"center",fontSize:24,margin:"0 auto 8px"}},p.name[0]),
