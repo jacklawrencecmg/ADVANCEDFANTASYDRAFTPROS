@@ -1179,7 +1179,7 @@ html, body, #root { font-family: var(--font-family); }
 .afdp-market-row { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid var(--border); }
 .afdp-market-rank { color: var(--text-muted); font-size: 12px; width: 21px; font-variant-numeric: tabular-nums; }
 .afdp-market-player { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13px; }
-.afdp-market-player strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.afdp-market-player strong { color: var(--text-primary) !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .afdp-market-player span { font-size: 11px; color: var(--text-secondary); }
 .afdp-market-value { color: var(--afdp-workspace-accent); font-size: 15px; font-variant-numeric: tabular-nums; }
 .afdp-trade-builder { border: 1px solid var(--afdp-workspace-line) !important; padding: 24px !important; border-radius: 22px !important; box-shadow: var(--shadow-md); }
@@ -1193,7 +1193,7 @@ html, body, #root { font-family: var(--font-family); }
 .afdp-mobile-header { padding: 10px 9px !important; }
 .afdp-mobile-brand { display: flex; align-items: center; justify-content: center; gap: 9px; }
 .afdp-mobile-actions { flex-wrap: wrap !important; gap: 5px !important; padding: 0 !important; }
-.afdp-mobile-actions > button { padding: 6px 10px !important; min-height: 38px !important; border-radius: 10px !important; font-size: 11px !important; }
+.afdp-mobile-actions > button { padding: 6px 10px !important; min-height: 44px !important; border-radius: 10px !important; font-size: 11px !important; }
 .afdp-bottom-nav { border-radius: 0; min-height: 62px; }
 .afdp-bottom-nav .afdp-nav-item[data-active="true"] { border-top: 2px solid var(--accent-primary) !important; }
 @media (max-width: 1199px) and (min-width: 1024px) { .afdp-hero { padding: 24px; gap: 16px; grid-template-columns: minmax(0,1fr) minmax(250px,.85fr); } .afdp-trade-workspace { padding: 20px 18px 0 !important; } }
