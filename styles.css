@@ -1216,3 +1216,85 @@ html, body, #root { font-family: var(--font-family); }
   .afdp-main-content { padding-bottom: 74px !important; }
 }
 @media (prefers-reduced-motion: reduce) { .afdp-workspace * { scroll-behavior: auto !important; } }
+
+
+/* AFDP research workspaces: consistent navigation, editorial and data layouts. */
+.afdp-research-shortcuts{display:flex;flex-direction:column;gap:3px;margin:18px 0 16px;padding:14px 4px 0;border-top:1px solid var(--border)}
+.afdp-shortcuts-label{font-size:11px;font-weight:750;color:var(--text-muted);padding:0 10px 6px}
+.afdp-shortcut{display:flex;gap:12px;align-items:center;min-height:37px;text-align:left;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--text-secondary);font-size:13px;font-weight:650;padding:7px 10px;cursor:pointer}
+.afdp-shortcut span{font-size:20px;line-height:.8;color:var(--afdp-workspace-accent)}
+.afdp-shortcut:hover,.afdp-shortcut[aria-current=page]{background:var(--afdp-workspace-inset);border-color:var(--afdp-workspace-line);color:var(--text-primary)}
+.afdp-shortcut:focus-visible,.afdp-section-tabs button:focus-visible,.afdp-platform-card:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+.afdp-section-shell{padding:24px 28px 80px!important;max-width:1500px!important}
+.afdp-section-header{padding:24px 28px;background:var(--afdp-workspace-hero);border:1px solid var(--afdp-workspace-line);border-radius:20px 20px 0 0}
+.afdp-section-header h1{color:var(--text-primary)!important;letter-spacing:-.045em;line-height:1.15;font-size:clamp(24px,2.6vw,36px)!important;margin:0 0 7px;font-weight:850}
+.afdp-section-header p{color:var(--text-secondary);font-size:14px;line-height:1.5;margin:0}
+.afdp-section-navigation{border:1px solid var(--afdp-workspace-line)!important;border-top:0!important;border-radius:0 0 20px 20px;background:var(--surface);margin-bottom:22px}
+.afdp-section-tabs{padding:12px 16px!important;gap:6px!important;align-items:center}
+.afdp-section-tabs button{border-radius:9px!important;border:1px solid transparent!important;min-height:38px;transition:background .15s}
+.afdp-section-tabs button[aria-pressed=true]{background:linear-gradient(110deg,#2563eb,#1749bd)!important;color:white!important;border-color:#3b82f6!important;box-shadow:0 3px 10px #2563eb22}
+.afdp-section-tabs button[aria-pressed=false]:hover{background:var(--afdp-workspace-inset)!important;border-color:var(--afdp-workspace-line)!important}
+.afdp-ranking-feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,230px);align-items:center;gap:20px;background:var(--afdp-workspace-hero);border:1px solid var(--afdp-workspace-line);border-radius:18px;padding:24px;margin:0 0 14px}
+.afdp-ranking-feature h2{font-weight:850;font-size:29px;letter-spacing:-.045em;color:var(--text-primary)!important;margin:0 0 7px}
+.afdp-ranking-feature p{color:var(--text-secondary);font-size:14px;line-height:1.5;margin:0 0 12px}
+.afdp-data-source{color:var(--text-muted);font-size:11px;line-height:1.5}
+.afdp-ranking-stat{display:flex;flex-direction:column;gap:7px;padding:16px;background:var(--surface);border:1px solid var(--afdp-workspace-line);border-radius:14px}
+.afdp-ranking-stat span,.afdp-ranking-stat small{color:var(--text-secondary);font-size:11px}
+.afdp-ranking-stat strong{color:var(--afdp-workspace-accent)!important;font-size:32px;font-variant-numeric:tabular-nums;letter-spacing:-.05em;line-height:1}
+.afdp-ranking-filters{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px 20px;padding:20px;background:var(--surface);border:1px solid var(--afdp-workspace-line);border-radius:16px;margin-bottom:18px}
+.afdp-ranking-filters>div{padding:0!important;border:0!important;min-width:0}
+.afdp-ranking-filters button{min-height:42px;padding:8px 6px!important}
+.afdp-ranking-filters input{min-height:42px}
+.afdp-ranking-table{border:1px solid var(--afdp-workspace-line);border-radius:16px;background:var(--surface);overflow:hidden}
+.afdp-ranking-columns,.afdp-ranking-row{grid-template-columns:44px minmax(0,1fr) 100px 56px!important;gap:8px}
+.afdp-ranking-columns{background:var(--afdp-workspace-inset)!important;padding:15px 20px!important}
+.afdp-ranking-row{padding:13px 20px!important;min-height:66px}
+.afdp-ranking-row:nth-child(odd){background:var(--afdp-workspace-inset)}
+.afdp-ranking-row:hover{background:var(--surface-elevated)!important}
+.afdp-ranking-row:last-child{border-bottom:0!important}
+.afdp-news-desk{padding:0 0 32px!important}
+.afdp-feature-heading{background:var(--afdp-workspace-hero);border:1px solid var(--afdp-workspace-line);border-radius:16px;padding:20px}
+.afdp-feature-heading>span{display:none}
+.afdp-feature-heading>div>div:first-child{font-size:27px!important;color:var(--text-primary)!important;letter-spacing:-.035em}
+.afdp-injury-panel{background:var(--surface)!important;border:1px solid var(--afdp-workspace-line)!important;padding:20px!important;box-shadow:var(--shadow-sm)}
+.afdp-news-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.afdp-news-card{padding:20px!important;border-color:var(--afdp-workspace-line)!important;border-radius:16px!important;margin-bottom:0!important;display:flex;flex-direction:column;gap:5px;background:var(--surface)!important}
+.afdp-news-card>div:nth-child(2){font-size:17px!important;color:var(--text-primary)!important;line-height:1.35}
+.afdp-news-card>div:nth-child(3){font-size:13px!important;line-height:1.7!important}
+.afdp-news-card>button{align-self:flex-start;margin-top:auto!important}
+.afdp-import-workspace{background:var(--surface);border:1px solid var(--afdp-workspace-line);border-radius:18px;padding:24px!important}
+.afdp-platform-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px!important;overflow:visible!important}
+.afdp-platform-card{min-height:77px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:13px!important;border-radius:13px!important;text-align:left;white-space:normal!important;background:var(--afdp-workspace-inset)!important;color:var(--text-primary)!important;border-color:var(--afdp-workspace-line)!important}
+.afdp-platform-card strong{color:inherit!important;font-size:14px}
+.afdp-platform-card span{font-size:11px;font-weight:550;color:var(--text-secondary)}
+.afdp-platform-card[aria-pressed=true]{background:linear-gradient(135deg,#2563eb,#1749bd)!important;color:#fff!important;border-color:#3b82f6!important}
+.afdp-platform-card[aria-pressed=true] span{color:#e0edff}
+.afdp-odds-feature{background:var(--afdp-workspace-hero)!important;border:1px solid var(--afdp-workspace-line);padding:24px!important}
+.afdp-odds-feature>div:last-child>div:last-child>div{color:var(--text-primary)!important}
+.afdp-odds-feature>div:last-child>div:last-child>div:last-child{color:var(--text-secondary)!important}
+.afdp-odds-feature>div:last-child>div:first-child{background:var(--afdp-workspace-inset)!important;color:var(--afdp-workspace-accent)!important}
+.afdp-odds-navigation button{min-height:42px;border-radius:9px!important}
+@media(min-width:1024px){
+ .afdp-section-tabs{flex-wrap:wrap!important;overflow:visible!important}
+ .afdp-section-navigation>button{display:none!important}
+}
+@media(max-width:1023px){
+ .afdp-section-shell{padding:12px 12px 80px!important}
+ .afdp-section-header{padding:16px;border-radius:15px 15px 0 0}
+ .afdp-section-header p{font-size:12px}
+ .afdp-section-navigation{margin-bottom:14px;border-radius:0 0 15px 15px}
+ .afdp-section-tabs{padding:8px!important;gap:4px!important}
+ .afdp-section-tabs button{min-height:44px}
+ .afdp-ranking-feature{grid-template-columns:1fr;padding:15px;gap:12px}
+ .afdp-ranking-feature h2{font-size:23px}
+ .afdp-ranking-stat{display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;padding:11px}
+ .afdp-ranking-stat strong{font-size:23px;grid-row:1/3;grid-column:2}
+ .afdp-ranking-filters{padding:12px;grid-template-columns:1fr;gap:9px}
+ .afdp-ranking-columns,.afdp-ranking-row{grid-template-columns:24px minmax(0,1fr) 62px 42px!important;gap:4px;padding:10px 8px!important}
+ .afdp-ranking-row button{min-width:19px;min-height:28px}
+ .afdp-ranking-row>div:nth-child(2){min-width:0;gap:6px!important}
+ .afdp-news-grid{grid-template-columns:1fr;gap:10px}
+ .afdp-news-card,.afdp-injury-panel,.afdp-feature-heading{padding:15px!important}
+ .afdp-import-workspace{padding:14px!important}
+ .afdp-platform-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
