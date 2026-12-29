@@ -18,14 +18,26 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+        id: install
       - name: Read-only actual provider requests
         env:
           VITE_AUTHORIZED_SLEEPER_API_BASE: ${{ vars.VITE_AUTHORIZED_SLEEPER_API_BASE }}
           FDP_TEST_SLEEPER_LEAGUE_ID: ${{ secrets.FDP_TEST_SLEEPER_LEAGUE_ID }}
         run: npx --no-install vite-node scripts/verify-live-provider.ts
+      - name: Verify actual daily season snapshot generation and coverage guard
+        if: always() && steps.install.outcome == 'success'
+        env:
+          VITE_AUTHORIZED_SLEEPER_API_BASE: ${{ vars.VITE_AUTHORIZED_SLEEPER_API_BASE }}
+        run: |
+          set -o pipefail
+          mkdir -p live-provider-evidence
+          scratch=$(mktemp -d)
+          trap 'rm -rf "$scratch"' EXIT
+          cp src/afdp-season-evidence.json "$scratch/snapshot.json"
+          npx --no-install vite-node scripts/refresh-afdp-season-snapshot.ts "$scratch/snapshot.json" | tee live-provider-evidence/snapshot-refresh.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: fdp-live-provider-evidence
-          path: live-provider-evidence/results.json
+          path: live-provider-evidence/
           if-no-files-found: error
