@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { SEASON_VALUE_LABEL, SEASON_EVIDENCE_DATE, SEASON_EVIDENCE } from './season-evidence'
 import { readFileSync } from 'fs'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
@@ -68,8 +69,11 @@ describe('homepage: FDP Value', () => {
     expect(afdpSrc).toContain('0\\u20139,999')
   })
 
-  it('shows VALUES_UPDATED_AT in FDP Value section', () => {
-    expect(afdpSrc).toContain('Last updated: "+formatCalendarDate(VALUES_UPDATED_AT)')
+  it('shows verified season date and explicitly identifies archived fallback in FDP Value section', () => {
+    expect(afdpSrc).toContain('current season and archival evidence are labeled separately. "+SEASON_VALUE_LABEL')
+    expect(SEASON_VALUE_LABEL).toContain(SEASON_EVIDENCE_DATE)
+    expect(SEASON_EVIDENCE_DATE).toBe(SEASON_EVIDENCE.retrievedAt.slice(0,10))
+    expect(SEASON_VALUE_LABEL).toContain('archived fallback '+VALUES_UPDATED_AT)
   })
 
   it('FDP Value section mentions format-aware', () => {
