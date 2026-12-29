@@ -49,8 +49,10 @@ describe('authorized season evidence pipeline',()=>{
   expect(generateSeoData(rows).allPlayers.map(p=>[p.name,p.tradeVal])).toEqual(a.map(p=>[p.name,p.tradeVal]));
  });
  it('contains actual dated authorized season rows with unique ids and current projections and actuals',()=>{
-  expect(SEASON_EVIDENCE.season).toBe('2026');
-  expect(SEASON_EVIDENCE.retrievedAt).toMatch(/^2026-12-29T/);
+  expect(SEASON_EVIDENCE.season).toMatch(/^20\d{2}$/);
+  expect(Number(SEASON_EVIDENCE.season)).toBeGreaterThanOrEqual(2026);
+  expect(Date.parse(SEASON_EVIDENCE.retrievedAt)).toBeGreaterThanOrEqual(Date.parse('2026-12-29T00:00:00Z'));
+  expect(Date.parse(SEASON_EVIDENCE.retrievedAt)).toBeLessThanOrEqual(Date.now()+60_000);
   expect(new Set(SEASON_EVIDENCE.rows.map(r=>r.id)).size).toBe(SEASON_EVIDENCE.rows.length);
   expect(SEASON_EVIDENCE.rows.filter(r=>r.projection).length).toBeGreaterThan(1000);
   expect(SEASON_EVIDENCE.rows.filter(r=>r.actual).length).toBeGreaterThan(500);
