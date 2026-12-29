@@ -68,6 +68,16 @@ jobs:
             grep -q "https://fantasydraftpros.com/comparisons/$pos/" "dist/comparisons/$pos/index.html"
             grep -q 'AFDP value' "dist/comparisons/$pos/index.html"
           done
+      - name: Verify canonical ranking routes and legacy redirects
+        run: |
+          for format in superflex te-premium; do
+            test -s "dist/rankings/$format/index.html"
+            grep -q "https://fantasydraftpros.com/rankings/$format/" "dist/rankings/$format/index.html"
+            test -s "dist/$format-rankings/index.html"
+            grep -q "url=/rankings/$format/" "dist/$format-rankings/index.html"
+            grep -q "<loc>https://fantasydraftpros.com/rankings/$format/</loc>" dist/sitemap.xml
+            if grep -q "<loc>https://fantasydraftpros.com/$format-rankings/</loc>" dist/sitemap.xml; then exit 1; fi
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

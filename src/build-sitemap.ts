@@ -61,10 +61,22 @@ export function generateSitemap(
     })
   }
 
+  // These generated format ranking pages have canonical nested paths; retain legacy
+  // URLs as redirect pages, not duplicate sitemap entries.
+  const canonicalAliases: Record<string, string> = {
+    '/superflex-rankings/': '/rankings/superflex/',
+    '/te-premium-rankings/': '/rankings/te-premium/',
+  }
+  const uniqueEntries = new Map<string, SitemapEntry>()
+  for (const candidate of entries) {
+    const loc = canonicalAliases[candidate.loc] ?? candidate.loc
+    if (!uniqueEntries.has(loc)) uniqueEntries.set(loc, { ...candidate, loc })
+  }
+
   // Build XML
   let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
 
-  for (const entry of entries) {
+  for (const entry of uniqueEntries.values()) {
     xml += `  <url>\n`
     xml += `    <loc>https://fantasydraftpros.com${entry.loc}</loc>\n`
     if (entry.lastmod) {
