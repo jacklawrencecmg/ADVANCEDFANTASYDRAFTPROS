@@ -1,0 +1,31 @@
+name: Authorized live provider verification
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [codex/public-tools-integrity-audit]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sleeper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Read-only actual provider requests
+        env:
+          VITE_AUTHORIZED_SLEEPER_API_BASE: ${{ vars.VITE_AUTHORIZED_SLEEPER_API_BASE }}
+          FDP_TEST_SLEEPER_LEAGUE_ID: ${{ secrets.FDP_TEST_SLEEPER_LEAGUE_ID }}
+        run: npx --no-install vite-node scripts/verify-live-provider.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fdp-live-provider-evidence
+          path: live-provider-evidence/results.json
+          if-no-files-found: error
