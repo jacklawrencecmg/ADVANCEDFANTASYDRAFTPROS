@@ -3,6 +3,10 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [master, main]
+  schedule:
+    # Daily UTC refresh; GitHub only schedules workflows on the default branch.
+    - cron: '20 10 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -23,6 +27,16 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: Verify authorized provider and repeatable league import
+        env:
+          VITE_AUTHORIZED_SLEEPER_API_BASE: ${{ vars.VITE_AUTHORIZED_SLEEPER_API_BASE }}
+          FDP_TEST_SLEEPER_LEAGUE_ID: ${{ secrets.FDP_TEST_SLEEPER_LEAGUE_ID }}
+        run: npx --no-install vite-node scripts/verify-live-provider.ts
+      - name: Refresh authorized season evidence for daily deployment
+        if: github.event_name == 'schedule'
+        env:
+          VITE_AUTHORIZED_SLEEPER_API_BASE: ${{ vars.VITE_AUTHORIZED_SLEEPER_API_BASE }}
+        run: npx --no-install vite-node scripts/refresh-afdp-season-snapshot.ts
       - run: npm run typecheck
       - name: Full regression suite (isolated batches)
         run: |
@@ -44,6 +58,13 @@ jobs:
           VITE_EDGE_FUNCTIONS_URL: ${{ secrets.VITE_EDGE_FUNCTIONS_URL }}
           VITE_AUTHORIZED_SLEEPER_API_BASE: ${{ vars.VITE_AUTHORIZED_SLEEPER_API_BASE }}
           VITE_AUTHORIZED_ESPN_PROXY_URL: ${{ vars.VITE_AUTHORIZED_ESPN_PROXY_URL }}
+      - name: Verify generated comparison routes
+        run: |
+          for pos in qb rb wr te dl lb db; do
+            test -s "dist/comparisons/$pos/index.html"
+            grep -q "https://fantasydraftpros.com/comparisons/$pos/" "dist/comparisons/$pos/index.html"
+            grep -q 'AFDP value' "dist/comparisons/$pos/index.html"
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
