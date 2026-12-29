@@ -1,0 +1,99 @@
+name: Browser candidate verification
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [codex/public-tools-integrity-audit]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install pinned browser test runner
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Actual browser smoke tests
+        run: |
+          set -e
+          mkdir -p browser-evidence
+          npm run preview -- --host 127.0.0.1 > browser-evidence/preview.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const browser = await chromium.launch({headless:true});
+          const results = [];
+          try {
+            for (const [name, viewport] of [['desktop',{width:1440,height:900}],['mobile',{width:390,height:844}]]) {
+              const context=await browser.newContext({viewport, reducedMotion:'reduce'});
+              const page=await context.newPage();
+              const errors=[];
+              page.on('pageerror', error=>errors.push(error.message));
+              await page.addInitScript(()=>localStorage.setItem('fdp_onboard_done','1'));
+              try {
+                await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+                await page.getByRole('heading',{name:/Fantasy Football Decisions/}).waitFor();
+                await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
+                const trade=page.locator('[data-trade-form]');
+                const gradient=await trade.evaluate(el=>getComputedStyle(el).backgroundImage);
+                assert.match(gradient,/linear-gradient/,'actual trade surface must render gradient');
+                await page.screenshot({path:'browser-evidence/'+name+'-dark.png'});
+                const themeButton=page.getByRole('button',{name:/Light(?: Mode)?$/});
+                await themeButton.click();
+                await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');
+                const lightGradient=await trade.evaluate(el=>getComputedStyle(el).backgroundImage);
+                assert.match(lightGradient,/linear-gradient/);
+                assert.notEqual(lightGradient,gradient,'themes must have different rendered surfaces');
+                await page.screenshot({path:'browser-evidence/'+name+'-light.png'});
+                await page.reload({waitUntil:'domcontentloaded'});
+                await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');
+                await page.getByRole('button',{name:/Dark(?: Mode)?$/}).click();
+                await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
+                await page.getByRole('button',{name:/CeeDee Lamb.*Omarion Hampton.*Garrett Wilson/}).click();
+                const compare=trade.getByRole('button',{name:'Compare Trade Values',exact:true});
+                assert.equal(await compare.isEnabled(),true,'guest deterministic trade must be available');
+                await compare.click();
+                await trade.getByRole('button',{name:/Share This Trade/}).waitFor();
+                await page.screenshot({path:'browser-evidence/'+name+'-trade.png'});
+                await page.getByRole('button',{name:name==='desktop'?/Rankings$/:/Ranks$/}).click();
+                await page.getByRole('button',{name:'All Rankings',exact:true}).click();
+                await page.getByRole('button',{name:'All Rankings',exact:true}).waitFor();
+                await page.screenshot({path:'browser-evidence/'+name+'-rankings.png'});
+                await page.getByRole('button',{name:/Dynasty News$/}).click();
+                await page.screenshot({path:'browser-evidence/'+name+'-news.png'});
+                await page.getByRole('button',{name:'Vegas Lines',exact:true}).click();
+                await page.getByText(/Sign in to access/i).first().waitFor();
+                await page.screenshot({path:'browser-evidence/'+name+'-vegas-guest.png'});
+                assert.deepEqual(errors,[],'uncaught browser runtime errors');
+                results.push({viewport:name,passed:true,checks:['dark gradient','light gradient','theme persistence','guest comparison','rankings','news','Vegas guest access']});
+              } catch(error) {
+                results.push({viewport:name,passed:false,error:String(error),pageErrors:errors});
+                await page.screenshot({path:'browser-evidence/'+name+'-failure.png'}).catch(()=>{});
+              } finally { await context.close(); }
+            }
+          } finally {
+            await browser.close();
+            fs.writeFileSync('browser-evidence/results.json',JSON.stringify(results,null,2));
+          }
+          assert.equal(results.length,2);
+          assert.ok(results.every(result=>result.passed),JSON.stringify(results));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fdp-browser-evidence
+          path: browser-evidence/
+          if-no-files-found: error
