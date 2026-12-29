@@ -156,7 +156,9 @@ describe('homepage: branding identifiers', () => {
   })
 
   it('references logo assets', () => {
-    expect(afdpSrc).toContain('logo-shield.png')
+    expect(afdpSrc).toContain('/afdp-brandmark.svg')
+    expect(readFileSync(resolve(rootDir, 'public/afdp-brandmark.svg'), 'utf-8')).toContain('FantasyDraftPros')
+    expect(afdpSrc).not.toContain('logo-shield.png')
   })
 
   it('index.html preserves the brand name', () => {
