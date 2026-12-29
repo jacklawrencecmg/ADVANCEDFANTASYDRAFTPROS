@@ -70,6 +70,6 @@ export function explainIndependentValue(p:Input&{posRank?:number;valuationStatus
   {label:"Age trajectory",detail:c.dynasty?"Age factor "+age.toFixed(2)+"×.":"Age adjustment disabled in redraft.",impact:age>1?positive:age<1?negative:neutral},
   ...(p.pos==="QB"&&c.superflex?[{label:"Superflex",detail:"Two-QB scarcity and a higher positional value cap.",impact:positive}]:[]),
   ...(p.pos==="TE"&&c.tePremium>0?[{label:"TE premium",detail:"Additional reception scoring and a higher positional cap multiplier.",impact:positive}]:[]),
-  {label:"Evidence",detail:(p.evidenceKind||"Archived projection estimate")+(p.evidenceDate?" retrieved/as of "+p.evidenceDate:"")+". Model estimate, not an observed market price.",impact:neutral},
+  {label:"Evidence",detail:(p.evidenceKind||"Archived projection estimate")+(p.evidenceDate?" retrieved/as of "+p.evidenceDate:"")+". Model estimate, not a live market price or observed trade.",impact:neutral},
  ];
 }
