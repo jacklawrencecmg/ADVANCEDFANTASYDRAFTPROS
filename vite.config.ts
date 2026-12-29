@@ -1,3 +1,4 @@
+import { isPlayerPageEligible, isPlayerIndexEligible, assertRetainedPlayerPages } from './src/seo-index-retention'
 import { rankIndependentValues } from "./src/afdp-value-intelligence"
 import { applySeasonEvidence, SEASON_VALUE_LABEL } from "./src/season-evidence"
 import { generatePlayerComparisonPageHtml } from "./src/seo-player-comparison"
@@ -511,12 +512,7 @@ function rankAllPlayers(players: ReturnType<typeof parsePlayers>): RankedPlayer[
 }
 
 // Eligibility: player gets a generated page (accessible via URL).
-function isPageEligible(p: RankedPlayer): boolean {
-  if (!p.team || p.team === 'FA') return false
-  if (p.pos === 'K' || p.pos === 'DST') return false
-  // Keep existing player routes even when a new model has low or unavailable values.
-  return true
-}
+const isPageEligible = isPlayerPageEligible
 
 // Generate position-specific ranking page HTML
 function generateRankingPageHtml(
@@ -616,10 +612,7 @@ function generateRankingPageHtml(
 
 // Index eligibility: page gets indexed by Google (in sitemap, robots=index).
 // Higher bar than page eligibility — only fantasy-relevant players.
-const INDEX_THRESHOLD = 1000
-function isIndexEligible(p: RankedPlayer): boolean {
-  return p.tradeVal >= INDEX_THRESHOLD
-}
+const isIndexEligible = isPlayerIndexEligible
 
 // Legacy slugs that may already be indexed by Google.
 const LEGACY_SLUG_REDIRECTS: Record<string, string> = {
@@ -2229,6 +2222,8 @@ function spaRoutesPlugin() {
       try { const r = generateAIContent(distDir); console.log(`[spa-routes] Generated for Phase 27.22`) } catch (e) { console.error("[spa-routes] Phase 27.22 failed:", e) }
       try { const r = generateAIContent(distDir); console.log(`[spa-routes] Generated for Phase 27.23`) } catch (e) { console.error("[spa-routes] Phase 27.23 failed:", e) }
       try { const r = generateAIContent(distDir); console.log(`[spa-routes] Generated for Phase 27.24`) } catch (e) { console.error("[spa-routes] Phase 27.24 failed:", e) }
+      const retainedCount = assertRetainedPlayerPages(readFileSync(resolve(distDir, 'sitemap.xml'), 'utf8'), slug => readFileSync(resolve(playersDir, slug, 'index.html'), 'utf8'))
+      console.log(`[spa-routes] SEO retention verified: ${retainedCount} production player URLs`)
     }
   }
 }
