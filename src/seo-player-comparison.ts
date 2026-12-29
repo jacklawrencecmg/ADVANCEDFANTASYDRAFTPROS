@@ -74,3 +74,23 @@ export function generatePlayerComparisonHtml(
 </body>
 </html>`;
 }
+
+/** Static position comparison index using the same canonical ranked players as the app. */
+export function generatePlayerComparisonPageHtml(
+  players: PlayerForComparison[],
+  position: string,
+  valuesDate: string
+): string {
+  const escape = (value: unknown) => String(value).replace(/[&<>"']/g, c => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  }[c] || c));
+  const pos = position.toUpperCase();
+  if (!['QB','RB','WR','TE','DL','LB','DB'].includes(pos)) throw new Error('Unsupported comparison position');
+  const eligible = players.filter(p => p.pos === pos && Number.isFinite(p.tradeVal) && p.tradeVal > 0 && p.slug)
+    .sort((a,b) => b.tradeVal-a.tradeVal || a.name.localeCompare(b.name)).slice(0,50);
+  const title = pos + ' Dynasty Player Comparisons | Fantasy Draft Pros';
+  const rows = eligible.map((p,i) =>
+    '<tr><td>'+ (i+1) +'</td><td><a href="/players/'+encodeURIComponent(p.slug)+'/">'+escape(p.name)+'</a></td><td>'+escape(p.team)+'</td><td>'+p.tradeVal.toLocaleString('en-US')+'</td></tr>'
+  ).join('');
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+'</title><meta name="description" content="Compare dynasty player values for '+pos+' in standard scoring on Fantasy Draft Pros."><meta name="robots" content="index, follow"><link rel="canonical" href="https://fantasydraftpros.com/comparisons/'+pos.toLowerCase()+'/"><link rel="stylesheet" href="/styles.css"><style>main{max-width:900px;margin:auto;padding:24px}table{width:100%;border-collapse:collapse;background:var(--surface)}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--border)}a{color:var(--accent-primary-light)}.table-wrap{overflow-x:auto}</style></head><body><main><a href="/">Fantasy Draft Pros</a><h1>'+pos+' Dynasty Player Comparisons</h1><p>Standard dynasty values as of '+escape(valuesDate)+'. Values are estimates, not live statistics.</p><p><a href="/#trade">Analyze a trade</a> or choose a player to review their profile.</p><div class="table-wrap"><table><caption>'+pos+' valuation comparison</caption><thead><tr><th scope="col">Position rank</th><th scope="col">Player</th><th scope="col">Team</th><th scope="col">AFDP value</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+(eligible.length?'':'<p>No eligible values are available for this position.</p>')+'</main></body></html>';
+}
