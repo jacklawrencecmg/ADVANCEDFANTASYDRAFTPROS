@@ -2195,7 +2195,7 @@ function AuthModal(props){
       setLoading(false);
     }
   }
-  var logoSrc=T.bgCard==="#ffffff"?"/logo-shield-light.png":"/logo-shield.png";
+  var logoSrc=T.bgCard==="#ffffff"?"/afdp-brandmark.svg":"/afdp-brandmark.svg";
   var LogoSvg=React.createElement("img",{src:logoSrc,alt:"Fantasy DraftPros",style:{height:48,width:"auto"}});
   return React.createElement("div",{style:{position:"fixed",inset:0,background:"rgba(0,0,0,0.88)",zIndex:1000,display:"flex",alignItems:"center",justifyContent:"center",padding:16}},
     React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:20,padding:28,width:"100%",maxWidth:400,position:"relative"}},
@@ -3648,7 +3648,7 @@ export default function App(){
   function doYahooImport(){doManualImport("My Yahoo League",manualRosterText);}
   var inpS={background:T.bgInput,color:T.text,border:"1px solid "+T.border,borderRadius:10,padding:"12px 16px",fontSize:13,outline:"none",width:"100%",boxSizing:"border-box"};
 
-  var appLogoSrc=darkMode?"/logo-shield.png":"/logo-shield-light.png";
+  var appLogoSrc=darkMode?"/afdp-brandmark.svg":"/afdp-brandmark.svg";
   var LogoSvg=React.createElement("img",{src:appLogoSrc,alt:"Fantasy DraftPros",style:{height:28,width:"auto"}});
 
   // ── LEAGUE TEAMS mock data helper ──
@@ -4090,7 +4090,7 @@ export default function App(){
     );
   }
 
-  return React.createElement("div",{style:{background:T.bg,height:"100vh",backgroundImage:"var(--afdp-page-gradient)",color:"var(--text-primary, "+T.text+")",width:"100%",minWidth:0,fontFamily:"-apple-system,BlinkMacSystemFont,'Inter',sans-serif",maxWidth:isDesktop?"100%":480,margin:"0 auto",display:"flex",flexDirection:isDesktop?"row":"column",overflow:"hidden"}},
+  return React.createElement("div",{style:{background:T.bg,height:"100vh",backgroundImage:"var(--afdp-page-gradient)",color:"var(--text-primary, "+T.text+")",width:"100%",minWidth:0,fontFamily:"-apple-system,BlinkMacSystemFont,'Inter',sans-serif",maxWidth:isDesktop?"100%":480,margin:"0 auto",display:"flex",flexDirection:isDesktop?"row":"column",overflow:"hidden"},className:"afdp-workspace"},
     React.createElement("style",null,"@keyframes ticker-scroll{0%{transform:translateX(0)}100%{transform:translateX(-100%)}} @keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}"),
     React.createElement("style",null,"@keyframes ticker-scroll{0%{transform:translateX(0)}100%{transform:translateX(-100%)}} @keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}"),
 
@@ -4099,7 +4099,7 @@ export default function App(){
     showResetPw&&React.createElement("div",{style:{position:"fixed",inset:0,background:"rgba(0,0,0,0.88)",zIndex:1000,display:"flex",alignItems:"center",justifyContent:"center",padding:16}},
       React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:20,padding:28,width:"100%",maxWidth:400,position:"relative"}},
         React.createElement("div",{style:{textAlign:"center",marginBottom:18}},
-          React.createElement("img",{src:T.bgCard==="#ffffff"?"/logo-shield-light.png":"/logo-shield.png",alt:"Fantasy Draft Pros",style:{height:56,width:"auto",maxWidth:240}})),
+          React.createElement("img",{src:T.bgCard==="#ffffff"?"/afdp-brandmark.svg":"/afdp-brandmark.svg",alt:"Fantasy Draft Pros",style:{height:56,width:"auto",maxWidth:240}})),
         resetPwDone
           ?React.createElement("div",{style:{textAlign:"center",padding:"20px 0"}},
             React.createElement("div",{style:{fontSize:32,marginBottom:12}},"✅"),
@@ -4352,11 +4352,12 @@ export default function App(){
     ),
 
     // NAV (mobile only)
-    !isDesktop&&React.createElement("div",{style:{background:"var(--afdp-chrome-gradient, "+T.bg+")",flexShrink:0,borderBottom:"1px solid "+T.border,paddingBottom:10}},
-      React.createElement("div",{style:{display:"flex",justifyContent:"center",paddingTop:12}},
-        React.createElement("img",{src:appLogoSrc,alt:"Fantasy DraftPros",style:{height:72,width:"auto",maxWidth:280}})
+    !isDesktop&&React.createElement("div",{className:"afdp-mobile-header",style:{background:"var(--afdp-chrome-gradient, "+T.bg+")",flexShrink:0,borderBottom:"1px solid "+T.border,paddingBottom:10}},
+      React.createElement("div",{className:"afdp-mobile-brand"},
+        React.createElement("img",{src:appLogoSrc,alt:"Fantasy DraftPros",style:{height:38,width:38}}),
+        React.createElement("div",{className:"afdp-wordmark"},"Fantasy",React.createElement("span",null,"DraftPros"))
       ),
-      React.createElement("div",{style:{display:"flex",justifyContent:"center",alignItems:"center",gap:8,marginTop:8,flexWrap:"wrap",padding:"0 12px"}},
+      React.createElement("div",{className:"afdp-mobile-actions",style:{display:"flex",justifyContent:"center",alignItems:"center",gap:8,marginTop:8,flexWrap:"wrap",padding:"0 12px"}},
         React.createElement("button",{onClick:toggleDarkMode,style:{padding:"8px 12px",minHeight:44,borderRadius:20,border:"1px solid "+T.border,background:T.bgInput,color:T.textSub,cursor:"pointer",fontSize:12,lineHeight:1,WebkitTapHighlightColor:"transparent"}},darkMode?"☀ Light":"🌙 Dark"),
         React.createElement("button",{onClick:function(){setShowSettings(true);},style:{padding:"8px 12px",minHeight:44,borderRadius:20,border:"1px solid "+T.border,background:T.bgInput,color:T.textSub,cursor:"pointer",fontSize:12,lineHeight:1,display:"flex",alignItems:"center",gap:4,WebkitTapHighlightColor:"transparent"}},"⚙ Settings"),
         !user?React.createElement(React.Fragment,null,
@@ -4367,19 +4368,14 @@ export default function App(){
     ),
 
     // DESKTOP SIDEBAR NAV
-    isDesktop&&React.createElement("div",{style:{width:220,flexShrink:0,position:"fixed",left:0,top:0,height:"100vh",background:"var(--afdp-chrome-gradient, "+T.bgCard+")",borderRight:"1px solid "+T.border,display:"flex",flexDirection:"column",padding:"20px 0",zIndex:100,overflowY:"auto",overflowX:"hidden"}},
-      React.createElement("div",{style:{padding:"0 16px 20px",borderBottom:"1px solid "+T.border,marginBottom:12}},
-        React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10}},
-          LogoSvg,
-          React.createElement("div",null,
-            React.createElement("div",{style:{fontWeight:900,fontSize:14,color:T.text,lineHeight:1.2}},"Fantasy Draft Pros"),
-            React.createElement("div",{style:{fontSize:10,color:T.textSub}},"Dynasty Trade Analyzer")
-          )
-        )
+    isDesktop&&React.createElement("div",{className:"afdp-desktop-nav",style:{width:220,flexShrink:0,position:"fixed",left:0,top:0,height:"100vh",background:"var(--afdp-chrome-gradient, "+T.bgCard+")",borderRight:"1px solid "+T.border,display:"flex",flexDirection:"column",padding:"20px 0",zIndex:100,overflowY:"auto",overflowX:"hidden"}},
+      React.createElement("div",{className:"afdp-desktop-brand"},
+        React.createElement("img",{src:appLogoSrc,alt:"Fantasy DraftPros",style:{height:42,width:42}}),
+        React.createElement("div",{className:"afdp-wordmark"},"Fantasy",React.createElement("span",null,"DraftPros"))
       ),
       [["trade","Trade Analyzer","⚖️"],["league","My League","🏈"],["rankings","Rankings","📊"],["reports","Reports","📈"]].concat(user&&user.isAdmin?[["admin","Admin","🔐"]]:[]).map(function(item){
         var active=tab===item[0];
-        return React.createElement("button",{key:item[0],onClick:function(){
+        return React.createElement("button",{key:item[0],className:"afdp-nav-item","data-active":active,onClick:function(){
           if ((item[0]==="league"||item[0]==="reports")&&!canAccessLeagueFeatures(user)){setAuthMode("signup");setShowAuth(true);return;}
           if(item[0]==="admin"){if(!user||!user.isAdmin){return;}setTab("admin");trackEvent("tab_change",{tab:"admin"});return;}
           setTab(item[0]);trackEvent("tab_change",{tab:item[0]});
@@ -4402,10 +4398,10 @@ export default function App(){
     ),
 
     // MOBILE BOTTOM TABS
-    !isDesktop&&React.createElement("div",{style:{position:"fixed",bottom:0,left:"50%",transform:"translateX(-50%)",width:"100%",maxWidth:480,background:"var(--afdp-chrome-gradient, "+T.bgCard+")",borderTop:"1px solid "+T.border,display:"flex",zIndex:100}},
+    !isDesktop&&React.createElement("div",{style:{position:"fixed",bottom:0,left:"50%",transform:"translateX(-50%)",width:"100%",maxWidth:480,background:"var(--afdp-chrome-gradient, "+T.bgCard+")",borderTop:"1px solid "+T.border,display:"flex",zIndex:100},className:"afdp-bottom-nav"},
       [["trade","Trade","⚖️"],["league","League","🏈"],["rankings","Ranks","📊"],["reports","Reports","📈"]].concat(user&&user.isAdmin?[["admin","Admin","🔐"]]:[]).map(function(item){
         var active=tab===item[0];
-        return React.createElement("button",{key:item[0],onClick:function(){
+        return React.createElement("button",{key:item[0],className:"afdp-nav-item","data-active":active,onClick:function(){
           if ((item[0]==="league"||item[0]==="reports")&&!canAccessLeagueFeatures(user)){setAuthMode("signup");setShowAuth(true);return;}
           if(item[0]==="admin"){if(!user||!user.isAdmin){return;}setTab("admin");trackEvent("tab_change",{tab:"admin"});return;}
           setTab(item[0]);trackEvent("tab_change",{tab:item[0]});
@@ -4418,9 +4414,9 @@ export default function App(){
     ),
 
     // RIGHT COLUMN WRAPPER (ticker + main content for proper desktop flex layout)
-    React.createElement("div",{style:{flex:1,display:"flex",flexDirection:"column",minWidth:0,minHeight:0,height:"100vh",marginLeft:isDesktop?220:0}},
+    React.createElement("div",{className:"afdp-main-column",style:{flex:1,display:"flex",flexDirection:"column",minWidth:0,minHeight:0,height:"100vh",marginLeft:isDesktop?220:0}},
       // Dynasty Value Ticker (all tabs — outside scroll wrapper so it stays fixed)
-      React.createElement("div",{style:{width:"100%",overflow:"hidden",background:darkMode?"#0a1320":"#edf5ff",borderBottom:"1px solid "+T.border,padding:"6px 0",flexShrink:0}},
+      React.createElement("div",{className:"afdp-ticker",style:{width:"100%",overflow:"hidden",background:darkMode?"#0a1320":"#edf5ff",borderBottom:"1px solid "+T.border,padding:"6px 0",flexShrink:0}},
         React.createElement("div",{ref:tickerRef,style:{display:"flex",gap:20,width:"200%",whiteSpace:"nowrap"}},
           rankedPlayers.filter(function(p){return ["QB","RB","WR","TE"].indexOf(p.pos)>=0;}).slice(0,100).concat(rankedPlayers.filter(function(p){return ["QB","RB","WR","TE"].indexOf(p.pos)>=0;}).slice(0,100)).map(function(p,i){
             var pc=POS_COLORS[p.pos]||T.purple;
@@ -4434,22 +4430,34 @@ export default function App(){
       ),
 
       // MAIN CONTENT WRAPPER (flex:1 on desktop for sidebar layout)
-      React.createElement("div",{style:{flex:1,minWidth:0,overflowY:"auto",width:isDesktop?"100%":undefined,paddingBottom:isDesktop?40:50}},
+      React.createElement("div",{className:"afdp-main-content",style:{flex:1,minWidth:0,overflowY:"auto",width:isDesktop?"100%":undefined,paddingBottom:isDesktop?40:50}},
 
     // ════ TRADE TAB ════
-    tab==="trade"&&React.createElement("div",{style:{padding:"16px 16px 0"}},
-      React.createElement("div",{style:{textAlign:"center",marginTop:8,marginBottom:20}},
-        React.createElement("div",{style:{display:"flex",flexWrap:"wrap",justifyContent:"center",gap:6,marginBottom:14}},["Dynasty","Redraft","1QB","Superflex","PPR","Half PPR","Standard","TE Premium","IDP"].map(function(f){return React.createElement("span",{key:f,style:{background:T.purpleDim,border:"1px solid "+T.purple+"33",borderRadius:20,padding:"4px 12px",fontSize:10,color:T.purpleLight,fontWeight:700,letterSpacing:0.3}},f);})),
-        React.createElement("h1",{style:{fontWeight:900,fontSize:isDesktop?28:20,lineHeight:1.15,marginBottom:10,marginTop:0,color:T.text}},React.createElement("span",{style:{color:T.purpleLight}},"Fantasy Football Decisions."),React.createElement("br",null),"Powered by Your League."),
-        React.createElement("p",{style:{fontSize:14,color:T.textSub,lineHeight:1.7,marginBottom:16,maxWidth:isDesktop?520:"100%",marginLeft:"auto",marginRight:"auto",marginTop:0}},"Connect your league, analyze trades, compare player values, understand your roster, and make better fantasy football decisions with league-aware tools."),
-        React.createElement("div",{style:{display:"flex",gap:10,justifyContent:"center",flexWrap:"wrap",marginBottom:4}},
-          React.createElement("button",{onClick:function(){if(isPro){setTab("league");setLeagueSubTab("leagimport");}else{setAuthMode("signup");setShowAuth(true);}},style:{padding:isDesktop?"13px 24px":"10px 16px",borderRadius:30,border:"none",cursor:"pointer",fontWeight:800,fontSize:isDesktop?14:12,background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff"}},"Connect Your League"),
-          React.createElement("button",{onClick:function(){var el=document.querySelector("[data-trade-form]");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});},style:{padding:isDesktop?"13px 24px":"10px 16px",borderRadius:30,border:"1px solid "+T.border,cursor:"pointer",fontWeight:700,fontSize:isDesktop?14:12,background:"transparent",color:T.text}},"Analyze a Trade")
+    tab==="trade"&&React.createElement("div",{className:"afdp-trade-workspace",style:{padding:"16px 16px 0"}},
+      React.createElement("section",{className:"afdp-hero","aria-labelledby":"afdp-hero-title"},
+        React.createElement("div",{className:"afdp-hero-copy"},
+          React.createElement("h1",{id:"afdp-hero-title",style:{color:T.text}},React.createElement("span",null,"Fantasy Football Decisions."),React.createElement("br",null),"Powered by Your League."),
+          React.createElement("p",null,"Connect your league, analyze trades, compare player values, understand your roster, and make better fantasy football decisions with league-aware tools."),
+          React.createElement("div",{className:"afdp-hero-actions"},
+            React.createElement("button",{className:"afdp-primary-action",onClick:function(){if(isPro){setTab("league");setLeagueSubTab("leagimport");}else{setAuthMode("signup");setShowAuth(true);}}},"Connect Your League"),
+            React.createElement("button",{className:"afdp-secondary-action",onClick:function(){var el=document.querySelector("[data-trade-form]");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}},"Analyze a Trade")
+          )
+        ),
+        React.createElement("div",{className:"afdp-market-panel"},
+          React.createElement("div",{className:"afdp-market-heading"},React.createElement("h2",null,"Player value leaders"),React.createElement("button",{className:"afdp-text-action",onClick:function(){setTab("rankings");}},"View rankings →")),
+          React.createElement("div",{className:"afdp-market-context"},leagueType+" · "+format+(sfMode?" · Superflex":"")+(idpMode?" · IDP":"")),
+          rankedPlayers.filter(function(p){return ["QB","RB","WR","TE"].includes(p.pos)&&p.tradeVal>0;}).slice(0,3).map(function(p,i){return React.createElement("div",{key:p.name,className:"afdp-market-row"},
+            React.createElement("span",{className:"afdp-market-rank"},String(i+1).padStart(2,"0")),
+            React.createElement(Avatar,{name:p.name,pos:p.pos,size:32}),
+            React.createElement("div",{className:"afdp-market-player"},React.createElement("strong",null,p.name),React.createElement("span",null,p.pos+" · "+(p.team||"FA"))),
+            React.createElement("strong",{className:"afdp-market-value"},(p.tradeVal||0).toLocaleString())
+          );}),
+          React.createElement("div",{className:"afdp-market-source"},SEASON_VALUE_LABEL)
         )
       ),
-      React.createElement("div",{"data-trade-form":true,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:20,padding:18,marginBottom:20}},
+      React.createElement("div",{"data-trade-form":true,className:"afdp-trade-builder",style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:20,padding:18,marginBottom:20}},
         React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:2}},
-          React.createElement("div",{style:{fontWeight:800,fontSize:16,color:T.text}},"Free Dynasty Trade Analyzer - 2026"),
+          React.createElement("div",{className:"afdp-builder-heading",style:{fontWeight:800,fontSize:16,color:T.text}},"Free Dynasty Trade Analyzer - 2026"),
           React.createElement("button",{onClick:loadLiveProj,style:{padding:"5px 10px",borderRadius:8,border:"1px solid "+(liveProj?T.green:T.border),background:liveProj?T.green+"18":"transparent",color:liveProj?T.green:T.textSub,fontWeight:700,fontSize:10,cursor:"pointer",whiteSpace:"nowrap",flexShrink:0}},liveProjLoading?"Loading...":(liveProj?"Wk "+liveProj.week+" Proj \u2713":"Load Wk Proj"))
         ),
         React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:4}},liveProj?"Week "+liveProj.week+" projections loaded for matchup tools; season player values remain dated.":"No account required - Offensive + IDP + FAAB + Draft Picks"),
@@ -4472,8 +4480,9 @@ export default function App(){
             React.createElement("button",{onClick:function(){setIdpMode(function(v){var next=!v;try{localStorage.setItem('fdp_idp_v1',String(next));}catch(e){}return next;});setAnalyzed(false);setAiAnalysis("");},style:{padding:"7px 10px",borderRadius:9,border:"1px solid "+(idpMode?"#f59e0b":T.border),background:idpMode?"#f59e0b":"transparent",color:idpMode?"#000":T.textSub,fontWeight:700,fontSize:11,cursor:"pointer"}},"IDP")
           )
         ),
-        React.createElement("div",{style:{marginBottom:12}},
-          React.createElement("div",{style:{fontWeight:700,fontSize:14,marginBottom:8,color:T.text}},"Team A"),
+        React.createElement("div",{className:"afdp-trade-sides"},
+        React.createElement("div",{className:"afdp-trade-side",style:{marginBottom:12}},
+          React.createElement("div",{className:"afdp-side-title",style:{fontWeight:700,fontSize:14,marginBottom:8,color:T.text}},"Team A"),
           React.createElement("div",{style:{display:"flex",gap:8,marginBottom:8}},
             React.createElement(SrchDrop,{T:T,pool:tradePool,value:tSrchA,onChange:setTSrchA,exclude:[].concat(tradeA,tradeB),onSelect:function(p){setTradeA(function(prev){return prev.concat([p]);});setAnalyzed(false);}}),
             powerRankingTeams&&React.createElement("button",{onClick:function(){setTradeRosterSide(tradeRosterSide==="A"?null:"A");},style:{background:tradeRosterSide==="A"?T.purple+"33":T.bgInput,border:"1px solid "+(tradeRosterSide==="A"?T.purple:T.border),borderRadius:10,padding:"0 12px",color:tradeRosterSide==="A"?T.purpleLight:T.textSub,cursor:"pointer",fontWeight:600,fontSize:11,whiteSpace:"nowrap",flexShrink:0}},tradeRosterSide==="A"?"✕ Close":"+ Roster")
@@ -4499,15 +4508,15 @@ export default function App(){
             React.createElement("div",{style:{position:"relative"}},React.createElement("span",{style:{position:"absolute",left:14,top:"50%",transform:"translateY(-50%)",color:T.textSub,fontWeight:700}},"$"),React.createElement("input",{type:"number",value:faabA,onChange:function(e){setFaabA(Math.max(0,+e.target.value||0));setAnalyzed(false);},min:0,style:Object.assign({},inpS,{paddingLeft:30}),placeholder:"0"}))
           )
         ),
-        React.createElement("div",{style:{textAlign:"center",margin:"4px 0 12px",display:"flex",alignItems:"center",justifyContent:"center",gap:10}},
+        React.createElement("div",{className:"afdp-swap",style:{textAlign:"center",margin:"4px 0 12px",display:"flex",alignItems:"center",justifyContent:"center",gap:10}},
           React.createElement("div",{style:{flex:1,height:1,background:T.border}}),
           React.createElement("button",{onClick:function(){var tmpA=tradeA,tmpB=tradeB,tmpFA=faabA,tmpFB=faabB;setTradeA(tmpB);setTradeB(tmpA);setFaabA(tmpFB);setFaabB(tmpFA);setAnalyzed(false);},style:{padding:"4px 14px",borderRadius:20,border:"1px solid "+T.border,background:T.bgInput,color:T.textSub,fontWeight:700,fontSize:11,cursor:"pointer",display:"flex",alignItems:"center",gap:4}},
             React.createElement("span",{style:{fontSize:13}},"⇅")," Swap"
           ),
           React.createElement("div",{style:{flex:1,height:1,background:T.border}})
         ),
-        React.createElement("div",{style:{marginBottom:16}},
-          React.createElement("div",{style:{fontWeight:700,fontSize:14,marginBottom:8,color:T.text}},"Team B"),
+        React.createElement("div",{className:"afdp-trade-side",style:{marginBottom:16}},
+          React.createElement("div",{className:"afdp-side-title",style:{fontWeight:700,fontSize:14,marginBottom:8,color:T.text}},"Team B"),
           React.createElement("div",{style:{display:"flex",gap:8,marginBottom:8}},
             React.createElement(SrchDrop,{T:T,pool:tradePool,value:tSrchB,onChange:setTSrchB,exclude:[].concat(tradeA,tradeB),onSelect:function(p){setTradeB(function(prev){return prev.concat([p]);});setAnalyzed(false);}}),
             powerRankingTeams&&React.createElement("button",{onClick:function(){setTradeRosterSide(tradeRosterSide==="B"?null:"B");},style:{background:tradeRosterSide==="B"?T.purple+"33":T.bgInput,border:"1px solid "+(tradeRosterSide==="B"?T.purple:T.border),borderRadius:10,padding:"0 12px",color:tradeRosterSide==="B"?T.purpleLight:T.textSub,cursor:"pointer",fontWeight:600,fontSize:11,whiteSpace:"nowrap",flexShrink:0}},tradeRosterSide==="B"?"✕ Close":"+ Roster")
@@ -4532,6 +4541,7 @@ export default function App(){
             React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:4,fontWeight:600}},"FAAB Money"),
             React.createElement("div",{style:{position:"relative"}},React.createElement("span",{style:{position:"absolute",left:14,top:"50%",transform:"translateY(-50%)",color:T.textSub,fontWeight:700}},"$"),React.createElement("input",{type:"number",value:faabB,onChange:function(e){setFaabB(Math.max(0,+e.target.value||0));setAnalyzed(false);},min:0,style:Object.assign({},inpS,{paddingLeft:30}),placeholder:"0"}))
           )
+        )
         ),
         React.createElement("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:8}},
           !isPro&&React.createElement("div",{style:{fontSize:11,color:T.textSub}},!user?"Free value comparison · sign in for AI analysis":tradeQuota.loading?"Checking AI analysis allowance...":tradeQuota.error?"AI allowance unavailable · retry after sign-in":tradeQuota.remaining_count<=0?"AI analysis limit reached · value comparison available":tradeQuota.remaining_count+" AI analyses remaining"),

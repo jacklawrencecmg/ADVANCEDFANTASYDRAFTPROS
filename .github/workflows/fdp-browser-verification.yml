@@ -59,6 +59,21 @@ jobs:
                 assert.match(gradient,/linear-gradient/,'actual trade surface must render gradient');
                 const bounds=await trade.boundingBox();
                 assert.ok(bounds && bounds.x>=-1 && bounds.x+bounds.width<=viewport.width+1,'trade form must fit viewport: '+JSON.stringify(bounds));
+                const brand = page.locator('img[src="/afdp-brandmark.svg"]:visible').first();
+                await brand.waitFor();
+                await page.waitForFunction(()=>Array.from(document.images).some(img=>img.getAttribute('src')==='/afdp-brandmark.svg'&&img.complete&&img.naturalWidth>0));
+                await page.locator('.afdp-hero').waitFor();
+                const leaders=page.locator('.afdp-market-row');
+                assert.equal(await leaders.count(),3,'market leaders must reflect actual ranked data');
+                const sides=trade.locator('.afdp-trade-side');
+                assert.equal(await sides.count(),2,'both trade input panels retained');
+                const sideA=await sides.nth(0).boundingBox(),sideB=await sides.nth(1).boundingBox();
+                assert.ok(sideA&&sideB,'both trade panels have layout bounds');
+                if(name==='desktop'){
+                  assert.ok(sideB.x>sideA.x+sideA.width && Math.abs(sideA.y-sideB.y)<3,'desktop sides must be visibly side by side');
+                }else{
+                  assert.ok(sideB.y>sideA.y+sideA.height,'mobile sides must stack without overlap');
+                }
                 if(name==='mobile') {
                   const signUp=await page.getByRole('button',{name:'Sign Up Free',exact:true}).boundingBox();
                   assert.ok(signUp && signUp.x>=-1 && signUp.x+signUp.width<=viewport.width+1,'mobile sign-up must fit viewport');
@@ -77,6 +92,8 @@ jobs:
                 assert.equal(heroColor,'rgb(16, 24, 39)','light-mode hero must use readable dark text');
                 const teamLabelColor=await trade.getByText('Team A',{exact:true}).evaluate(el=>getComputedStyle(el).color);
                 assert.equal(teamLabelColor,'rgb(16, 24, 39)','light-mode team heading must use readable dark text');
+                const leaderNameColor=await leaders.first().locator('.afdp-market-player strong').evaluate(el=>getComputedStyle(el).color);
+                assert.equal(leaderNameColor,'rgb(16, 24, 39)','light-mode player names must use readable dark text');
                 await page.screenshot({path:'browser-evidence/'+name+'-light.png'});
                 await page.reload({waitUntil:'domcontentloaded'});
                 await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');
