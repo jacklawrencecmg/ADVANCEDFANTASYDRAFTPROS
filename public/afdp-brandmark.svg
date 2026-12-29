@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="FantasyDraftPros">
+  <defs><linearGradient id="blue" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#60a5fa"/><stop offset=".48" stop-color="#2563eb"/><stop offset="1" stop-color="#12368c"/></linearGradient></defs>
+  <rect x="3" y="3" width="90" height="90" rx="23" fill="url(#blue)"/>
+  <path fill="none" stroke="#d7e9ff" stroke-width="1.5" opacity=".42" d="M18 63C17 39 37 17 64 16M78 33C79 57 59 79 32 80"/>
+  <path fill="#fff" d="M24 27h51l-8 12H43v10h18l-8 12H43v14H24z"/>
+  <path fill="#a9d4ff" d="M64 50h11v25H64z"/>
+  <path fill="#fff" d="M70 17h8v8h-8z" transform="rotate(45 74 21)" opacity=".9"/>
+</svg>
