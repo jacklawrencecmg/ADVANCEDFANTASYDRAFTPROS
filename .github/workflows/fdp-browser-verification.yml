@@ -18,6 +18,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Verify generated comparison routes
+        run: |
+          for pos in qb rb wr te dl lb db; do
+            test -s "dist/comparisons/$pos/index.html"
+            grep -q "https://fantasydraftpros.com/comparisons/$pos/" "dist/comparisons/$pos/index.html"
+            grep -q 'AFDP value' "dist/comparisons/$pos/index.html"
+          done
       - name: Install pinned browser test runner
         run: |
           npm install --no-save --package-lock=false playwright@1.51.1
@@ -50,6 +57,12 @@ jobs:
                 const trade=page.locator('[data-trade-form]');
                 const gradient=await trade.evaluate(el=>getComputedStyle(el).backgroundImage);
                 assert.match(gradient,/linear-gradient/,'actual trade surface must render gradient');
+                const bounds=await trade.boundingBox();
+                assert.ok(bounds && bounds.x>=-1 && bounds.x+bounds.width<=viewport.width+1,'trade form must fit viewport: '+JSON.stringify(bounds));
+                if(name==='mobile') {
+                  const signUp=await page.getByRole('button',{name:'Sign Up Free',exact:true}).boundingBox();
+                  assert.ok(signUp && signUp.x>=-1 && signUp.x+signUp.width<=viewport.width+1,'mobile sign-up must fit viewport');
+                }
                 await page.screenshot({path:'browser-evidence/'+name+'-dark.png'});
                 const themeButton=page.getByRole('button',{name:/Light(?: Mode)?$/});
                 await themeButton.click();
@@ -57,6 +70,10 @@ jobs:
                 const lightGradient=await trade.evaluate(el=>getComputedStyle(el).backgroundImage);
                 assert.match(lightGradient,/linear-gradient/);
                 assert.notEqual(lightGradient,gradient,'themes must have different rendered surfaces');
+                const heroColor=await page.getByRole('heading',{name:/Fantasy Football Decisions/}).evaluate(el=>getComputedStyle(el).color);
+                assert.equal(heroColor,'rgb(16, 24, 39)','light-mode hero must use readable dark text');
+                const teamLabelColor=await trade.getByText('Team A',{exact:true}).evaluate(el=>getComputedStyle(el).color);
+                assert.equal(teamLabelColor,'rgb(16, 24, 39)','light-mode team heading must use readable dark text');
                 await page.screenshot({path:'browser-evidence/'+name+'-light.png'});
                 await page.reload({waitUntil:'domcontentloaded'});
                 await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');
@@ -68,7 +85,7 @@ jobs:
                 await compare.click();
                 await trade.getByRole('button',{name:/Share This Trade/}).waitFor();
                 await page.screenshot({path:'browser-evidence/'+name+'-trade.png'});
-                await page.getByRole('button',{name:name==='desktop'?/Rankings$/:/Ranks$/}).click();
+                await page.getByRole('button',{name:name==='desktop'?'📊 Rankings':'📊 Ranks',exact:true}).click();
                 await page.getByRole('button',{name:'All Rankings',exact:true}).click();
                 await page.getByRole('button',{name:'All Rankings',exact:true}).waitFor();
                 await page.screenshot({path:'browser-evidence/'+name+'-rankings.png'});
