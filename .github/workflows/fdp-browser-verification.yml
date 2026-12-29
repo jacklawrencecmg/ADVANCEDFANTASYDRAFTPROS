@@ -108,14 +108,41 @@ jobs:
                 await page.getByRole('button',{name:name==='desktop'?'📊 Rankings':'📊 Ranks',exact:true}).click();
                 await page.getByRole('button',{name:'All Rankings',exact:true}).click();
                 await page.getByRole('button',{name:'All Rankings',exact:true}).waitFor();
+                const researchHeader=page.getByRole('heading',{name:'Player research',exact:true});
+                await researchHeader.waitFor();
+                const filters=page.locator('.afdp-ranking-filters');
+                await filters.waitFor();
+                const cols=await filters.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+                assert.equal(cols,name==='desktop'?2:1,'ranking filters must use responsive console layout');
+                assert.ok(await page.locator('.afdp-ranking-row').count()>0,'actual player values retained');
+                const activeRanking=page.getByRole('button',{name:'All Rankings',exact:true});
+                assert.equal(await activeRanking.getAttribute('aria-pressed'),'true');
                 await page.screenshot({path:'browser-evidence/'+name+'-rankings.png'});
                 await page.getByRole('button',{name:/Dynasty News$/}).click();
+                const newsGrid=page.locator('.afdp-news-grid');
+                await newsGrid.waitFor();
+                assert.ok(await newsGrid.locator('article').count()>1,'actual archival news cards retained');
+                const newsCols=await newsGrid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+                assert.equal(newsCols,name==='desktop'?2:1,'news must render editorial card grid');
                 await page.screenshot({path:'browser-evidence/'+name+'-news.png'});
                 await page.getByRole('button',{name:'Vegas Lines',exact:true}).click();
                 await page.getByText(/Sign in to access/i).first().waitFor();
                 await page.screenshot({path:'browser-evidence/'+name+'-vegas-guest.png'});
+                if(name==='desktop'){
+                  await page.getByRole('button',{name:'News desk',exact:true}).click();
+                  await newsGrid.waitFor();
+                  assert.equal(await page.getByRole('button',{name:'News desk',exact:true}).getAttribute('aria-current'),'page');
+                }
+                await page.getByRole('button',{name:/Light(?: Mode)?$/}).click();
+                await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');
+                await page.getByRole('button',{name:/Dynasty News$/}).click();
+                await newsGrid.waitFor();
+                await page.screenshot({path:'browser-evidence/'+name+'-news-light.png'});
+                await activeRanking.click();
+                await filters.waitFor();
+                await page.screenshot({path:'browser-evidence/'+name+'-rankings-light.png'});
                 assert.deepEqual(errors,[],'uncaught browser runtime errors');
-                results.push({viewport:name,passed:true,checks:['dark gradient','light gradient','theme persistence','guest comparison','rankings','news','Vegas guest access']});
+                results.push({viewport:name,passed:true,checks:['dark gradient','light gradient','theme persistence','guest comparison','rankings','news','responsive research layouts','research shortcuts','Vegas guest access']});
               } catch(error) {
                 results.push({viewport:name,passed:false,error:String(error),pageErrors:errors});
                 await page.screenshot({path:'browser-evidence/'+name+'-failure.png'}).catch(()=>{});
