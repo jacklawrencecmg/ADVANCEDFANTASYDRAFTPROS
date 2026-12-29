@@ -145,8 +145,10 @@ describe('homepage: branding identifiers', () => {
     expect(afdpSrc).toContain('Fantasy Draft Pros')
   })
 
-  it('uses the FDP purple color', () => {
-    expect(afdpSrc).toContain('#7c4dff')
+  it('uses the new AFDP electric blue brand colors in both actual theme palettes', () => {
+    expect(afdpSrc).toMatch(/const DARK=\{[^\n]*purple:"#2563eb"/)
+    expect(afdpSrc).toMatch(/const LIGHT=\{[^\n]*purple:"#1d4ed8"/)
+    expect(afdpSrc).toContain('document.documentElement.dataset.theme=darkMode?"dark":"light"')
   })
 
   it('references logo assets', () => {
