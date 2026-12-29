@@ -4072,7 +4072,7 @@ export default function App(){
     );
   }
 
-  return React.createElement("div",{style:{background:T.bg,height:"100vh",backgroundImage:"var(--afdp-page-gradient)",color:T.text,fontFamily:"-apple-system,BlinkMacSystemFont,'Inter',sans-serif",maxWidth:isDesktop?"100%":480,margin:"0 auto",display:"flex",flexDirection:isDesktop?"row":"column",overflow:"hidden"}},
+  return React.createElement("div",{style:{background:T.bg,height:"100vh",backgroundImage:"var(--afdp-page-gradient)",color:"var(--text-primary, "+T.text+")",width:"100%",minWidth:0,fontFamily:"-apple-system,BlinkMacSystemFont,'Inter',sans-serif",maxWidth:isDesktop?"100%":480,margin:"0 auto",display:"flex",flexDirection:isDesktop?"row":"column",overflow:"hidden"}},
     React.createElement("style",null,"@keyframes ticker-scroll{0%{transform:translateX(0)}100%{transform:translateX(-100%)}} @keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}"),
     React.createElement("style",null,"@keyframes ticker-scroll{0%{transform:translateX(0)}100%{transform:translateX(-100%)}} @keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}"),
 
@@ -4400,7 +4400,7 @@ export default function App(){
     ),
 
     // RIGHT COLUMN WRAPPER (ticker + main content for proper desktop flex layout)
-    React.createElement("div",{style:{flex:1,display:"flex",flexDirection:"column",minWidth:0,height:"100vh",marginLeft:isDesktop?220:0}},
+    React.createElement("div",{style:{flex:1,display:"flex",flexDirection:"column",minWidth:0,minHeight:0,height:"100vh",marginLeft:isDesktop?220:0}},
       // Dynasty Value Ticker (all tabs — outside scroll wrapper so it stays fixed)
       React.createElement("div",{style:{width:"100%",overflow:"hidden",background:darkMode?"#0a1320":"#edf5ff",borderBottom:"1px solid "+T.border,padding:"6px 0",flexShrink:0}},
         React.createElement("div",{ref:tickerRef,style:{display:"flex",gap:20,width:"200%",whiteSpace:"nowrap"}},
@@ -4422,7 +4422,7 @@ export default function App(){
     tab==="trade"&&React.createElement("div",{style:{padding:"16px 16px 0"}},
       React.createElement("div",{style:{textAlign:"center",marginTop:8,marginBottom:20}},
         React.createElement("div",{style:{display:"flex",flexWrap:"wrap",justifyContent:"center",gap:6,marginBottom:14}},["Dynasty","Redraft","1QB","Superflex","PPR","Half PPR","Standard","TE Premium","IDP"].map(function(f){return React.createElement("span",{key:f,style:{background:T.purpleDim,border:"1px solid "+T.purple+"33",borderRadius:20,padding:"4px 12px",fontSize:10,color:T.purpleLight,fontWeight:700,letterSpacing:0.3}},f);})),
-        React.createElement("h1",{style:{fontWeight:900,fontSize:isDesktop?28:20,lineHeight:1.15,marginBottom:10,marginTop:0}},React.createElement("span",{style:{color:T.purpleLight}},"Fantasy Football Decisions."),React.createElement("br",null),"Powered by Your League."),
+        React.createElement("h1",{style:{fontWeight:900,fontSize:isDesktop?28:20,lineHeight:1.15,marginBottom:10,marginTop:0,color:T.text}},React.createElement("span",{style:{color:T.purpleLight}},"Fantasy Football Decisions."),React.createElement("br",null),"Powered by Your League."),
         React.createElement("p",{style:{fontSize:14,color:T.textSub,lineHeight:1.7,marginBottom:16,maxWidth:isDesktop?520:"100%",marginLeft:"auto",marginRight:"auto",marginTop:0}},"Connect your league, analyze trades, compare player values, understand your roster, and make better fantasy football decisions with league-aware tools."),
         React.createElement("div",{style:{display:"flex",gap:10,justifyContent:"center",flexWrap:"wrap",marginBottom:4}},
           React.createElement("button",{onClick:function(){if(isPro){setTab("league");setLeagueSubTab("leagimport");}else{setAuthMode("signup");setShowAuth(true);}},style:{padding:isDesktop?"13px 24px":"10px 16px",borderRadius:30,border:"none",cursor:"pointer",fontWeight:800,fontSize:isDesktop?14:12,background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff"}},"Connect Your League"),
@@ -4431,7 +4431,7 @@ export default function App(){
       ),
       React.createElement("div",{"data-trade-form":true,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:20,padding:18,marginBottom:20}},
         React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:2}},
-          React.createElement("div",{style:{fontWeight:800,fontSize:16}},"Free Dynasty Trade Analyzer - 2026"),
+          React.createElement("div",{style:{fontWeight:800,fontSize:16,color:T.text}},"Free Dynasty Trade Analyzer - 2026"),
           React.createElement("button",{onClick:loadLiveProj,style:{padding:"5px 10px",borderRadius:8,border:"1px solid "+(liveProj?T.green:T.border),background:liveProj?T.green+"18":"transparent",color:liveProj?T.green:T.textSub,fontWeight:700,fontSize:10,cursor:"pointer",whiteSpace:"nowrap",flexShrink:0}},liveProjLoading?"Loading...":(liveProj?"Wk "+liveProj.week+" Proj \u2713":"Load Wk Proj"))
         ),
         React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:4}},liveProj?"Week "+liveProj.week+" projections loaded — values reflect weekly Sleeper data":"No account required - Offensive + IDP + FAAB + Draft Picks"),
@@ -4454,7 +4454,7 @@ export default function App(){
           )
         ),
         React.createElement("div",{style:{marginBottom:12}},
-          React.createElement("div",{style:{fontWeight:700,fontSize:14,marginBottom:8}},"Team A"),
+          React.createElement("div",{style:{fontWeight:700,fontSize:14,marginBottom:8,color:T.text}},"Team A"),
           React.createElement("div",{style:{display:"flex",gap:8,marginBottom:8}},
             React.createElement(SrchDrop,{T:T,pool:tradePool,value:tSrchA,onChange:setTSrchA,exclude:[].concat(tradeA,tradeB),onSelect:function(p){setTradeA(function(prev){return prev.concat([p]);});setAnalyzed(false);}}),
             powerRankingTeams&&React.createElement("button",{onClick:function(){setTradeRosterSide(tradeRosterSide==="A"?null:"A");},style:{background:tradeRosterSide==="A"?T.purple+"33":T.bgInput,border:"1px solid "+(tradeRosterSide==="A"?T.purple:T.border),borderRadius:10,padding:"0 12px",color:tradeRosterSide==="A"?T.purpleLight:T.textSub,cursor:"pointer",fontWeight:600,fontSize:11,whiteSpace:"nowrap",flexShrink:0}},tradeRosterSide==="A"?"✕ Close":"+ Roster")
@@ -4488,7 +4488,7 @@ export default function App(){
           React.createElement("div",{style:{flex:1,height:1,background:T.border}})
         ),
         React.createElement("div",{style:{marginBottom:16}},
-          React.createElement("div",{style:{fontWeight:700,fontSize:14,marginBottom:8}},"Team B"),
+          React.createElement("div",{style:{fontWeight:700,fontSize:14,marginBottom:8,color:T.text}},"Team B"),
           React.createElement("div",{style:{display:"flex",gap:8,marginBottom:8}},
             React.createElement(SrchDrop,{T:T,pool:tradePool,value:tSrchB,onChange:setTSrchB,exclude:[].concat(tradeA,tradeB),onSelect:function(p){setTradeB(function(prev){return prev.concat([p]);});setAnalyzed(false);}}),
             powerRankingTeams&&React.createElement("button",{onClick:function(){setTradeRosterSide(tradeRosterSide==="B"?null:"B");},style:{background:tradeRosterSide==="B"?T.purple+"33":T.bgInput,border:"1px solid "+(tradeRosterSide==="B"?T.purple:T.border),borderRadius:10,padding:"0 12px",color:tradeRosterSide==="B"?T.purpleLight:T.textSub,cursor:"pointer",fontWeight:600,fontSize:11,whiteSpace:"nowrap",flexShrink:0}},tradeRosterSide==="B"?"✕ Close":"+ Roster")
