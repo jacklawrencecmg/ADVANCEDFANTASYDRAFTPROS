@@ -10,6 +10,7 @@ import type { FeatureKey } from "./src/paywall-config";
 import { rankIndependentValues, explainIndependentValue } from "./src/afdp-value-intelligence";
 import { parseSleeperInput, providerJson, fetchSleeperLeague, fetchEspnPublicLeague, normalizeEspnTeams, normalizeSleeperTeams, sleeperPlayerMap, manualTeams, leagueMetrics, simulateRosterTrade } from "./src/league-import";
 import { fetchSleeperWeeklyData } from "./src/sleeper-weekly-data";
+import { fetchSleeperInjuries } from "./src/sleeper-injury-report";
 import { matchupInputs, simulateMatchup, keeperRecommendations, eligibleRookies } from "./src/public-tool-corrections";
 
 // ── Supabase ─────────────────────────────────────────────────────────────────
@@ -3071,6 +3072,11 @@ export default function App(){
   var [watchlistSnapshots,setWatchlistSnapshots]=useState(function(){try{var s=localStorage.getItem('fdp_wls_v1');return s?JSON.parse(s):{};}catch(e){return {};}});
   var [tradeBlock,setTradeBlock]=useState(function(){try{var s=localStorage.getItem('fdp_tb_v1');return s?JSON.parse(s):[];}catch(e){return [];}});
   var [newsPos,setNewsPos]=useState("All");
+  var [injuryReport,setInjuryReport]=useState<Awaited<ReturnType<typeof fetchSleeperInjuries>>|null>(function(){try{const data=JSON.parse(localStorage.getItem("fdp_daily_injury_v1")||"null");return Array.isArray(data?.rows)&&typeof data?.retrievedAt==="string"?data:null;}catch(e){return null;}});
+  var [injuryReportError,setInjuryReportError]=useState("");
+  var [injuryReportLoading,setInjuryReportLoading]=useState(false);
+  var injuryReportRef=useRef(injuryReport);
+  var injuryRequestInFlight=useRef(false);
   var [counterOffer,setCounterOffer]=useState<any>(null);
   var [aiSuggestions,setAiSuggestions]=useState("");
   var [historicalPropResults,updateHistoricalProps]=useState<Record<number,any>>({});
@@ -3573,6 +3579,15 @@ export default function App(){
 
   const sleeperBase=(import.meta as any).env?.VITE_AUTHORIZED_SLEEPER_API_BASE||"https://api.sleeper.app/v1";
   function requireSleeperBase(){return sleeperBase;}
+  async function refreshInjuryReport(force=false){
+    if(injuryRequestInFlight.current)return;
+    if(!force&&injuryReportRef.current?.retrievedAt.slice(0,10)===new Date().toISOString().slice(0,10))return;
+    injuryRequestInFlight.current=true;setInjuryReportLoading(true);setInjuryReportError("");
+    try{const report=await fetchSleeperInjuries(requireSleeperBase());injuryReportRef.current=report;setInjuryReport(report);try{localStorage.setItem("fdp_daily_injury_v1",JSON.stringify(report));}catch(e){}}
+    catch(e:any){setInjuryReportError(e?.message||"Provider injury report unavailable.");}
+    finally{injuryRequestInFlight.current=false;setInjuryReportLoading(false);}
+  }
+  useEffect(function(){if(!playerPage&&(tab!=="rankings"||rankSubTab!=="news"))return;void refreshInjuryReport();const timer=setInterval(()=>void refreshInjuryReport(),60*60*1000);return()=>clearInterval(timer);},[tab,rankSubTab,!!playerPage]);
   function showImportError(e){setLeagueImportErr(e?.message||"Import failed");setLeagueImportStatus("error");}
   function recordLeague(lg,teamsData,positions,ownerId){
     saveAndSetActiveLeague(lg);saveAndSetImportedTeams(teamsData);setLeagueRosterPositions(positions||null);saveMyTeamOwnerId(ownerId||null,lg.league_id);
@@ -4018,9 +4033,17 @@ export default function App(){
             );
           })
         ),
+        // Provider injury status (separate from archived editorial news)
+        (injuryReportLoading||injuryReport||injuryReportError)&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:"16px 18px",marginBottom:20}},
+          React.createElement("h2",{style:{fontSize:12,fontWeight:800,color:T.text,marginBottom:8}},"PLAYER INJURY STATUS"),
+          injuryReportLoading&&React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Checking provider…"),
+          injuryReportError&&React.createElement("div",{role:"status",style:{fontSize:12,color:T.gold}},injuryReportError+" Last retrieved data, if shown, is not verified current."),
+          injuryReport&&React.createElement("div",null,React.createElement("div",{style:{fontSize:11,color:T.textSub}},injuryReport.source+" · retrieved "+new Date(injuryReport.retrievedAt).toLocaleString()),(injuryReport.rows||[]).filter(row=>row.name===pp.name).map(row=>React.createElement("div",{key:row.id,style:{color:T.text,fontWeight:700,marginTop:6}},row.status+(row.bodyPart?" · "+row.bodyPart:""))),!(injuryReport.rows||[]).some(row=>row.name===pp.name)&&React.createElement("div",{style:{fontSize:12,color:T.textSub,marginTop:6}},"No injury status reported for this player; this is not a medical clearance."))
+        ),
         // Related News
         ppNews.length>0&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:"16px 18px",marginBottom:20}},
           React.createElement("h2",{style:{fontSize:12,fontWeight:800,color:T.textDim,letterSpacing:1,margin:"0 0 10px"}},"RELATED NEWS"),
+          React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:6}},"Archived editorial notes; not a current injury or news feed."),
           ppNews.map(function(n){
             return React.createElement("div",{key:n.id,style:{padding:"10px 0",borderBottom:"1px solid "+T.border+"44"}},
               React.createElement("div",{style:{display:"flex",alignItems:"center",gap:6,marginBottom:4}},
@@ -8923,7 +8946,7 @@ export default function App(){
           React.createElement("span",{style:{fontSize:24}},"📰"),
           React.createElement("div",null,
             React.createElement("div",{style:{fontWeight:900,fontSize:22}},"Dynasty News"),
-            React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Latest dynasty updates and value insights")
+            React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Provider injury status and archived dynasty analysis")
           )
         ),
         React.createElement("div",{style:{display:"flex",gap:8,marginBottom:16,flexWrap:"wrap"}},
@@ -8932,6 +8955,22 @@ export default function App(){
             return React.createElement("button",{key:pos,onClick:function(){setNewsPos(pos);},style:{padding:"6px 14px",borderRadius:20,border:"1px solid "+(active?pc:T.border),background:active?pc+"22":"transparent",color:active?pc:T.textSub,fontWeight:700,fontSize:12,cursor:"pointer"}},pos);
           })
         ),
+        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:14,marginBottom:16}},
+          React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap"}},
+            React.createElement("div",{style:{fontWeight:800,fontSize:15,color:T.text}},"Provider injury report"),
+            React.createElement("button",{disabled:injuryReportLoading,onClick:()=>void refreshInjuryReport(true),style:{border:"1px solid "+T.border,background:T.bgInput,color:T.text,padding:"8px 12px",borderRadius:8,cursor:"pointer"}},injuryReportLoading?"Checking…":"Refresh")
+          ),
+          React.createElement("div",{style:{fontSize:11,color:T.textSub,margin:"6px 0"}},"Automatically refreshed on the first visit each UTC day; provider statuses are not news articles."),
+          injuryReportError&&React.createElement("div",{role:"status",style:{fontSize:12,color:T.gold,marginBottom:6}},injuryReportError+" Last retrieved data, if shown, is not verified current."),
+          injuryReport&&React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:8}},injuryReport.source+" · retrieved "+new Date(injuryReport.retrievedAt).toLocaleString()),
+          injuryReport&&React.createElement("div",{style:{maxHeight:500,overflowY:"auto"}},injuryReport.rows.filter(row=>newsPos==="All"||row.pos===newsPos).map(row=>React.createElement("div",{key:row.id,style:{padding:"9px 0",borderBottom:"1px solid "+T.border,display:"flex",justifyContent:"space-between",gap:10,alignItems:"center"}},
+            React.createElement("div",null,React.createElement("div",{style:{fontSize:13,fontWeight:700,color:T.text}},row.name),React.createElement("div",{style:{fontSize:11,color:T.textSub}},row.team+" · "+row.pos+(row.injuryDate?" · provider date "+row.injuryDate:""))),
+            React.createElement("div",{style:{textAlign:"right",fontSize:12,color:T.gold,fontWeight:700}},row.status+(row.bodyPart?" · "+row.bodyPart:""))
+          ))),
+          injuryReport&&!injuryReport.rows.some(row=>newsPos==="All"||row.pos===newsPos)&&React.createElement("div",{style:{fontSize:12,color:T.textSub}},"No injury status rows returned for this filter. This does not establish that all players are healthy.")
+        ),
+        React.createElement("h2",{style:{fontWeight:800,fontSize:15,color:T.text,margin:"12px 0"}},"Archived dynasty news"),
+        React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:10}},"Historical editorial entries, not verified as current."),
         DYNASTY_NEWS.filter(function(n){return newsPos==="All"||n.pos===newsPos;}).map(function(item){
           var tagColor=item.tag==="INJURY"?T.red:item.tag==="TRADE"?T.purple:item.tag==="DRAFT"?T.green:T.gold;
           // Extract first player name from body (format: "Name (value)")
