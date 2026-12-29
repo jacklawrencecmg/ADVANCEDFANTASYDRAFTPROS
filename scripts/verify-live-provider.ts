@@ -1,5 +1,5 @@
 import {writeFileSync,mkdirSync} from 'node:fs';
-import {fetchSleeperWeeklyData} from '../src/sleeper-weekly-data';
+import {fetchSleeperWeeklyData,fetchSleeperSeasonData} from '../src/sleeper-weekly-data';
 import {fetchSleeperInjuries} from '../src/sleeper-injury-report';
 import {providerJson,fetchSleeperLeague} from '../src/league-import';
 const base=process.env.VITE_AUTHORIZED_SLEEPER_API_BASE||'https://api.sleeper.app/v1';
@@ -33,6 +33,8 @@ async function weekly(kind:'projections'|'stats'){
 await check('Weekly projections',()=>weekly('projections'));
 await check('Weekly actual stats',()=>weekly('stats'));
 await check('Provider injury directory',async()=>{const d=await fetchSleeperInjuries(base);return {rows:d.rows.length,retrievedAt:d.retrievedAt};});
+await check('Regular season projections',async()=>{const d=await fetchSleeperSeasonData(base,'projections');return {season:d.season,rows:Object.keys(d.map).length,completeScoring:Object.values(d.map).filter(r=>r.ppr!=null&&r.std!=null&&r.half!=null).length};});
+await check('Regular season actual stats',async()=>{const d=await fetchSleeperSeasonData(base,'stats');return {season:d.season,rows:Object.keys(d.map).length,completeScoring:Object.values(d.map).filter(r=>r.ppr!=null&&r.std!=null&&r.half!=null).length};});
 const league=process.env.FDP_TEST_SLEEPER_LEAGUE_ID;
 if(league){await check('Authorized read-only league roster import',async()=>{const d=await fetchSleeperLeague(league,base);return {rosters:d.rosters.length,rosterPlayers:d.rosters.reduce((n:number,r:any)=>n+(r.players?.length||0),0),users:d.users.length};});}
 else results.push({check:'Authorized read-only league roster import',passed:false,details:'FDP_TEST_SLEEPER_LEAGUE_ID is not configured for CI. No league was invented.'});
