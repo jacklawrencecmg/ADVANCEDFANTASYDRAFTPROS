@@ -92,6 +92,8 @@ jobs:
                 assert.equal(heroColor,'rgb(16, 24, 39)','light-mode hero must use readable dark text');
                 const teamLabelColor=await trade.getByText('Team A',{exact:true}).evaluate(el=>getComputedStyle(el).color);
                 assert.equal(teamLabelColor,'rgb(16, 24, 39)','light-mode team heading must use readable dark text');
+                const leaderNameColor=await leaders.first().locator('.afdp-market-player strong').evaluate(el=>getComputedStyle(el).color);
+                assert.equal(leaderNameColor,'rgb(16, 24, 39)','light-mode player names must use readable dark text');
                 await page.screenshot({path:'browser-evidence/'+name+'-light.png'});
                 await page.reload({waitUntil:'domcontentloaded'});
                 await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');
