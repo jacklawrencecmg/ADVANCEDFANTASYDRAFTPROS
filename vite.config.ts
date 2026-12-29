@@ -552,7 +552,7 @@ function generateRankingPageHtml(
   <meta property="og:description" content="${desc}" />
   <meta property="og:url" content="${url}" />
   <meta property="og:image" content="https://fantasydraftpros.com/logo-horizontal.png" />
-  <link rel="icon" type="image/png" href="/logo-shield.png" />
+  <link rel="icon" type="image/svg+xml" href="/afdp-brandmark.svg" />
   <meta name="theme-color" content="#7c4dff" />
   <style>
     body { background:#13111e; color:#e0dce8; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; max-width:960px; margin:0 auto; padding:40px 20px; line-height:1.7; }
@@ -689,7 +689,7 @@ function generatePlayerHtml(
   <meta name="twitter:title" content="${name} Dynasty Value &amp; Trade Analysis 2026" />
   <meta name="twitter:description" content="${ogDesc}" />
   <meta name="twitter:image" content="https://fantasydraftpros.com/logo-horizontal.png" />
-  <link rel="icon" type="image/png" href="/logo-shield.png" />
+  <link rel="icon" type="image/svg+xml" href="/afdp-brandmark.svg" />
   <link rel="apple-touch-icon" href="/logo-shield.png" />
   <meta name="theme-color" content="#7c4dff" />
   <script type="application/ld+json">
@@ -1000,7 +1000,7 @@ function spaRoutesPlugin() {
   <meta property="og:url" content="https://fantasydraftpros.com/fdp-value/" />
   <meta property="og:type" content="article" />
   <meta property="og:image" content="https://fantasydraftpros.com/logo-horizontal.png" />
-  <link rel="icon" type="image/png" href="/logo-shield.png" />
+  <link rel="icon" type="image/svg+xml" href="/afdp-brandmark.svg" />
   <meta name="theme-color" content="#7c4dff" />
   <script>${darkModeScript}</script>
   ${appPreloads}
