@@ -1,4 +1,5 @@
 import { rankIndependentValues } from "./src/afdp-value-intelligence"
+import { applySeasonEvidence, SEASON_VALUE_LABEL } from "./src/season-evidence"
 import { generatePlayerComparisonPageHtml } from "./src/seo-player-comparison"
 import { generateDynastyBasicsHubHtml, generateTradingStrategiesHubHtml, generateFormatStrategyHubHtml, generatePositionGuideHubHtml } from './src/seo-topical-hubs'
 import { enhanceInternalLinking } from './src/seo-internal-linking'
@@ -493,12 +494,13 @@ function parsePlayers(srcPath: string): Array<{ name: string; pos: string; age: 
     if (src[i] === '[') depth++
     else if (src[i] === ']') { depth--; if (depth === 0) break }
   }
-  return new Function('return ' + src.substring(arrayStart, i + 1))() as any
+  return applySeasonEvidence(new Function('return ' + src.substring(arrayStart, i + 1))()) as any
 }
 
 type RankedPlayer = {
   name: string; pos: string; age: number; team: string; ktcVal?: number
   slug: string; tradeVal: number; posRank: number; rank: number
+  valuationStatus?: string; evidenceDate?: string; evidenceKind?: string
   proj: { PPR: number; Half: number; Standard: number }; note?: string
 }
 
@@ -873,7 +875,7 @@ function spaRoutesPlugin() {
         const shouldIndex = isIndexEligible(player)
         // Find 5 comparable players (same position, closest value, excluding self)
         const comps = deduped
-          .filter(c => c.name !== player.name && c.pos === player.pos)
+          .filter(c => player.valuationStatus !== 'unavailable' && c.valuationStatus !== 'unavailable' && c.name !== player.name && c.pos === player.pos)
           .sort((a, b) => Math.abs(a.tradeVal - player.tradeVal) - Math.abs(b.tradeVal - player.tradeVal))
           .slice(0, 5)
         const dir = resolve(playersDir, player.slug)
@@ -893,7 +895,9 @@ function spaRoutesPlugin() {
             proj: player.proj,
             note: player.note,
             shouldIndex: shouldIndex,
-            valuesDate: VALUES_UPDATED_AT,
+            valuesDate: player.evidenceDate || VALUES_UPDATED_AT,
+            evidenceKind: player.evidenceKind,
+            valuationStatus: player.valuationStatus,
             comparablePlayers: comps.map(c => ({
               name: c.name,
               pos: c.pos,
@@ -939,7 +943,7 @@ function spaRoutesPlugin() {
           }))
           const posDir = resolve(rankingsDir, pos.toLowerCase())
           if (!existsSync(posDir)) mkdirSync(posDir, { recursive: true })
-          const rankingHtml = generateRankingPageHtml(pos, posRanked, 50, seoData.valuesDate, appScripts, appPreloads, darkModeScript)
+          const rankingHtml = generateRankingPageHtml(pos, posRanked, 50, SEASON_VALUE_LABEL, appScripts, appPreloads, darkModeScript)
           writeFileSync(resolve(posDir, 'index.html'), rankingHtml)
           rankingPages++
         }
