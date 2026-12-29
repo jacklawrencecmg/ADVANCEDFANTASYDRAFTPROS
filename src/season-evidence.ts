@@ -24,7 +24,7 @@ export function applySeasonEvidence<T extends Player>(players:T[],data:SeasonSna
   const projection=match.projection;
   return {...p,...(match.team?{team:match.team}:{}),...(match.age!=null?{age:match.age}:{}),
    ...(projection?{proj:{PPR:projection.ppr,Standard:projection.std,...(projection.half!=null?{Half:projection.half}:{})}}:{}),
-   note:"2026 season evidence retrieved "+data.retrievedAt.slice(0,10)+(match.injury?" · Provider injury status: "+match.injury:"")+(match.actual?" · Observed PPR: "+match.actual.ppr:""),
+   note:"2026 season evidence retrieved "+data.retrievedAt.slice(0,10)+(match.injury?" · Provider injury status: "+match.injury:"")+(match.actual?" · Observed PPR: "+match.actual.ppr:"")+(p.note?" · Archived note: "+p.note:""),
    seasonEvidence:match,evidenceDate:data.retrievedAt.slice(0,10),evidenceKind:projection?"authorized season projection":"observed season totals"};
  });
  // Add current players with complete projection, verified team and age. Do not
