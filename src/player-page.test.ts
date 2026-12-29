@@ -482,6 +482,9 @@ describe('player page: SEO architecture (Prompt 9) preserved', () => {
   })
 
   it('build-time SEO generates same tier function as runtime', () => {
-    expect(viteConfigSrc).toContain("import { computeDynastyTradeVal, playerSlug, tierLabel, VALUES_UPDATED_AT } from './src/logic'")
+    expect(viteConfigSrc).toContain("import { playerSlug, tierLabel, VALUES_UPDATED_AT } from './src/logic'")
+    expect(viteConfigSrc).toContain('tierLabel(posRank, pos)')
+    expect(viteConfigSrc).toContain('rankIndependentValues(players,')
+    expect(viteConfigSrc).not.toContain('computeDynastyTradeVal')
   })
 })

@@ -1017,14 +1017,12 @@ describe('Redraft vs Dynasty value separation', () => {
 describe('active context — no double adjustments', () => {
   it('powerRankingTeams inherits tradeVal from rankedPlayers (source verification)', () => {
     // Verify the data flow: powerRankingTeams maps importedTeams through rankedPlayers
-    expect(afdpSrc).toContain('byName[p.name.toLowerCase()]||p')
+    expect(afdpSrc).toContain('rankedPlayers.find(x=>x.name===p.name&&x.pos===p.pos)')
   })
 
   it('rankedPlayers tradeVal has separate dynasty and redraft paths', () => {
-    expect(afdpSrc).toContain('if(isDynasty){')
-    expect(afdpSrc).toContain('computeDynastyTradeVal(p.pos,p.age,p.ktcVal')
-    // Redraft path uses canonical helper
-    expect(afdpSrc).toContain('p.tradeVal=computeRedraftTradeVal(')
+    expect(afdpSrc).toContain('rankIndependentValues(list,{dynasty:isDynasty,superflex:isSF')
+    expect(afdpSrc).toContain('tePremium,teams,idp:idpMode')
   })
 })
 
@@ -1187,7 +1185,9 @@ describe('performance caps', () => {
 
 describe('regression safety', () => {
   it('canonical Trade Analyzer tVal unchanged', () => {
-    expect(afdpSrc).toContain('function tVal(side,fa){return side.reduce(function(s,x){return s+(x.pos==="PICK"?x.est:Math.max(0,x.tradeVal));},0)')
+    expect(afdpSrc).toContain('tVal as canonicalTradeTotal')
+    expect(afdpSrc).toContain('canonicalTradeTotal(tradeA,Math.max(0,faabA),budget)')
+    expect(afdpSrc).toContain('canonicalTradeTotal(tradeB,Math.max(0,faabB),budget)')
   })
 
   it('canonical verdict unchanged', () => {

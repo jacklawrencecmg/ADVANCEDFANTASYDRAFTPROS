@@ -1,0 +1,56 @@
+name: Validate Fantasy Draft Pros
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - codex/public-tools-integrity-audit
+permissions:
+  contents: read
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install pinned dependencies
+        id: install
+        run: npm ci
+      - name: Dependency security audit
+        run: npm audit --audit-level=high
+      - name: Public-tool regression tests
+        if: steps.install.outcome == 'success'
+        run: npx vitest run src/public-tool-corrections.test.ts src/trade-actions.integration.test.ts src/afdp-overhaul.test.ts
+      - name: Full regression suite
+        if: always() && steps.install.outcome == 'success'
+        run: |
+          set -o pipefail
+          mapfile -t files < <(find src -type f \( -name '*.test.ts' -o -name '*.test.tsx' \) | sort)
+          if [ "${#files[@]}" -eq 0 ]; then echo "No regression tests found"; exit 1; fi
+          result=0
+          : > regression.log
+          for ((i=0; i<${#files[@]}; i+=8)); do
+            shard=$((i/8+1))
+            echo "Running shard $shard: ${files[*]:i:8}" | tee -a regression.log
+            npm run test:run -- "${files[@]:i:8}" --maxWorkers=1 --reporter=default --reporter=json --outputFile.json="regression-results-$shard.json" 2>&1 | tee -a regression.log || result=1
+          done
+          exit "$result"
+      - name: Type checking
+        if: always() && steps.install.outcome == 'success'
+        run: npm run typecheck
+      - name: Production build
+        if: always() && steps.install.outcome == 'success'
+        run: npm run build
+      - name: Preserve regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fdp-regression-evidence
+          path: |
+            regression.log
+            regression-results-*.json
+          if-no-files-found: warn

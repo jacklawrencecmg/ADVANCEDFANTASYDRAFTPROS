@@ -952,7 +952,7 @@ describe('app redraft uses canonical helper', () => {
   })
 
   it('afdp.tsx calls computeRedraftTradeVal for redraft', () => {
-    expect(afdpSrc).toContain('p.tradeVal=computeRedraftTradeVal(')
+    expect(afdpSrc).toContain('rankIndependentValues(list,{dynasty:isDynasty,superflex:isSF')
   })
 
   it('afdp.tsx does NOT have inline redraft peak/decay constants', () => {
@@ -1267,7 +1267,7 @@ describe('empty states are distinct', () => {
     expect(afdpSrc).toContain('No FDP Value snapshot has been recorded for this context yet.')
   })
   it('API/table error', () => {
-    expect(afdpSrc).toContain('Value history unavailable. Player value is current.')
+    expect(afdpSrc).toContain('Value history unavailable. The displayed estimate is based on the dated projection data above.')
   })
   it('one point', () => {
     expect(afdpSrc).toContain('More data is needed to show a trend')
@@ -1305,7 +1305,7 @@ describe('chart implementation', () => {
     expect(histSection).toContain('flexWrap:"wrap"')
   })
   it('chart container has overflowX auto', () => {
-    const histSection = afdpSrc.substring(afdpSrc.indexOf('FDP VALUE HISTORY'), afdpSrc.indexOf('FDP VALUE HISTORY') + 5000)
+    const histSection = afdpSrc.substring(afdpSrc.indexOf('FDP VALUE HISTORY'), afdpSrc.indexOf('// Change summary (shown for all range states with 2+ history points)'))
     expect(histSection).toContain('overflowX:"auto"')
   })
 })
@@ -1440,7 +1440,9 @@ describe('rankings unchanged', () => {
 
 describe('Trade Analyzer unchanged', () => {
   it('tVal function unchanged', () => {
-    expect(afdpSrc).toContain('function tVal(side,fa){return side.reduce(function(s,x){return s+(x.pos==="PICK"?x.est:Math.max(0,x.tradeVal));},0)')
+    expect(afdpSrc).toContain('tVal as canonicalTradeTotal')
+    expect(afdpSrc).toContain('canonicalTradeTotal(tradeA,Math.max(0,faabA),budget)')
+    expect(afdpSrc).toContain('canonicalTradeTotal(tradeB,Math.max(0,faabB),budget)')
   })
   it('verdict function unchanged', () => {
     expect(afdpSrc).toContain('if(pct<8) return {txt:"Fair Trade"')
@@ -1479,7 +1481,8 @@ describe('SEO unchanged', () => {
 
 describe('current value authoritative', () => {
   it('hero shows ppVal from canonical computation', () => {
-    expect(afdpSrc).toContain('var ppVal=pp.tradeVal||pp.ktcVal||0')
+    expect(afdpSrc).toContain('var ppVal=pp.tradeVal??0')
+    expect(afdpSrc).not.toContain('var ppVal=pp.tradeVal||pp.ktcVal||0')
   })
 })
 

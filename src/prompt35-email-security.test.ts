@@ -137,10 +137,13 @@ describe('PROMPT 35: Email Security Hardening', () => {
     const appSrc = readFileSync(resolve(rootDir, 'afdp.tsx'), 'utf-8')
 
     // Verify the code structure: if(signUpResult.data.session) contains send-email call
-    const sessionPresentSection = appSrc.substring(
-      appSrc.indexOf('if(signUpResult.data.session)'),
-      appSrc.indexOf('} else {') + 50
-    )
+    const welcome = appSrc.indexOf('callEdgeFn("send-email",{type:"welcome"')
+    const sessionStart = appSrc.lastIndexOf('if(signUpResult.data.session)',welcome)
+    const sessionEnd = appSrc.indexOf('} else {',sessionStart)
+    expect(sessionStart).toBeGreaterThan(0)
+    expect(welcome).toBeGreaterThan(sessionStart)
+    expect(welcome).toBeLessThan(sessionEnd)
+    const sessionPresentSection = appSrc.substring(sessionStart,sessionEnd)
 
     expect(sessionPresentSection).toContain('callEdgeFn("send-email"')
     expect(sessionPresentSection).toContain('signUpResult.data.session.access_token')
@@ -153,10 +156,14 @@ describe('PROMPT 35: Email Security Hardening', () => {
     const appSrc = readFileSync(resolve(rootDir, 'afdp.tsx'), 'utf-8')
 
     // Verify the else block (session null) does NOT have send-email call
-    const sessionNullStart = appSrc.indexOf('} else {')
-    const sessionNullEnd = appSrc.indexOf('setSignupConfirmationPending(true)') + 100
+    const welcome=appSrc.indexOf('callEdgeFn("send-email",{type:"welcome"')
+    const sessionNullStart = appSrc.indexOf('} else {',welcome)
+    const sessionNullEnd = appSrc.indexOf('} else if(mode==="signin")',sessionNullStart)
+    expect(sessionNullStart).toBeGreaterThan(welcome)
+    expect(sessionNullEnd).toBeGreaterThan(sessionNullStart)
     const sessionNullSection = appSrc.substring(sessionNullStart, sessionNullEnd)
 
+    expect(sessionNullSection).toContain('setSignupConfirmationPending(true)')
     expect(sessionNullSection).not.toContain('callEdgeFn("send-email"')
   })
 

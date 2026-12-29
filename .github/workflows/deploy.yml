@@ -3,6 +3,10 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [master, main]
+  schedule:
+    # Daily UTC refresh; GitHub only schedules workflows on the default branch.
+    - cron: '20 10 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,23 +19,55 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22.19.0
+          node-version: '24'
           cache: npm
-      - run: npm install
-      - run: npm run typecheck
-      - run: timeout 180 npm run test:run || true
+      - run: npm ci
+      - name: Dependency security audit
+        run: npm audit --audit-level=high
+      - name: Verify authorized provider and repeatable league import
         env:
-          NODE_OPTIONS: --max-old-space-size=12288 --max-semi-space-size=4096
+          VITE_AUTHORIZED_SLEEPER_API_BASE: ${{ vars.VITE_AUTHORIZED_SLEEPER_API_BASE }}
+          FDP_TEST_SLEEPER_LEAGUE_ID: ${{ secrets.FDP_TEST_SLEEPER_LEAGUE_ID }}
+        run: npx --no-install tsx scripts/verify-live-provider.ts
+      - name: Refresh authorized season evidence for daily deployment
+        if: github.event_name == 'schedule'
+        env:
+          VITE_AUTHORIZED_SLEEPER_API_BASE: ${{ vars.VITE_AUTHORIZED_SLEEPER_API_BASE }}
+        run: npx --no-install tsx scripts/refresh-afdp-season-snapshot.ts
+      - run: npm run typecheck
+      - name: Full regression suite (isolated batches)
+        run: |
+          set -o pipefail
+          mapfile -t files < <(find src -type f \( -name '*.test.ts' -o -name '*.test.tsx' \) | sort)
+          if [ "${#files[@]}" -eq 0 ]; then echo "No regression tests found"; exit 1; fi
+          result=0
+          : > regression.log
+          for ((i=0; i<${#files[@]}; i+=8)); do
+            shard=$((i/8+1))
+            echo "Running shard $shard: ${files[*]:i:8}" | tee -a regression.log
+            npm run test:run -- "${files[@]:i:8}" --maxWorkers=1 --reporter=default --reporter=json --outputFile.json="regression-results-$shard.json" 2>&1 | tee -a regression.log || result=1
+          done
+          exit "$result"
       - run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           VITE_EDGE_FUNCTIONS_URL: ${{ secrets.VITE_EDGE_FUNCTIONS_URL }}
+          VITE_AUTHORIZED_SLEEPER_API_BASE: ${{ vars.VITE_AUTHORIZED_SLEEPER_API_BASE }}
+          VITE_AUTHORIZED_ESPN_PROXY_URL: ${{ vars.VITE_AUTHORIZED_ESPN_PROXY_URL }}
+      - name: Verify generated comparison routes
+        run: |
+          for pos in qb rb wr te dl lb db; do
+            test -s "dist/comparisons/$pos/index.html"
+            grep -q "https://fantasydraftpros.com/comparisons/$pos/" "dist/comparisons/$pos/index.html"
+            grep -q 'AFDP value' "dist/comparisons/$pos/index.html"
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

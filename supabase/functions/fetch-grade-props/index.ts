@@ -30,6 +30,7 @@ async function fetchPlayerStatsFromESPN(playerName: string, week: number, season
     }
 
     for (const game of gameResults) {
+      if(game.status?.completed!==true)continue;
       try {
         const statsUrl = `https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=${game.date}&week=${week}&season=${season}`;
         const statsRes = await fetch(statsUrl);
@@ -42,6 +43,7 @@ async function fetchPlayerStatsFromESPN(playerName: string, week: number, season
         for (const event of scoreboardData.events) {
           if (!event.competitions || event.competitions.length === 0) continue;
 
+          if(event.status?.type?.completed!==true)continue;
           const comp = event.competitions[0];
           if (!comp.competitors) continue;
 
@@ -53,26 +55,25 @@ async function fetchPlayerStatsFromESPN(playerName: string, week: number, season
 
               for (const athlete of statGroup.athletes) {
                 const athleteName = athlete.displayName || athlete.name || "";
-                if (athleteName.toLowerCase().includes(playerName.toLowerCase()) ||
-                    playerName.toLowerCase().includes(athleteName.toLowerCase())) {
+                if (athleteName.trim().toLowerCase() === playerName.trim().toLowerCase()) {
 
                   const stats: any = {
                     played: true,
-                    passingYards: 0,
-                    passingTouchdowns: 0,
-                    passingAttempts: 0,
-                    completions: 0,
-                    interceptions: 0,
-                    rushingYards: 0,
-                    rushingAttempts: 0,
-                    rushingTouchdowns: 0,
-                    receivingYards: 0,
-                    receptions: 0,
-                    receivingTouchdowns: 0,
-                    longestReception: 0,
-                    tackles: 0,
-                    sacks: 0,
-                    passesDefended: 0,
+                    passingYards: null,
+                    passingTouchdowns: null,
+                    passingAttempts: null,
+                    completions: null,
+                    interceptions: null,
+                    rushingYards: null,
+                    rushingAttempts: null,
+                    rushingTouchdowns: null,
+                    receivingYards: null,
+                    receptions: null,
+                    receivingTouchdowns: null,
+                    longestReception: null,
+                    tackles: null,
+                    sacks: null,
+                    passesDefended: null,
                   };
 
                   if (athlete.stats) {
@@ -80,27 +81,27 @@ async function fetchPlayerStatsFromESPN(playerName: string, week: number, season
                       if (!stat.stats) continue;
 
                       if (stat.displayName === "Passing") {
-                        stats.passingYards = stat.stats[0]?.value || 0;
-                        stats.passingTouchdowns = stat.stats[1]?.value || 0;
-                        stats.interceptions = stat.stats[2]?.value || 0;
-                        stats.passingAttempts = stat.stats[3]?.value || 0;
-                        stats.completions = stat.stats[4]?.value || 0;
+                        stats.passingYards = stat.stats[0]?.value ?? null;
+                        stats.passingTouchdowns = stat.stats[1]?.value ?? null;
+                        stats.interceptions = stat.stats[2]?.value ?? null;
+                        stats.passingAttempts = stat.stats[3]?.value ?? null;
+                        stats.completions = stat.stats[4]?.value ?? null;
                       }
                       else if (stat.displayName === "Rushing") {
-                        stats.rushingYards = stat.stats[0]?.value || 0;
-                        stats.rushingAttempts = stat.stats[1]?.value || 0;
-                        stats.rushingTouchdowns = stat.stats[2]?.value || 0;
+                        stats.rushingYards = stat.stats[0]?.value ?? null;
+                        stats.rushingAttempts = stat.stats[1]?.value ?? null;
+                        stats.rushingTouchdowns = stat.stats[2]?.value ?? null;
                       }
                       else if (stat.displayName === "Receiving") {
-                        stats.receivingYards = stat.stats[0]?.value || 0;
-                        stats.receptions = stat.stats[1]?.value || 0;
-                        stats.receivingTouchdowns = stat.stats[2]?.value || 0;
-                        stats.longestReception = stat.stats[3]?.value || 0;
+                        stats.receivingYards = stat.stats[0]?.value ?? null;
+                        stats.receptions = stat.stats[1]?.value ?? null;
+                        stats.receivingTouchdowns = stat.stats[2]?.value ?? null;
+                        stats.longestReception = stat.stats[3]?.value ?? null;
                       }
                       else if (stat.displayName === "Defense") {
-                        stats.tackles = stat.stats[0]?.value || 0;
-                        stats.sacks = stat.stats[1]?.value || 0;
-                        stats.passesDefended = stat.stats[2]?.value || 0;
+                        stats.tackles = stat.stats[0]?.value ?? null;
+                        stats.sacks = stat.stats[1]?.value ?? null;
+                        stats.passesDefended = stat.stats[2]?.value ?? null;
                       }
                     }
                   }
@@ -250,7 +251,7 @@ async function gradeWeekProps(
         // Extract relevant stat based on market_key
         const actualValue = extractStatFromMarket(stats, prop.market_key);
 
-        if (actualValue === null) {
+        if (typeof actualValue !== "number" || !Number.isFinite(actualValue)) {
           missing++;
           continue;
         }
@@ -336,18 +337,29 @@ Deno.serve(async (req) => {
       });
     }
 
+    const {data:profile,error:profileError}=await supabase.from("users").select("plan,is_admin").eq("id",user.id).maybeSingle();
+    if(profileError||!profile||(!profile.is_admin&&!["pro","elite"].includes(profile.plan))){return new Response(JSON.stringify({error:"insufficient_entitlement"}),{status:403,headers:{...corsHeaders,"Content-Type":"application/json"}});}
     // Parse request
     let week = 1;
     let season = 2026;
+    let fetchOnly=false;
 
     try {
       const body = await req.clone().json();
+      fetchOnly=body.fetch_only===true;
       if (body.week) week = Number(body.week);
       if (body.season) season = Number(body.season);
     } catch {
       // No body, use defaults
     }
 
+    if(!Number.isInteger(week)||week<1||week>18||!Number.isInteger(season)||season<2020||season>new Date().getFullYear()+1){return new Response(JSON.stringify({error:"invalid_week_or_season"}),{status:400,headers:{...corsHeaders,"Content-Type":"application/json"}});}
+    if(fetchOnly){
+      const [props,results]=await Promise.all([supabase.from("historical_player_props").select("id,player_name,market_key,line").eq("week",week).eq("season",season).limit(1000),supabase.from("historical_prop_results").select("prop_id,actual_value,grade,stat_source").eq("week",week).eq("season",season).limit(1000)]);
+      if(props.error||results.error)return new Response(JSON.stringify({error:"history_unavailable"}),{status:502,headers:{...corsHeaders,"Content-Type":"application/json"}});
+      return new Response(JSON.stringify({props:props.data||[],results:results.data||[],possibly_truncated:(props.data?.length||0)>=1000||(results.data?.length||0)>=1000}),{headers:{...corsHeaders,"Content-Type":"application/json"}});
+    }
+    if(!profile.is_admin)return new Response(JSON.stringify({error:"admin_required"}),{status:403,headers:{...corsHeaders,"Content-Type":"application/json"}});
     // Grade props for this week
     const result = await gradeWeekProps(supabase, week, season);
 

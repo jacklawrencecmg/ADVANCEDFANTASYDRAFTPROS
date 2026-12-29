@@ -263,7 +263,7 @@ Deno.serve(async (req) => {
         return new Response(
           JSON.stringify({
             error: "Daily limit reached",
-            code: errorMsg === "daily_limit_reached" ? "daily_limit_reached" : "quota_error",
+            code: errorMsg === "lifetime_limit_reached" || errorMsg === "daily_limit_reached" ? "lifetime_limit_reached" : "quota_error",
             quota: quotaStatus,
           }),
           { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }

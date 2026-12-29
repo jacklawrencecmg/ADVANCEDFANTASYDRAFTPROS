@@ -7,7 +7,8 @@
  * No hardcoded stale dates, hardcoded player lists, or fabricated rankings.
  */
 
-import { computeDynastyTradeVal, playerSlug, tierLabel, VALUES_UPDATED_AT } from './logic'
+import { playerSlug, VALUES_UPDATED_AT } from './logic'
+import { rankIndependentValues } from './afdp-value-intelligence'
 
 /**
  * Represents a ranked player for SEO purposes
@@ -24,6 +25,8 @@ export interface SeoRankedPlayer {
   tradeVal: number
   posRank: number
   rank: number
+  valuationModel?: string
+  valuationStatus?: string
 }
 
 /**
@@ -74,26 +77,27 @@ export function generateSeoData(
   const ranked = rankPlayersForSeo(players, { sf: false, tep: false, idp: true })
 
   // Separate by position (standard dynasty)
-  const qbs = ranked.filter(p => p.pos === 'QB')
-  const rbs = ranked.filter(p => p.pos === 'RB')
-  const wrs = ranked.filter(p => p.pos === 'WR')
-  const tes = ranked.filter(p => p.pos === 'TE')
-  const dls = ranked.filter(p => p.pos === 'DL')
-  const lbs = ranked.filter(p => p.pos === 'LB')
-  const dbs = ranked.filter(p => p.pos === 'DB')
+  const available = ranked.filter(p => p.valuationStatus !== 'unavailable')
+  const qbs = available.filter(p => p.pos === 'QB')
+  const rbs = available.filter(p => p.pos === 'RB')
+  const wrs = available.filter(p => p.pos === 'WR')
+  const tes = available.filter(p => p.pos === 'TE')
+  const dls = available.filter(p => p.pos === 'DL')
+  const lbs = available.filter(p => p.pos === 'LB')
+  const dbs = available.filter(p => p.pos === 'DB')
 
   // For Superflex: recalculate with SF enabled
-  const sfRanked = rankPlayersForSeo(players, { sf: true, tep: false, idp: true })
+  const sfRanked = rankPlayersForSeo(players, { sf: true, tep: false, idp: true }).filter(p => p.valuationStatus !== 'unavailable')
   const sfQbs = sfRanked.filter(p => p.pos === 'QB')
 
   // For TE Premium: recalculate with TEP enabled
-  const tepRanked = rankPlayersForSeo(players, { sf: false, tep: true, idp: true })
+  const tepRanked = rankPlayersForSeo(players, { sf: false, tep: true, idp: true }).filter(p => p.valuationStatus !== 'unavailable')
   const tepTes = tepRanked.filter(p => p.pos === 'TE')
 
   return {
     valuesDate: VALUES_UPDATED_AT,
     allPlayers: ranked,
-    topOverall: ranked.slice(0, 100),
+    topOverall: available.slice(0, 100),
     topQB: qbs.slice(0, 50),
     topRB: rbs.slice(0, 50),
     topWR: wrs.slice(0, 50),
@@ -101,7 +105,7 @@ export function generateSeoData(
     topDL: dls.slice(0, 50),
     topLB: lbs.slice(0, 50),
     topDB: dbs.slice(0, 50),
-    topPick: ranked.slice(0, 50), // Players valued like 1st round picks
+    topPick: available.slice(0, 50), // Players valued like 1st round picks
     superflex: {
       topOverall: sfRanked.slice(0, 100),
       topQB: sfQbs.slice(0, 20),
@@ -120,67 +124,16 @@ function rankPlayersForSeo(
   players: any[],
   opts: { sf?: boolean; tep?: boolean; idp?: boolean } = {}
 ): SeoRankedPlayer[] {
-  // Compute trade values using standard options
-  const calcOpts = {
-    sf: opts.sf ?? false,
-    tep: opts.tep ?? false,
+  // Use the same original projection model as the application and player pages.
+  // Preserve the complete player directory, including players without estimates.
+  return rankIndependentValues(players, {
+    dynasty: true,
+    superflex: opts.sf ?? false,
+    ppr: 1,
+    tePremium: opts.tep ? 0.5 : 0,
+    teams: 12,
     idp: opts.idp ?? true,
-  }
-
-  const ranked = players
-    .map(p => ({
-      name: p.name,
-      pos: p.pos,
-      team: p.team,
-      age: p.age,
-      ktcVal: p.ktcVal,
-      proj: p.proj,
-      note: p.note,
-      slug: playerSlug(p.name),
-      tradeVal: computeDynastyTradeVal(
-        p.pos,
-        p.age,
-        p.ktcVal,
-        1,
-        (p.proj || {}).PPR || 0,
-        calcOpts
-      ),
-    }))
-    .sort((a, b) => b.tradeVal - a.tradeVal)
-    .map((p, idx) => {
-      // Add positional rank
-      const posRank =
-        players
-          .filter(x => x.pos === p.pos)
-          .sort(
-            (a, b) =>
-              computeDynastyTradeVal(
-                b.pos,
-                b.age,
-                b.ktcVal,
-                1,
-                (b.proj || {}).PPR || 0,
-                calcOpts
-              ) -
-              computeDynastyTradeVal(
-                a.pos,
-                a.age,
-                a.ktcVal,
-                1,
-                (a.proj || {}).PPR || 0,
-                calcOpts
-              )
-          )
-          .findIndex(x => x.name === p.name) + 1
-
-      return {
-        ...p,
-        posRank,
-        rank: idx + 1,
-      }
-    })
-
-  return ranked
+  }).map(p => ({ ...p, slug: playerSlug(p.name) })) as SeoRankedPlayer[]
 }
 
 /**
@@ -192,8 +145,9 @@ export function getComparablePlayers(
   allPlayers: SeoRankedPlayer[],
   count: number = 3
 ): SeoRankedPlayer[] {
+  if (player.valuationStatus === 'unavailable') return []
   return allPlayers
-    .filter(p => p.pos === player.pos && p.name !== player.name)
+    .filter(p => p.pos === player.pos && p.name !== player.name && p.valuationStatus !== 'unavailable')
     .sort((a, b) => Math.abs(a.tradeVal - player.tradeVal) - Math.abs(b.tradeVal - player.tradeVal))
     .slice(0, count)
 }

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { SEASON_VALUE_LABEL, SEASON_EVIDENCE_DATE, SEASON_EVIDENCE } from './season-evidence'
 import {
   computeDynastyTradeVal,
   dynastyBonus,
@@ -495,8 +496,10 @@ describe('product statistics: centralized and truthful', () => {
     expect(afdpSrc).toContain('function importSleeper()')
     expect(afdpSrc).toContain('api.sleeper.app')
     // ESPN: doEspnImport() calls fantasy.espn.com API
-    expect(afdpSrc).toContain('function doEspnImport()')
-    expect(afdpSrc).toContain('fantasy.espn.com')
+    expect(afdpSrc).toContain('async function doEspnImport(id?,year?)')
+    expect(afdpSrc).toContain('VITE_AUTHORIZED_ESPN_PROXY_URL')
+    expect(afdpSrc).toContain('await fetchEspnPublicLeague(leagueId,season,endpoint)')
+    expect(afdpSrc).toContain('normalizeEspnTeams(data,rankedPlayers)')
   })
 
   it('Yahoo import is manual paste (not counted as supported)', () => {
@@ -702,8 +705,11 @@ describe('FDP Value presentation: no fake history or raw values', () => {
     }
   })
 
-  it('VALUES_UPDATED_AT used for trending tab timestamp', () => {
-    expect(afdpSrc).toContain('" Values as of "+formatCalendarDate(VALUES_UPDATED_AT)')
+  it('trending tab discloses verified season evidence date and archived fallback date', () => {
+    expect(afdpSrc).toContain('React.createElement("span",null,"o")," "+SEASON_VALUE_LABEL')
+    expect(SEASON_EVIDENCE_DATE).toBe(SEASON_EVIDENCE.retrievedAt.slice(0,10))
+    expect(SEASON_VALUE_LABEL).toContain(SEASON_EVIDENCE_DATE)
+    expect(SEASON_VALUE_LABEL).toContain('archived fallback '+VALUES_UPDATED_AT)
   })
 
   it('/fdp-value/ page exists in vite.config.ts', () => {

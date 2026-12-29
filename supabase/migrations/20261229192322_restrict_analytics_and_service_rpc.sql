@@ -1,0 +1,24 @@
+-- Keep anonymous event ingestion; restrict private analytics reads and privileged billing/quota RPCs to the backend.
+ALTER TABLE public.analytics_events ENABLE ROW LEVEL SECURITY;
+REVOKE SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON TABLE public.analytics_events FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON TABLE public.analytics_events TO service_role;
+DROP POLICY IF EXISTS anon_select ON public.analytics_events;
+DROP POLICY IF EXISTS anon_select_events ON public.analytics_events;
+DROP POLICY IF EXISTS admin_select_events ON public.analytics_events;
+DROP POLICY IF EXISTS authenticated_select ON public.analytics_events;
+REVOKE EXECUTE ON FUNCTION public.reserve_trade_quota(uuid,uuid,text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.reserve_trade_quota(uuid,uuid,text) TO service_role;
+REVOKE EXECUTE ON FUNCTION public.finalize_trade_quota(uuid,uuid,boolean,jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.finalize_trade_quota(uuid,uuid,boolean,jsonb) TO service_role;
+REVOKE EXECUTE ON FUNCTION public.get_trade_quota_status(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.get_trade_quota_status(uuid) TO service_role;
+REVOKE EXECUTE ON FUNCTION public.get_trade_analysis_result(uuid,uuid,text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.get_trade_analysis_result(uuid,uuid,text) TO service_role;
+REVOKE EXECUTE ON FUNCTION public.begin_billing_reconciliation(text,text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.begin_billing_reconciliation(text,text) TO service_role;
+REVOKE EXECUTE ON FUNCTION public.finalize_reconciliation(text,text,text,bigint,uuid,text,boolean,text,text,text,text,text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.finalize_reconciliation(text,text,text,bigint,uuid,text,boolean,text,text,text,text,text) TO service_role;
+REVOKE EXECUTE ON FUNCTION public.upsert_stripe_event(text,text,bigint,uuid,text,text,jsonb,text,text,text,text,text,text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.upsert_stripe_event(text,text,bigint,uuid,text,text,jsonb,text,text,text,text,text,text) TO service_role;
+REVOKE EXECUTE ON FUNCTION public.claim_trial_for_user(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.claim_trial_for_user(uuid) TO service_role;

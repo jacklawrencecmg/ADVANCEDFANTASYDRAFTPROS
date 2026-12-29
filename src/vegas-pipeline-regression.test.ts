@@ -31,21 +31,23 @@ describe('Vegas Pipeline Restoration - Critical Regression Tests', () => {
 
   it('should restore historicalPropResults state', () => {
     expect(afdpContent).toMatch(/historicalPropResults/);
-    expect(afdpContent).toMatch(/setHistoricalPropResults/);
+    expect(afdpContent).toMatch(/\[historicalPropResults,updateHistoricalProps\]=useState/);
   });
 
   it('should restore propGradingInProgress state', () => {
     expect(afdpContent).toMatch(/propGradingInProgress/);
-    expect(afdpContent).toMatch(/setPropGradingInProgress/);
+    expect(afdpContent).toMatch(/\[propGradingInProgress,updatePropLoading\]=useState/);
   });
 
   it('should have fetchHistoricalPropResults helper', () => {
-    expect(afdpContent).toMatch(/fetchHistoricalPropResults/);
+    expect(afdpContent).toMatch(/async function fetchHistoricalPropsForUI/);
     expect(afdpContent).toMatch(/fetch-grade-props/);
   });
 
-  it('should have triggerPropGrading helper', () => {
-    expect(afdpContent).toMatch(/triggerPropGrading/);
+  it('historical UI reads only the selected week without grading writes', () => {
+    expect(afdpContent).toContain('callEdgeFn("fetch-grade-props",{week,season,fetch_only:true},token)');
+    expect(afdpContent).toContain('fetchHistoricalPropsForUI(user.token,week,2026)');
+    expect(afdpContent).not.toMatch(/triggerPropGrading\(/);
   });
 
   it('should use proper NFL week calculation (2026 Sept 10 start)', () => {

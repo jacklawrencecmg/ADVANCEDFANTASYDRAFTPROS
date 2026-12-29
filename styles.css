@@ -9,18 +9,18 @@
 
 :root {
   /* Dark Mode (Default) */
-  --bg: #13111e;
-  --surface: #1c1a2e;
-  --surface-elevated: #24212d;
-  --border: #2e2a4a;
-  --border-accent: #5b3fd4;
+  --bg: #0b1018;
+  --surface: #151e2c;
+  --surface-elevated: #1c2838;
+  --border: #29374a;
+  --border-accent: #4679cc;
   --text-primary: #ffffff;
-  --text-secondary: #9b96b8;
-  --text-muted: #5c5880;
+  --text-secondary: #a5b4c8;
+  --text-muted: #899bb2;
 
-  --accent-primary: #7c4dff;
-  --accent-primary-light: #9b72ff;
-  --accent-primary-dim: #3d2a7a;
+  --accent-primary: #2563eb;
+  --accent-primary-light: #1d4ed8;
+  --accent-primary-dim: #203b65;
 
   --status-success: #22c55e;
   --status-danger: #ef4444;
@@ -99,18 +99,18 @@
 
 /* Light Mode */
 [data-theme="light"] {
-  --bg: #f0f2ff;
+  --bg: #f5f7fa;
   --surface: #ffffff;
-  --surface-elevated: #f8f9fd;
-  --border: #d4d8f5;
-  --border-accent: #7c4dff;
-  --text-primary: #1a1d3a;
-  --text-secondary: #4a5080;
-  --text-muted: #9ba3c9;
+  --surface-elevated: #eef2f7;
+  --border: #dce3ec;
+  --border-accent: #2563eb;
+  --text-primary: #101827;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
 
-  --accent-primary: #6d28d9;
-  --accent-primary-light: #7c3aed;
-  --accent-primary-dim: #ede9fe;
+  --accent-primary: #1d4ed8;
+  --accent-primary-light: #1e40af;
+  --accent-primary-dim: #dbeafe;
 
   --status-success: #059669;
   --status-danger: #dc2626;
@@ -990,9 +990,9 @@ div[style*="background: #14532d"] {
     flex-direction: column !important;
   }
 
-  button, input, select, textarea {
+  input, select, textarea {
     font-size: 16px !important; /* Prevents zoom on iOS */
-    min-height: 48px !important;
+    min-height: 44px;
   }
 
   div[style*="padding: 16"] {
@@ -1010,16 +1010,16 @@ div[style*="background: #14532d"] {
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* Improve text contrast in dark mode */
-span[style*="color: #5c5880"] {
+span[style*="color: #899bb2"] {
   color: var(--text-secondary) !important;
 }
 
-span[style*="color: #9b96b8"] {
+span[style*="color: #a5b4c8"] {
   color: var(--text-secondary) !important;
 }
 
 /* Improve border subtlety */
-[style*="border: 1px solid #2e2a4a"] {
+[style*="border: 1px solid #29374a"] {
   border-color: var(--border) !important;
 }
 
@@ -1067,4 +1067,69 @@ select:focus {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+
+/* AFDP premium visual refinement — shared components, both themes */
+:root {
+  --font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  --afdp-page-gradient: radial-gradient(ellipse at 85% 0%, #18345b66 0%, transparent 48%), linear-gradient(155deg, #0b1018, #101b2b);
+  --afdp-card-gradient: linear-gradient(145deg, #1b293b, #121b28 80%);
+  --afdp-action-gradient: linear-gradient(115deg, #1d4ed8, #2563eb 60%, #1764bd);
+  --afdp-focus: #60a5fa;
+}
+[data-theme="light"] {
+  --afdp-page-gradient: radial-gradient(ellipse at 85% 0%, #dbeafe 0%, transparent 50%), linear-gradient(155deg, #ffffff, #eef3f9);
+  --afdp-card-gradient: linear-gradient(145deg, #ffffff, #f5f8fc);
+  --afdp-focus: #1d4ed8;
+}
+html, body, #root { font-family: var(--font-family); }
+#root { background: var(--afdp-page-gradient); }
+.card { background: var(--afdp-card-gradient); box-shadow: var(--shadow-sm); }
+.header-title, .card-title, h1, h2 { letter-spacing: -0.025em; }
+.header-title, h1 { font-weight: 800; }
+.btn { font-weight: 650; letter-spacing: 0.005em; }
+.btn-primary, .sidebar-nav-item.active {
+  background: var(--afdp-action-gradient);
+  color: #fff;
+  box-shadow: 0 4px 14px #1d4ed833;
+}
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(115deg, #1e40af, #1d4ed8 60%, #1557a6);
+}
+.btn:focus-visible, .sidebar-nav-item:focus-visible, .tab-item:focus-visible {
+  outline: 2px solid var(--afdp-focus);
+  outline-offset: 3px;
+}
+.badge-success { background: color-mix(in srgb, var(--status-success) 14%, transparent); opacity: 1; }
+.badge-danger { background: color-mix(in srgb, var(--status-danger) 14%, transparent); opacity: 1; }
+.badge-warning { background: color-mix(in srgb, var(--status-warning) 14%, transparent); opacity: 1; }
+.badge-info { background: color-mix(in srgb, var(--status-info) 14%, transparent); opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .btn, .card, .sidebar-nav-item, .tab-item { transition: none; }
+}
+
+
+/* AFDP Electric — layered chrome and restrained accent gradients */
+:root {
+  --afdp-chrome-gradient: linear-gradient(115deg, #151e2c, #192a42 65%, #151e2c);
+  --afdp-secondary-gradient: linear-gradient(150deg, #26364d, #192535);
+  --afdp-line-gradient: linear-gradient(90deg, #2563eb, #60a5fa);
+}
+[data-theme="light"] {
+  --afdp-chrome-gradient: linear-gradient(115deg, #ffffff, #edf5ff 65%, #ffffff);
+  --afdp-secondary-gradient: linear-gradient(150deg, #ffffff, #e7effa);
+  --afdp-line-gradient: linear-gradient(90deg, #1d4ed8, #3b82f6);
+}
+.header, .sidebar { background: var(--afdp-chrome-gradient); }
+.btn-secondary { background: var(--afdp-secondary-gradient); }
+.tab-item.active::after { background: var(--afdp-line-gradient); }
+.empty-state { background: var(--afdp-card-gradient); }
+.card-header { border-bottom-color: var(--border); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto; }
+  button:hover:not(:disabled), button:active:not(:disabled) { transform: none; }
+}
+@media print {
+  #root, .card, .header, .sidebar, .empty-state { background: white; color: black; box-shadow: none; }
 }

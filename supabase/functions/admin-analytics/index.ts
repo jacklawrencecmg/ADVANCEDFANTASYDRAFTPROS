@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
 import { getSupabaseUrl, getSupabaseSecretKey } from "../_shared/supabase-keys.ts";
+import { summarizeAnalytics, type AnalyticsEvent } from "./summary.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -58,7 +59,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    console.log("User verified:", user.email);
+    console.log("User verified");
 
     // Check admin status - if users table fails, allow through with email check
     let isAdmin = false;
@@ -92,80 +93,38 @@ Deno.serve(async (req) => {
 
     console.log("Fetching analytics events from", startDate.toISOString());
 
-    // Fetch all analytics events for the period (limit to prevent timeout)
-    const { data: allEvents, error: eventsError } = await supabase
-      .from("analytics_events")
-      .select("created_at, visitor_id, event_type, event_data")
-      .gte("created_at", startDate.toISOString())
-      .lte("created_at", endDate.toISOString())
-      .order("created_at", { ascending: false })
-      .limit(2000);
-
-    if (eventsError) {
-      console.error("Analytics events query error:", eventsError);
-      return new Response(
-        JSON.stringify({
-          error: "Failed to fetch analytics events",
-          code: eventsError.code,
-          details: eventsError.message
-        }),
-        {
-          status: 400,
-          headers: corsHeaders
-        }
-      );
+    // Read complete 14-day event pages with deterministic ordering.
+    // Bound the work for an edge function; the UI explicitly discloses truncation.
+    const allEvents: AnalyticsEvent[] = [];
+    const PAGE_SIZE = 500;
+    const MAX_EVENTS = 100_000;
+    let truncated = false;
+    for (let offset=0; offset<MAX_EVENTS; offset+=PAGE_SIZE) {
+      const {data:page,error} = await supabase.from("analytics_events")
+        .select("id, created_at, visitor_id, event_type, event_data")
+        .gte("created_at",startDate.toISOString()).lte("created_at",endDate.toISOString())
+        .order("created_at",{ascending:false}).order("id",{ascending:false})
+        .range(offset,offset+PAGE_SIZE-1);
+      if (error) {
+        console.error("Analytics query failed", error.code);
+        return new Response(JSON.stringify({error:"Failed to fetch analytics events"}),{status:500,headers:corsHeaders});
+      }
+      allEvents.push(...(page||[]));
+      if ((page||[]).length<PAGE_SIZE) break;
+      if (offset+PAGE_SIZE>=MAX_EVENTS) truncated=true;
     }
 
-    console.log("Fetched", allEvents?.length || 0, "events");
+    const {count:tradeCount,error:tradeError} = await supabase.from("analytics_events")
+      .select("id",{count:"exact",head:true}).eq("event_type","trade_analyzed");
+    if (tradeError) console.error("Trade count failed",tradeError.code);
 
-    // Count all-time trades
-    const { data: tradeEvents, error: tradeError } = await supabase
-      .from("analytics_events")
-      .select("id", { count: "exact" })
-      .eq("event_type", "trade_analyzed");
-
-    const totalTrades = tradeError ? 0 : (tradeEvents?.length || 0);
-    console.log("Total trades:", totalTrades);
-
-    // Get unique visitors from all events
-    const visitorSet = new Set<string>();
-    (allEvents || []).forEach((e: any) => {
-      if (e.visitor_id) visitorSet.add(e.visitor_id);
-    });
-
-    // Separate events: daily page views, user events (with emails), recent activity
-    const daily = (allEvents || []).filter((e: any) => e.event_type === "page_view");
-    const userEvents = (allEvents || []).filter((e: any) =>
-      e.event_data?.user_email && (e.event_type === "trade_analyzed" || e.event_type === "page_view")
-    );
-    const recent = (allEvents || []).slice(0, 100);
-
-    // Build feature usage (event type distribution)
-    const featureCounts: Record<string, number> = {};
-    (allEvents || []).forEach((e: any) => {
-      const eventType = e.event_type || "unknown";
-      featureCounts[eventType] = (featureCounts[eventType] || 0) + 1;
-    });
-    const features = Object.entries(featureCounts)
-      .map(([event_type, count]) => [event_type, count] as [string, number])
-      .sort((a, b) => b[1] - a[1]);
-
-    console.log("Returning success response");
-    return new Response(
-      JSON.stringify({
-        daily: daily || [],
-        dailyEvents: allEvents || [],
-        userEvents: userEvents || [],
-        recent: recent || [],
-        features: features || [],
-        totalVisitors: visitorSet.size,
-        trades: totalTrades,
-        success: true
-      }),
-      {
-        headers: corsHeaders
-      }
-    );
+    const summary=summarizeAnalytics(allEvents,endDate.toISOString().slice(0,10));
+    return new Response(JSON.stringify({
+      ...summary,
+      trades:tradeError?null:tradeCount,
+      truncated,
+      success:true
+    }),{headers:corsHeaders});
   } catch (err) {
     console.error("Admin analytics error:", err);
     return new Response(

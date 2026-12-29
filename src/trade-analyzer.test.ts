@@ -9,10 +9,16 @@ import {
   computeOptimalLineupFromSlots, computeDynastyTradeVal,
   formatContextLabel,
 } from './logic'
+import {simulateRosterTrade} from './league-import'
 
 const thisDir = dirname(fileURLToPath(import.meta.url))
 const rootDir = resolve(thisDir, '..')
 const afdpSrc = readFileSync(resolve(rootDir, 'afdp.tsx'), 'utf-8').replace(/\r\n/g, '\n')
+
+const ownAssets=[{name:"Mine QB",pos:"QB",tradeVal:4000,age:25},{name:"Mine WR",pos:"WR",tradeVal:3000,age:24},{name:"Mine TE",pos:"TE",tradeVal:2000,age:28},{name:"Mine RB",pos:"RB",tradeVal:1000,age:22}]
+const opposingAssets=[{name:"Other WR",pos:"WR",tradeVal:4500,age:23},{name:"Other QB",pos:"QB",tradeVal:2000,age:28}]
+const connectedRosters=[{name:"Mine",players:ownAssets},{name:"Other",players:opposingAssets}]
+const sim=(a:typeof ownAssets,b:typeof ownAssets,slots:string[]|null=["QB","RB","WR","TE","BN"])=>simulateRosterTrade(connectedRosters,0,a,b,slots)
 
 // ══════════════════════════════════════════════════════════════
 // 1. CANONICAL TRADE MATH PRESERVED
@@ -437,14 +443,13 @@ describe('optimal lineup from slots', () => {
 // ══════════════════════════════════════════════════════════════
 
 describe('standalone mode', () => {
-  it.skip('buildTradeContext exists in afdp.tsx', () => {
-    expect(afdpSrc).toContain('var tradeContext=useMemo')
+  it('buildTradeContext exists in afdp.tsx', () => {
+    expect(afdpSrc.includes("var tradeContext=useMemo")).toBe(true)
+    expect(afdpSrc.includes("simulateRosterTrade(powerRankingTeams,myTeamIdx,tradeA,tradeB,leagueRosterPositions)")).toBe(true)
   })
 
-  it.skip('standalone trade does not fabricate roster fit', () => {
-    // When no powerRankingTeams, rosterImpact should be null
-    expect(afdpSrc).toContain('var rosterImpact=')
-    expect(afdpSrc).toContain('if(powerRankingTeams&&myTeamIdx!=null)')
+  it('standalone trade does not fabricate roster fit', () => {
+    expect(simulateRosterTrade(null,null,[ownAssets[0]],[opposingAssets[0]],null).impact).toBeNull()
   })
 
   it('position impact is always available (no league required)', () => {
@@ -468,17 +473,19 @@ describe('standalone mode', () => {
 // ══════════════════════════════════════════════════════════════
 
 describe('connected league mode', () => {
-  it.skip('user side detected by matching player names to roster', () => {
-    expect(afdpSrc).toContain('.indexOf(p.name)>=0')
+  it('user side detected by matching player names to roster', () => {
+    expect(sim([{...ownAssets[0]}],[{...opposingAssets[0]}]).userSide).toBe("A")
   })
 
-  it.skip('user side requires positive match — does not default to A', () => {
-    expect(afdpSrc).toContain('var a3=')
+  it('user side requires positive match — does not default to A', () => {
+    expect(sim([opposingAssets[0]],[opposingAssets[1]]).userSide).toBeNull()
   })
 
-  it.skip('ownership validation checks if players are on user roster with granularity', () => {
-    expect(afdpSrc).toContain('!o.onRoster')
-    expect(afdpSrc).toContain('o.otherTeam')
+  it('ownership validation checks if players are on user roster with granularity', () => {
+    const result=sim([ownAssets[0],opposingAssets[1]],[opposingAssets[0]])
+    expect(result.impact).toBeNull();expect(result.warnings.join(" ")).toContain("on another roster: Other")
+    const free=sim([ownAssets[0]],[{name:"Unowned",pos:"RB",age:24,tradeVal:1000}])
+    expect(free.impact).toBeNull();expect(free.warnings.join(" ")).toContain("not on any imported roster")
   })
 
   it('ownership warning distinguishes other-roster from free agent', () => {
@@ -486,21 +493,24 @@ describe('connected league mode', () => {
     expect(afdpSrc).toContain('free agent')
   })
 
-  it.skip('before/after roster simulation does not mutate imported state', () => {
-    // afterP is a derived array from filter+concat, not a mutation
-    expect(afdpSrc).toContain('var afterP=offP.filter(')
+  it('before/after roster simulation does not mutate imported state', () => {
+    const before=JSON.stringify(connectedRosters)
+    expect(sim([ownAssets[1]],[opposingAssets[0]]).impact?.delta).toBe(1500)
+    expect(JSON.stringify(connectedRosters)).toBe(before)
   })
 
-  it.skip('lineup impact only computed when slot data available', () => {
-    expect(afdpSrc).toContain('leagueIntel&&leagueIntel.hasSlotData&&leagueIntel.starterSlots')
+  it('lineup impact only computed when slot data available', () => {
+    expect(sim([ownAssets[1]],[opposingAssets[0]],null).impact?.lnA).toBeNull()
+    expect(sim([ownAssets[1]],[opposingAssets[0]]).impact?.lnA?.sv).toBe(11500)
   })
 
   it('roster impact section only renders when connected', () => {
-    expect(afdpSrc).toContain('ctx.rosterImpact&&(function()')
+    expect(afdpSrc).toContain('ctx.rosterImpact&&ctx.rosterImpact.bVal!=null&&ctx.rosterImpact.aVal!=null')
   })
 
-  it.skip('position group ranks computed from league data', () => {
-    expect(afdpSrc).toContain('leagueIntel.teams.forEach(function(t,ti)')
+  it('position group ranks computed from league data', () => {
+    const result=sim([ownAssets[1]],[opposingAssets[0]])
+    expect(result.impact?.prB?.WR).toBe(2);expect(result.impact?.prA?.WR).toBe(1)
   })
 })
 
@@ -512,91 +522,68 @@ describe('user-side detection integrity', () => {
   // The core logic: aOnU>0&&bOnU>0 → always null (ambiguous)
   // Only one side having user players → that side identified
 
-  it.skip('A has user players, B has zero → userSide = A', () => {
-    // When aOnU>0 and bOnU===0, aOnU>0&&bOnU>0 is false, so: aOnU>0?"A":"B" → "A"
-    expect(afdpSrc).toContain('aOnU>0&&bOnU>0?null:aOnU>0?"A":"B"')
+  it('A has user players, B has zero → userSide = A', () => {
+    expect(sim([ownAssets[0]],[opposingAssets[0]]).userSide).toBe("A")
   })
 
-  it.skip('B has user players, A has zero → userSide = B', () => {
-    // When aOnU===0 and bOnU>0, aOnU>0&&bOnU>0 is false, so: aOnU>0?"A":"B" → "B"
-    // Same expression, verified by the ternary fallback
-    expect(afdpSrc).toContain('aOnU>0?"A":"B"')
+  it('B has user players, A has zero → userSide = B', () => {
+    expect(sim([opposingAssets[0]],[ownAssets[0]]).userSide).toBe("B")
   })
 
-  it.skip('A has 2 user players, B has 1 → ambiguous (null)', () => {
-    // Both > 0 → aOnU>0&&bOnU>0 is true → null
-    // Critically: player COUNT does NOT resolve ambiguity
-    expect(afdpSrc).toContain('aOnU>0&&bOnU>0?null')
-    expect(afdpSrc).not.toContain('aOnU>=bOnU?"A":"B"')
+  it('A has 2 user players, B has 1 → ambiguous (null)', () => {
+    expect(sim(ownAssets.slice(0,2),[ownAssets[2]]).userSide).toBeNull()
   })
 
-  it.skip('A has 1 user player, B has 3 → ambiguous (null)', () => {
-    // Same logic: both > 0 → null, regardless of count disparity
-    // The expression does NOT compare counts — only checks >0
-    const expr = 'aOnU>0&&bOnU>0?null:aOnU>0?"A":"B"'
-    expect(afdpSrc).toContain(expr)
+  it('A has 1 user player, B has 3 → ambiguous (null)', () => {
+    expect(sim([ownAssets[0]],ownAssets.slice(1)).userSide).toBeNull()
   })
 
-  it.skip('A has 1 user player, B has 1 → ambiguous (null)', () => {
-    // Equal counts, both > 0 → null
-    expect(afdpSrc).toContain('aOnU>0&&bOnU>0?null')
+  it('A has 1 user player, B has 1 → ambiguous (null)', () => {
+    expect(sim([ownAssets[0]],[ownAssets[1]]).userSide).toBeNull()
   })
 
   it('A has zero, B has zero → userSide = null (unknown)', () => {
-    // aOnU===0 && bOnU===0 → outer if(aOnU>0||bOnU>0) is false → userSide stays null
-    expect(afdpSrc).toContain('var userSide=null')
-    expect(afdpSrc).toContain('var a3=')
+    const result=sim([opposingAssets[0]],[opposingAssets[1]])
+    expect(result.userSide).toBeNull();expect(result.impact).toBeNull()
   })
 
-  it.skip('ambiguous user side suppresses roster simulation', () => {
-    // Roster simulation is guarded by if(userSide)
-    expect(afdpSrc).toContain('if(userSide){')
-    expect(afdpSrc).toContain('var uSent=userSide==="A"?tradeA:tradeB')
-    // rosterImpact is only assigned inside the if(userSide) block
-    // so when userSide is null, rosterImpact stays null
+  it('ambiguous user side suppresses roster simulation', () => {
+    expect(sim([ownAssets[0]],[ownAssets[1]]).impact).toBeNull()
   })
 
-  it.skip('unknown user side suppresses roster simulation', () => {
-    // When neither side has user players, userSide stays null (initial value)
-    // The outer if(aOnU>0||bOnU>0) prevents entering the block at all
-    expect(afdpSrc).toContain('var rosterImpact=null')
+  it('unknown user side suppresses roster simulation', () => {
+    expect(sim([opposingAssets[0]],[opposingAssets[1]]).impact).toBeNull()
   })
 
-  it.skip('ambiguous user side preserves canonical totals and fairness', () => {
-    // tVal and verdict are computed independently, outside buildTradeContext
-    expect(afdpSrc).toContain('var tvA=tVal(tradeA,faabA),tvB=tVal(tradeB,faabB)')
-    expect(afdpSrc).toContain('function verdict()')
+  it('ambiguous user side preserves canonical totals and fairness', () => {
+    expect(sim([ownAssets[0]],[ownAssets[1]]).userSide).toBeNull()
+    expect(tVal([ownAssets[0]],0,200)).toBe(4000);expect(tVal([ownAssets[1]],0,200)).toBe(3000)
+    expect(verdict(4000,3000).txt).toBe("Team A Overpays")
   })
 
-  it.skip('unknown user side preserves canonical totals and fairness', () => {
-    // Same — verdict doesn't depend on userSide at all
-    const fnStart = afdpSrc.indexOf('function verdict()')
-    const fnEnd = afdpSrc.indexOf('}', afdpSrc.indexOf('return {txt:"Team B', fnStart))
-    const fnBody = afdpSrc.substring(fnStart, fnEnd)
-    expect(fnBody).not.toContain('userSide')
-    expect(fnBody).not.toContain('rosterImpact')
+  it('unknown user side preserves canonical totals and fairness', () => {
+    expect(sim([opposingAssets[0]],[opposingAssets[1]]).impact).toBeNull()
+    expect(tVal([opposingAssets[0]],0,200)).toBe(4500);expect(verdict(4500,2000).txt).toBe("Team A Overpays")
   })
 
   it('AI payload does not send rosterFit when userSide is null', () => {
     // rosterFit is gated on tCtx.rosterImpact which is null when userSide is null
     expect(afdpSrc).toContain('rosterFit:tCtx.rosterImpact?')
-    expect(afdpSrc).toContain('rosterFit:rCtx.rosterImpact?')
+    expect(afdpSrc).toContain('var simulation=simulateRosterTrade(powerRankingTeams,myTeamIdx,tradeA,tradeB,leagueRosterPositions)')
+    expect(afdpSrc).toContain('else{analyzeTrade();}')
   })
 
-  it.skip('ownership warnings remain neutral when side is ambiguous', () => {
-    // Warning uses "Both sides contain your rostered players" not "You're sending/receiving"
-    expect(afdpSrc).toContain('Both sides contain your rostered players')
-    expect(afdpSrc).not.toContain("You're sending")
-    expect(afdpSrc).not.toContain("You're receiving")
+  it('ownership warnings remain neutral when side is ambiguous', () => {
+    const result=sim([ownAssets[0]],[ownAssets[1]])
+    expect(result.warnings.join(" ")).toContain("Both sides contain your rostered players")
+    expect(result.warnings.join(" ")).not.toMatch(/You're (sending|receiving)/)
   })
 
-  it.skip('picks and FAAB do not determine user side', () => {
-    // aOnU/bOnU filter explicitly excludes PICKs: p.pos!=="PICK"
-    expect(afdpSrc).toContain('p.pos!=="PICK"&&uNames.indexOf(p.name)>=0')
-    // FAAB is not part of the user-side detection
-    const ctxFn = afdpSrc.substring(afdpSrc.indexOf('function buildTradeContext()'), afdpSrc.indexOf('function downloadGradeCard'))
-    expect(ctxFn).not.toContain('faabA')
-    expect(ctxFn).not.toContain('faabB')
+  it('picks and FAAB do not determine user side', () => {
+    const pick={name:"Future pick",pos:"PICK",tradeVal:5000,age:0}
+    expect(sim([pick],[opposingAssets[0]]).userSide).toBeNull()
+    expect(sim([ownAssets[0],pick],[opposingAssets[0]]).userSide).toBe("A")
+    expect(sim([ownAssets[0],pick],[opposingAssets[0]]).warnings.join(" ")).toContain("excludes draft picks")
   })
 })
 
@@ -694,7 +681,11 @@ describe('AI payload and prompt', () => {
   })
 
   it('core result works when AI unavailable (fallback)', () => {
-    expect(afdpSrc).toContain('catch(e){setAiAnalysis(genAiAnalysis(tradeA,tradeB,tvA,tvB));}')
+    const handler=afdpSrc.slice(afdpSrc.indexOf('async function analyzeTrade()'),afdpSrc.indexOf('function downloadGradeCard'))
+    expect(handler.indexOf('setAnalyzed(true);setAiAnalysis("Analyzing...")')).toBeGreaterThan(0)
+    expect(handler.indexOf('setAnalyzed(true);setAiAnalysis("Analyzing...")')).toBeLessThan(handler.indexOf('await callEdgeFn("analyze-trade"'))
+    expect(handler).toMatch(/catch\(e\)\{\s*setAiAnalysis\("Analysis failed - please try again"\)/)
+    expect(handler).not.toContain('setAnalyzed(false)')
   })
 
   it('deterministic verdict renders before AI', () => {
@@ -766,27 +757,19 @@ describe('IDP handling', () => {
 // ══════════════════════════════════════════════════════════════
 
 describe('genAiAnalysis age fix', () => {
-  it.skip('genAiAnalysis no longer uses ||25 for age default', () => {
-    // Extract genAiAnalysis function body
-    const fnStart = afdpSrc.indexOf('function genAiAnalysis(')
-    const fnEnd = afdpSrc.indexOf('function genCounterOffer(')
-    const fnBody = afdpSrc.substring(fnStart, fnEnd)
-    expect(fnBody).not.toContain('p.age||25')
-    expect(fnBody).not.toContain('(p.age||25)')
+  it('deterministic trade age context does not default missing age to 25', () => {
+    expect(computeTradeAgeImpact([{pos:"WR"}],[]).avgAgeSent).toBeNull()
   })
 
-  it.skip('genAiAnalysis filters to valid ages only', () => {
-    const fnStart = afdpSrc.indexOf('function genAiAnalysis(')
-    const fnEnd = afdpSrc.indexOf('function genCounterOffer(')
-    const fnBody = afdpSrc.substring(fnStart, fnEnd)
-    expect(fnBody).toContain('p.age&&p.age>0')
+  it('deterministic trade age context filters to valid ages only', () => {
+    const age=computeTradeAgeImpact([{pos:"WR",age:0},{pos:"WR",age:21},{pos:"PICK",age:25}],[])
+    expect(age.avgAgeSent).toBe(21);expect(age.sentWithAge).toBe(1)
   })
 
-  it.skip('genAiAnalysis null-checks before age comparison', () => {
-    const fnStart = afdpSrc.indexOf('function genAiAnalysis(')
-    const fnEnd = afdpSrc.indexOf('function genCounterOffer(')
-    const fnBody = afdpSrc.substring(fnStart, fnEnd)
-    expect(fnBody).toContain('aAge!=null&&bAge!=null')
+  it('AI trade payload uses deterministic age context with null handling', () => {
+    const age=computeTradeAgeImpact([], [{pos:"WR",age:21}])
+    expect(age.avgAgeSent).toBeNull();expect(age.avgAgeReceived).toBe(21)
+    expect(afdpSrc.includes("tCtx.ageA.avg!=null||tCtx.ageB.avg!=null?{avgA:tCtx.ageA.avg,avgB:tCtx.ageB.avg}:undefined")).toBe(true)
   })
 })
 
@@ -795,14 +778,14 @@ describe('genAiAnalysis age fix', () => {
 // ══════════════════════════════════════════════════════════════
 
 describe('regression safety', () => {
-  it.skip('Prompt 16 league intelligence preserved', () => {
-    expect(afdpSrc).toContain('LEAGUE INTELLIGENCE ENGINE')
-    expect(afdpSrc).toContain('computeOptimalLineup')
-    expect(afdpSrc).toContain('posRanks')
+  it('Prompt 16 league intelligence preserved', () => {
+    expect(afdpSrc.includes("leagueMetrics(refreshedTeams,leagueRosterPositions)")).toBe(true)
+    expect(sim([ownAssets[1]],[opposingAssets[0]]).impact?.prA?.WR).toBe(1)
+    expect(sim([ownAssets[1]],[opposingAssets[0]]).impact?.lnA?.sv).toBe(11500)
   })
 
   it('canonical rankings unchanged', () => {
-    expect(afdpSrc).toContain('computeDynastyTradeVal(p.pos,p.age,p.ktcVal,p.posRank')
+    expect(afdpSrc).toContain('rankIndependentValues(list,{dynasty:isDynasty,superflex:isSF')
   })
 
   it('odds architecture unchanged', () => {
@@ -837,7 +820,8 @@ describe('regression safety', () => {
   })
 
   it('save trade preserved', () => {
-    expect(afdpSrc).toContain('saveTrade')
+    expect(afdpSrc).toContain('onClick:saveCurrentTrade')
+    expect(afdpSrc).toContain('localStorage.setItem("fdp_th_v1",JSON.stringify(next))')
     expect(afdpSrc).toContain('tradeHistory')
   })
 

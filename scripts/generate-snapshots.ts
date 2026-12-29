@@ -261,6 +261,12 @@ function generateForContext(players: any[], ctx: SnapshotContext) {
 
 // ── Main ──
 const isDryRun = !process.argv.includes("--write");
+// Retain legacy dry-run reproduction for audited historical snapshots, but do not
+// publish old-model values as current AFDP estimates while source data is unverified.
+if (!isDryRun) {
+  console.error("Legacy snapshot writes disabled: independent AFDP model and verified current source data must be migrated before publishing.");
+  process.exit(1);
+}
 const players = parsePlayers();
 const versionParsed = parseValuesVersion(VALUES_VERSION);
 if (!versionParsed) {
@@ -368,5 +374,5 @@ for (const ctx of FDP_SNAPSHOT_CONTEXTS) {
 console.log("Done.");
 if (isDryRun) {
   console.log(`Artifacts written to: ${outputDir}`);
-  console.log("Run with --write to POST to Edge Function.");
+  console.log("Legacy artifact only. Publishing is blocked pending independent model and verified source migration.");
 }

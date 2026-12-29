@@ -6,7 +6,10 @@ describe('Roster Impact Regression Tests', () => {
   const afdpSrc = readFileSync(resolve(__dirname, '../afdp.tsx'), 'utf-8');
 
   it('should initialize rosterImpact as null, not an incomplete object', () => {
-    expect(afdpSrc).toContain('var rosterImpact=null;');
+    expect(afdpSrc).toContain('var rosterImpact=simulation.impact;');
+    const logic=readFileSync(resolve(__dirname,'./league-import.ts'),'utf-8');
+    expect(logic).toContain('impact:null,userSide:null');
+    expect(logic).toContain('if(!side){');
     // Ensure the old incomplete object initialization is removed
     expect(afdpSrc).not.toContain('var rosterImpact={ownr:[],lnA:null,lnB:null};');
   });

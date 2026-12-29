@@ -278,7 +278,7 @@ describe('mobile: product logic regression safety', () => {
   })
 
   it('trade analyzer calculation references unchanged', () => {
-    expect(afdpSrc).toContain('computeDynastyTradeVal(')
+    expect(afdpSrc).toContain('rankIndependentValues(list,{dynasty:isDynasty,superflex:isSF')
     expect(afdpSrc).toContain('tierLabel(')
   })
 })
