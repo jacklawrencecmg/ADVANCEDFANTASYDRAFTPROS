@@ -8,6 +8,7 @@ import type { UserProfile } from "./src/entitlements";
 import { getFeaturePaywallCopy } from "./src/paywall-config";
 import type { FeatureKey } from "./src/paywall-config";
 import { rankIndependentValues, explainIndependentValue } from "./src/afdp-value-intelligence";
+import { applySeasonEvidence, playerEvidenceLabel, SEASON_VALUE_LABEL } from "./src/season-evidence";
 import { parseSleeperInput, providerJson, fetchSleeperLeague, fetchEspnPublicLeague, normalizeEspnTeams, normalizeSleeperTeams, sleeperPlayerMap, manualTeams, leagueMetrics, simulateRosterTrade } from "./src/league-import";
 import { fetchSleeperWeeklyData } from "./src/sleeper-weekly-data";
 import { fetchSleeperInjuries } from "./src/sleeper-injury-report";
@@ -2029,9 +2030,10 @@ const DIV_ODDS=[
 // 2026 NFL Bye Weeks (weeks 5-14)
 const BYE_WEEKS:{[k:string]:number}={"DET":5,"LAC":5,"PHI":5,"SF":5,"ARI":6,"CAR":6,"NYG":6,"TB":6,"ATL":7,"BUF":7,"CIN":7,"JAX":7,"DAL":8,"HOU":8,"PIT":8,"SEA":8,"CHI":9,"CLE":9,"DEN":9,"IND":9,"BAL":10,"LV":10,"MIA":10,"MIN":10,"GB":11,"KC":11,"NE":11,"NO":11,"LAR":12,"NYJ":12,"TEN":12,"WAS":12};
 
-const UNQ=PLAYERS.filter(function(p,i,a){return a.findIndex(function(x){return x.name===p.name;})===i;});
+const CURRENT_PLAYERS=applySeasonEvidence(PLAYERS);
+const UNQ=CURRENT_PLAYERS.filter(function(p,i,a){return a.findIndex(function(x){return x.name===p.name;})===i;});
 
-const POS_COUNTS=(function(){var qb=0,rb=0,wr=0,te=0,idp=0;for(var i=0;i<PLAYERS.length;i++){var p=PLAYERS[i];if(p.pos==="QB")qb++;else if(p.pos==="RB")rb++;else if(p.pos==="WR")wr++;else if(p.pos==="TE")te++;else if(p.pos==="DL"||p.pos==="LB"||p.pos==="DB")idp++;}return {QB:qb,RB:rb,WR:wr,TE:te,IDP:idp};})();
+const POS_COUNTS=(function(){var qb=0,rb=0,wr=0,te=0,idp=0;for(var i=0;i<CURRENT_PLAYERS.length;i++){var p=CURRENT_PLAYERS[i];if(p.pos==="QB")qb++;else if(p.pos==="RB")rb++;else if(p.pos==="WR")wr++;else if(p.pos==="TE")te++;else if(p.pos==="DL"||p.pos==="LB"||p.pos==="DB")idp++;}return {QB:qb,RB:rb,WR:wr,TE:te,IDP:idp};})();
 
 function dynastyBonus(pos,age){
   if(pos==="DST"||pos==="K"||pos==="PICK") return 1;
@@ -2110,7 +2112,7 @@ function WhyThisValue(props:{factors:ValueFactor[],T:any,formatLabel:string}){
           )
         );
       }),
-      React.createElement("div",{style:{marginTop:8,fontSize:10,color:T.textDim}},"Values as of "+formatCalendarDate(VALUES_UPDATED_AT))
+      React.createElement("div",{style:{marginTop:8,fontSize:10,color:T.textDim}},SEASON_VALUE_LABEL)
     )
   );
 }
@@ -2320,7 +2322,7 @@ function TradeItem(props){
 // ── Analytics Dashboard Component ─────────────────────────────────────────
 
 function playerSlug(name:string){return name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");}
-function findPlayerBySlug(slug:string){return PLAYERS.find(function(p){return playerSlug(p.name)===slug;})||null;}
+function findPlayerBySlug(slug:string){return CURRENT_PLAYERS.find(function(p){return playerSlug(p.name)===slug;})||null;}
 
 function AnalyticsDashboard({T,data,loading,onLoad}:{T:any,data:any,loading:boolean,onLoad:()=>void}){
   useEffect(function(){onLoad();},[]);// eslint-disable-line react-hooks/exhaustive-deps
@@ -3668,7 +3670,7 @@ export default function App(){
       ),
       React.createElement("div",{style:{maxWidth:680,margin:"0 auto",padding:"24px 16px"}},
         React.createElement("h1",{style:{fontSize:28,fontWeight:900,margin:"0 0 8px",color:T.text}},"What is FDP Value?"),
-        React.createElement("div",{style:{fontSize:13,color:T.textSub,marginBottom:24}},"Values as of "+formatCalendarDate(VALUES_UPDATED_AT)),
+        React.createElement("div",{style:{fontSize:13,color:T.textSub,marginBottom:24}},SEASON_VALUE_LABEL),
 
         // Scale explanation
         React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:16,padding:"20px",marginBottom:20}},
@@ -3722,7 +3724,7 @@ export default function App(){
         // Data freshness
         React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:"20px",marginBottom:20}},
           React.createElement("h2",{style:{fontSize:18,fontWeight:800,margin:"0 0 10px",color:T.text}},"Data Freshness"),
-          React.createElement("p",{style:{fontSize:14,color:T.textSub,lineHeight:1.7,margin:0}},"FDP Values are updated throughout the season as player situations change. The current values date is shown as \u201CValues as of "+formatCalendarDate(VALUES_UPDATED_AT)+"\u201D wherever values appear. There is no automated daily or weekly update schedule \u2014 updates are published as needed to reflect meaningful changes.")
+          React.createElement("p",{style:{fontSize:14,color:T.textSub,lineHeight:1.7,margin:0}},"Current season scoring evidence and archived fallbacks are explicitly labeled. "+SEASON_VALUE_LABEL+". For historical fallback: "+("Values as of "+formatCalendarDate(VALUES_UPDATED_AT))+". Updates are published when verified provider data is available.")
         ),
 
         // CTA
@@ -3795,7 +3797,7 @@ export default function App(){
             ),
             React.createElement("div",{style:{textAlign:"right"}},
               React.createElement("div",{style:{fontSize:32,fontWeight:900,color:T.purple}},ppVal.toLocaleString()),
-              React.createElement("div",{style:{fontSize:11,color:T.textSub,fontWeight:600}},"FDP Value \u00B7 "+formatCalendarDate(VALUES_UPDATED_AT))
+              React.createElement("div",{style:{fontSize:11,color:T.textSub,fontWeight:600}},"FDP Value · "+playerEvidenceLabel(pp))
             )
           ),
           // Value bar
@@ -3814,7 +3816,7 @@ export default function App(){
           ),
           // Format context + Why this value
           React.createElement("div",{style:{fontSize:11,color:T.textDim,marginBottom:8}},formatContextLabel(isDynasty,isSF,sKey,tePremium)),
-          React.createElement("div",{style:{fontSize:12,color:T.textSub,padding:12}},"AFDP projection model: scoring-adjusted projected output, age trajectory and positional scarcity. Data as of "+VALUES_UPDATED_AT+". This is an estimate, not an observed market price."),
+          React.createElement("div",{style:{fontSize:12,color:T.textSub,padding:12}},"AFDP model: season scoring, observed performance when available, age, provider injury status and positional scarcity. "+playerEvidenceLabel(pp)+". This is an estimate, not an observed market price."),
           React.createElement(WhyThisValue,{factors:explainIndependentValue(pp,{dynasty:isDynasty,superflex:isSF,ppr:customPPRVal===1?(format==="Half"?.5:format==="Standard"?0:1):customPPRVal,tePremium,teams,idp:idpMode}),T,formatLabel:formatContextLabel(isDynasty,isSF,sKey,tePremium)}),
           // Note / scouting report
           pp.note&&React.createElement("div",{style:{background:T.bgInput,borderRadius:12,padding:"12px 14px",fontSize:13,color:T.textSub,lineHeight:1.7,marginTop:8}},
@@ -3836,7 +3838,7 @@ export default function App(){
           ppHistory.length===0?React.createElement("div",{style:{textAlign:"center",padding:"20px 0"}},
             React.createElement("div",{style:{fontSize:13,fontWeight:700,color:T.text,marginBottom:4}},ppVal.toLocaleString()),
             React.createElement("div",{style:{fontSize:11,color:T.textSub}},"No FDP Value snapshot has been recorded for this context yet."),
-            React.createElement("div",{style:{fontSize:10,color:T.textDim,marginTop:6}},"Current value as of "+formatCalendarDate(VALUES_UPDATED_AT))
+            React.createElement("div",{style:{fontSize:10,color:T.textDim,marginTop:6}},playerEvidenceLabel(pp))
           ):
           ppHistory.length===1?React.createElement("div",{style:{textAlign:"center",padding:"20px 0"}},
             React.createElement("div",{style:{fontSize:13,fontWeight:700,color:T.text,marginBottom:4}},ppHistory[0].value.toLocaleString()),
@@ -4451,7 +4453,7 @@ export default function App(){
         ),
         React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:4}},liveProj?"Week "+liveProj.week+" projections loaded for matchup tools; season player values remain dated.":"No account required - Offensive + IDP + FAAB + Draft Picks"),
         liveProjError&&React.createElement("div",{role:"status",style:{color:T.gold,fontSize:11,marginBottom:6}},liveProjError),
-        React.createElement("div",{style:{fontSize:10,color:T.textDim,marginBottom:10}},"FDP Values as of "+formatCalendarDate(VALUES_UPDATED_AT)),
+        React.createElement("div",{style:{fontSize:10,color:T.textDim,marginBottom:10}},SEASON_VALUE_LABEL),
         React.createElement("div",{style:{background:T.bgInput,borderRadius:12,padding:12,marginBottom:14}},
           React.createElement("div",{style:{display:"flex",gap:6,marginBottom:8}},
             LEAGUE_TYPES.map(function(lt){
@@ -5032,7 +5034,7 @@ export default function App(){
             React.createElement("div",{style:{fontSize:10,color:T.textSub,marginTop:2}},f[1])
           );})
         ),
-        React.createElement("div",{style:{fontSize:12,color:T.textSub,lineHeight:1.6}},"Every player receives an FDP Value from 0 to 9,999 \u2014 higher means greater fantasy trade value. Values are format-aware and updated throughout the season. Last updated: "+formatCalendarDate(VALUES_UPDATED_AT)+".")
+        React.createElement("div",{style:{fontSize:12,color:T.textSub,lineHeight:1.6}},"FDP estimates range from 0 to 9,999 when evidence is available. Values are format-aware; current season and archival evidence are labeled separately. "+SEASON_VALUE_LABEL+".")
       ),
       // ── HOMEPAGE: Rankings & Player Research ──
       React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:20,padding:20,marginBottom:20}},
@@ -7091,7 +7093,7 @@ export default function App(){
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:4}},"Fantasy Draft Pros dynasty values"),
           React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:12,flexWrap:"wrap"}},
             React.createElement("span",{style:{fontSize:10,fontWeight:700,color:T.purple,background:T.purple+"15",border:"1px solid "+T.purple+"33",borderRadius:6,padding:"2px 8px"}},formatContextLabel(isDynasty,isSF,sKey,tePremium)),
-            React.createElement("span",{style:{fontSize:10,color:T.textDim}},"Values as of "+formatCalendarDate(VALUES_UPDATED_AT)),
+            React.createElement("span",{style:{fontSize:10,color:T.textDim}},SEASON_VALUE_LABEL),
             React.createElement("a",{href:"/fdp-value/",onClick:function(e:any){e.preventDefault();setFdpValuePage(true);window.history.pushState({},"","/fdp-value/");},style:{fontSize:10,color:T.purple,textDecoration:"none",fontWeight:600}},"\u24D8 What is FDP Value?")
           ),
           React.createElement("div",{style:{display:"flex",gap:6,flexWrap:"wrap"}},
@@ -7247,7 +7249,7 @@ export default function App(){
                 )
               ),
               React.createElement("div",{style:{textAlign:"right"}},
-                React.createElement("div",{style:{fontWeight:800,fontSize:14,color:T.purpleLight}},(p.tradeVal||0).toLocaleString()),
+                React.createElement("div",{style:{fontWeight:800,fontSize:14,color:T.purpleLight},title:playerEvidenceLabel(p)},p.valuationStatus==="unavailable"?"—":(p.tradeVal||0).toLocaleString()),
                 React.createElement("div",{style:{fontSize:9,color:T.textSub}},p.pts.toFixed(1)+" pts")
               ),
               React.createElement("div",{style:{display:"flex",gap:4,alignItems:"center"}},
@@ -8664,7 +8666,7 @@ export default function App(){
             })
           ),
           React.createElement("div",{style:{display:"flex",alignItems:"center",gap:6,marginBottom:16,fontSize:12,color:T.textSub}},
-            React.createElement("span",null,"o")," Values as of "+formatCalendarDate(VALUES_UPDATED_AT)
+            React.createElement("span",null,"o")," "+SEASON_VALUE_LABEL
           ),
           React.createElement("div",{style:{background:darkMode?"#0f2a4a":"#dbeafe",border:"1px solid "+(darkMode?"#3b82f644":"#93c5fd"),borderRadius:10,padding:"12px 14px",marginBottom:24,display:"flex",alignItems:"flex-start",gap:10}},
             React.createElement("span",{style:{color:"#60a5fa",fontSize:14,flexShrink:0,marginTop:1}},"i"),
@@ -8721,7 +8723,7 @@ export default function App(){
             React.createElement("div",{style:{flex:1,marginRight:16}},
               React.createElement("div",{style:{fontWeight:900,fontSize:26,lineHeight:1.15,marginBottom:8,color:T.text}},"Dynasty Market",React.createElement("br",null),"Trends"),
               React.createElement("div",{style:{fontSize:13,color:T.textSub,lineHeight:1.5,marginBottom:10}},"Age- and rank-based trade signals; not observed historical value movement"),
-              React.createElement("div",{style:{fontSize:11,color:T.textDim}},"Values as of "+formatCalendarDate(VALUES_UPDATED_AT))
+              React.createElement("div",{style:{fontSize:11,color:T.textDim}},SEASON_VALUE_LABEL)
             ),
             React.createElement("button",{onClick:function(){var cur=marketFilter;setMarketFilter("");setTimeout(function(){setMarketFilter(cur);},50);},style:{padding:"10px 14px",borderRadius:10,border:"none",background:"#2563eb",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer",display:"flex",alignItems:"center",gap:6,flexShrink:0,whiteSpace:"nowrap"}},"↻ Refresh")
           )
@@ -8822,7 +8824,7 @@ export default function App(){
           React.createElement("span",{style:{fontSize:28,color:"#3b82f6",fontWeight:900,lineHeight:1}},"^"),
           React.createElement("div",{style:{fontWeight:900,fontSize:26,color:T.text}},"Player Value Browser")
         ),
-        React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:16}},"Current FDP Values \u00B7 Values as of "+formatCalendarDate(VALUES_UPDATED_AT)),
+        React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:16}},"Current FDP Values · "+SEASON_VALUE_LABEL),
         React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:16,marginBottom:12}},
           React.createElement("div",{style:{position:"relative",marginBottom:10}},
             React.createElement("span",{style:{position:"absolute",left:14,top:"50%",transform:"translateY(-50%)",color:T.textDim,fontSize:13}},"Q"),
@@ -9970,7 +9972,7 @@ export default function App(){
           var wrC=POS_COUNTS.WR;
           var teC=POS_COUNTS.TE;
           var idpC=POS_COUNTS.IDP;
-          var total=PLAYERS.length;
+          var total=CURRENT_PLAYERS.length;
           var syncLabel=liveProj?"Week "+liveProj.week+" loaded":"Never synced";
           var syncColor=liveProj?"#22c55e":"#ef4444";
           return React.createElement(React.Fragment,null,
@@ -10335,7 +10337,7 @@ export default function App(){
           ),
           adminHsQuery.length>=2&&(function(){
             var q=adminHsQuery.toLowerCase();
-            var hits=PLAYERS.filter(function(p){return p.name.toLowerCase().includes(q);}).slice(0,12);
+            var hits=CURRENT_PLAYERS.filter(function(p){return p.name.toLowerCase().includes(q);}).slice(0,12);
             if(!hits.length) return React.createElement("div",{style:{fontSize:13,color:T.textSub,padding:"10px 0"}},"No players found");
             return React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}},
               hits.map(function(p){
@@ -10491,7 +10493,7 @@ export default function App(){
           React.createElement("textarea",{value:manRaw,onChange:function(e){setManRaw(e.target.value);},placeholder:"Patrick Mahomes\nJa'Marr Chase\nSaquon Barkley\n...",rows:8,style:{background:T.bgInput,color:T.text,border:"1px solid "+T.border,borderRadius:10,padding:"12px 14px",fontSize:12,outline:"none",width:"100%",boxSizing:"border-box" as any,resize:"vertical" as any,fontFamily:"monospace",lineHeight:1.6,marginBottom:10}}),
           React.createElement("button",{onClick:function(){
             var names=manRaw.split("\n").map(function(n){return n.trim();}).filter(Boolean);
-            var matched=names.map(function(n){return PLAYERS.find(function(p){return p.name.toLowerCase()===n.toLowerCase();});}).filter(Boolean);
+            var matched=names.map(function(n){return CURRENT_PLAYERS.find(function(p){return p.name.toLowerCase()===n.toLowerCase();});}).filter(Boolean);
             if(matched.length>0){setImpRoster(matched as any[]);setImpStatus("success");setImpData({username:"Yahoo",leagueName:"My Yahoo League",totalTeams:12,scoringFormat:"PPR"});}
             else{setImpStatus("error");setImpErr("No players matched. Check spelling and try again.");}
           },style:{width:"100%",padding:"11px",borderRadius:12,border:"none",background:"#6001D2",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},"Import Yahoo Roster"),
