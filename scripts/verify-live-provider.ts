@@ -6,8 +6,32 @@ const base=process.env.VITE_AUTHORIZED_SLEEPER_API_BASE||'https://api.sleeper.ap
 const results:Array<{check:string;passed:boolean;details:unknown}>=[];
 async function check(name:string,run:()=>Promise<unknown>){try{results.push({check:name,passed:true,details:await run()});}catch(e){results.push({check:name,passed:false,details:e instanceof Error?e.message:String(e)});}}
 await check('NFL state',async()=>{const s=await providerJson(base,'/state/nfl');if(!s.season||!s.season_type)throw Error('NFL state missing season fields');return {season:s.season,seasonType:s.season_type,week:s.display_week??s.week};});
-await check('Weekly projections',async()=>{const d=await fetchSleeperWeeklyData(base,'projections');return {season:d.season,week:d.week,rows:Object.keys(d.map).length};});
-await check('Weekly actual stats',async()=>{const d=await fetchSleeperWeeklyData(base,'stats');return {season:d.season,week:d.week,rows:Object.keys(d.data).length};});
+// Record schema-level diagnostics, not player IDs, names, payload values or credentials.
+async function weekly(kind:'projections'|'stats'){
+  let diagnostic:unknown=null;
+  const tracedFetch:typeof fetch=async(input,init)=>{
+    const response=await fetch(input,init);
+    if(String(input).includes('/'+kind+'/nfl/')){
+      try{
+        const payload=await response.clone().json();
+        const rows=Array.isArray(payload)?payload:payload&&typeof payload==='object'?Object.values(payload):[];
+        const objects=rows.filter((r:unknown)=>r!==null&&typeof r==='object'&&!Array.isArray(r));
+        const keys=(r:unknown)=>r&&typeof r==='object'&&!Array.isArray(r)
+          ?Object.keys(r).filter(k=>/^[a-z][a-z_]{0,39}$/.test(k)).sort().slice(0,60):[];
+        diagnostic={httpStatus:response.status,payloadType:Array.isArray(payload)?'array':payload===null?'null':typeof payload,rows:rows.length,objectRows:objects.length,rowFields:[...new Set(objects.slice(0,50).flatMap(keys))].sort(),nestedStatsFields:[...new Set(objects.slice(0,50).flatMap((r:any)=>keys(r.stats)))].sort(),nestedProjectionFields:[...new Set(objects.slice(0,50).flatMap((r:any)=>keys(r.projections)))].sort()};
+      }catch{diagnostic={httpStatus:response.status,payloadType:'non-JSON'};}
+    }
+    return response;
+  };
+  try{
+    const d=await fetchSleeperWeeklyData(base,kind,tracedFetch);
+    return {season:d.season,week:d.week,rows:Object.keys(d.map).length,diagnostic};
+  }catch(e){
+    throw new Error((e instanceof Error?e.message:String(e))+' | Schema diagnostics: '+JSON.stringify(diagnostic));
+  }
+}
+await check('Weekly projections',()=>weekly('projections'));
+await check('Weekly actual stats',()=>weekly('stats'));
 await check('Provider injury directory',async()=>{const d=await fetchSleeperInjuries(base);return {rows:d.rows.length,retrievedAt:d.retrievedAt};});
 const league=process.env.FDP_TEST_SLEEPER_LEAGUE_ID;
 if(league){await check('Authorized read-only league roster import',async()=>{const d=await fetchSleeperLeague(league,base);return {rosters:d.rosters.length,rosterPlayers:d.rosters.reduce((n:number,r:any)=>n+(r.players?.length||0),0),users:d.users.length};});}
