@@ -28,16 +28,18 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: Dependency security audit
+        run: npm audit --audit-level=high
       - name: Verify authorized provider and repeatable league import
         env:
           VITE_AUTHORIZED_SLEEPER_API_BASE: ${{ vars.VITE_AUTHORIZED_SLEEPER_API_BASE }}
           FDP_TEST_SLEEPER_LEAGUE_ID: ${{ secrets.FDP_TEST_SLEEPER_LEAGUE_ID }}
-        run: npx --no-install vite-node scripts/verify-live-provider.ts
+        run: npx --no-install tsx scripts/verify-live-provider.ts
       - name: Refresh authorized season evidence for daily deployment
         if: github.event_name == 'schedule'
         env:
           VITE_AUTHORIZED_SLEEPER_API_BASE: ${{ vars.VITE_AUTHORIZED_SLEEPER_API_BASE }}
-        run: npx --no-install vite-node scripts/refresh-afdp-season-snapshot.ts
+        run: npx --no-install tsx scripts/refresh-afdp-season-snapshot.ts
       - run: npm run typecheck
       - name: Full regression suite (isolated batches)
         run: |
@@ -49,7 +51,7 @@ jobs:
           for ((i=0; i<${#files[@]}; i+=8)); do
             shard=$((i/8+1))
             echo "Running shard $shard: ${files[*]:i:8}" | tee -a regression.log
-            npm run test:run -- "${files[@]:i:8}" --maxWorkers=1 --minWorkers=1 --reporter=default --reporter=json --outputFile.json="regression-results-$shard.json" 2>&1 | tee -a regression.log || result=1
+            npm run test:run -- "${files[@]:i:8}" --maxWorkers=1 --reporter=default --reporter=json --outputFile.json="regression-results-$shard.json" 2>&1 | tee -a regression.log || result=1
           done
           exit "$result"
       - run: npm run build

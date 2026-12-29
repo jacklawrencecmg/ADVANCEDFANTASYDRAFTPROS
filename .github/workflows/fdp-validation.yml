@@ -20,6 +20,8 @@ jobs:
       - name: Install pinned dependencies
         id: install
         run: npm ci
+      - name: Dependency security audit
+        run: npm audit --audit-level=high
       - name: Public-tool regression tests
         if: steps.install.outcome == 'success'
         run: npx vitest run src/public-tool-corrections.test.ts src/trade-actions.integration.test.ts src/afdp-overhaul.test.ts
@@ -34,7 +36,7 @@ jobs:
           for ((i=0; i<${#files[@]}; i+=8)); do
             shard=$((i/8+1))
             echo "Running shard $shard: ${files[*]:i:8}" | tee -a regression.log
-            npm run test:run -- "${files[@]:i:8}" --maxWorkers=1 --minWorkers=1 --reporter=default --reporter=json --outputFile.json="regression-results-$shard.json" 2>&1 | tee -a regression.log || result=1
+            npm run test:run -- "${files[@]:i:8}" --maxWorkers=1 --reporter=default --reporter=json --outputFile.json="regression-results-$shard.json" 2>&1 | tee -a regression.log || result=1
           done
           exit "$result"
       - name: Type checking

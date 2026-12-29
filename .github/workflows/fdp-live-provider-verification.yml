@@ -23,7 +23,7 @@ jobs:
         env:
           VITE_AUTHORIZED_SLEEPER_API_BASE: ${{ vars.VITE_AUTHORIZED_SLEEPER_API_BASE }}
           FDP_TEST_SLEEPER_LEAGUE_ID: ${{ secrets.FDP_TEST_SLEEPER_LEAGUE_ID }}
-        run: npx --no-install vite-node scripts/verify-live-provider.ts
+        run: npx --no-install tsx scripts/verify-live-provider.ts
       - name: Verify actual daily season snapshot generation and coverage guard
         if: always() && steps.install.outcome == 'success'
         env:
@@ -34,7 +34,7 @@ jobs:
           scratch=$(mktemp -d)
           trap 'rm -rf "$scratch"' EXIT
           cp src/afdp-season-evidence.json "$scratch/snapshot.json"
-          npx --no-install vite-node scripts/refresh-afdp-season-snapshot.ts "$scratch/snapshot.json" | tee live-provider-evidence/snapshot-refresh.json
+          npx --no-install tsx scripts/refresh-afdp-season-snapshot.ts "$scratch/snapshot.json" | tee live-provider-evidence/snapshot-refresh.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
