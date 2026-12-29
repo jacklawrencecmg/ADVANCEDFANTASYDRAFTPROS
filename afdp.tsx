@@ -9,6 +9,7 @@ import { getFeaturePaywallCopy } from "./src/paywall-config";
 import type { FeatureKey } from "./src/paywall-config";
 import { rankIndependentValues, explainIndependentValue } from "./src/afdp-value-intelligence";
 import { parseSleeperInput, providerJson, fetchSleeperLeague, fetchEspnPublicLeague, normalizeEspnTeams, normalizeSleeperTeams, sleeperPlayerMap, manualTeams, leagueMetrics, simulateRosterTrade } from "./src/league-import";
+import { fetchSleeperWeeklyData } from "./src/sleeper-weekly-data";
 import { matchupInputs, simulateMatchup, keeperRecommendations, eligibleRookies } from "./src/public-tool-corrections";
 
 // ── Supabase ─────────────────────────────────────────────────────────────────
@@ -3145,6 +3146,8 @@ export default function App(){
   var [watchlistSearch,setWatchlistSearch]=useState("");
   var [liveProj,setLiveProj]=useState(function(){try{var s=localStorage.getItem('fdp_lp_v1');if(s){var d=JSON.parse(s);if(Date.now()-d.ts<86400000)return d;}return null;}catch(e){return null;}});
   var [liveProjLoading,setLiveProjLoading]=useState(false);
+  var [liveProjError,setLiveProjError]=useState("");
+  var [sleeperStatsError,setSleeperStatsError]=useState("");
   var [tradeAddPending,setTradeAddPending]=useState(null as any);
   var [pvSearch,setPvSearch]=useState("");
   var [reportTagFilter,setReportTagFilter]=useState("All");
@@ -3545,41 +3548,22 @@ export default function App(){
     }).catch(function(){setLeagueTradesLoading(false);});
   }
 
-  function loadLiveProj(){
-    setLiveProjLoading(true);
-    fetch("https://api.sleeper.app/v1/state/nfl").then(function(r){return r.json();}).then(function(state){
-      var season=state.season||"2026";
-      var week=Math.max(1,state.display_week||state.week||1);
-      return fetch("https://api.sleeper.app/v1/projections/nfl/"+season+"/"+week+"?season_type=regular").then(function(r){return r.ok?r.json():null;}).then(function(data){
-        if(data){
-          var pm={};
-          Object.keys(data).forEach(function(pid){
-            var s=data[pid]||{};
-            var valid=v=>typeof v==="number"&&Number.isFinite(v)&&v>=0;
-            var row={};if(valid(s.pts_ppr))row.ppr=s.pts_ppr;if(valid(s.pts_half_ppr))row.half=s.pts_half_ppr;if(valid(s.pts_std))row.std=s.pts_std;
-            if(Object.keys(row).length)pm[pid]=row;
-          });
-          var payload={map:pm,week:week,season:season,ts:Date.now()};
-          if(Object.keys(pm).length){try{localStorage.setItem('fdp_lp_v1',JSON.stringify(payload));}catch(e){}setLiveProj(payload);}else{setLiveProj(null);try{localStorage.removeItem('fdp_lp_v1');}catch(e){}}
-        }
-        setLiveProjLoading(false);
-      });
-    }).catch(function(){setLiveProjLoading(false);});
+  async function loadLiveProj(){
+    setLiveProjLoading(true);setLiveProjError("");
+    try{
+      const payload=await fetchSleeperWeeklyData(requireSleeperBase(),"projections");
+      try{localStorage.setItem('fdp_lp_v1',JSON.stringify(payload));}catch(e){}
+      setLiveProj(payload);
+    }catch(e:any){setLiveProj(null);try{localStorage.removeItem('fdp_lp_v1');}catch(ignore){}setLiveProjError(e?.message||"Weekly projections unavailable.");}
+    finally{setLiveProjLoading(false);}
   }
 
-  function loadSleeperStats(){
-    setSleeperStatsLoading(true);
-    // Get current NFL state to find the latest week
-    fetch("https://api.sleeper.app/v1/state/nfl").then(function(r){return r.json();}).then(function(state){
-      var season=state.season||"2026";
-      var week=Math.max(1,state.display_week||state.week||1);
-      return fetch("https://api.sleeper.app/v1/stats/nfl/"+season+"/"+week+"?season_type=regular").then(function(r){return r.ok?r.json():null;}).then(function(stats){
-        setSleeperStats({data:stats||{},week:week,season:season,ts:Date.now()});
-        setSleeperStatsLoading(false);
-      });
-    }).catch(function(){setSleeperStatsLoading(false);});
+  async function loadSleeperStats(){
+    setSleeperStatsLoading(true);setSleeperStatsError("");
+    try{setSleeperStats(await fetchSleeperWeeklyData(requireSleeperBase(),"stats"));}
+    catch(e:any){setSleeperStats(null);setSleeperStatsError(e?.message||"Weekly stats unavailable.");}
+    finally{setSleeperStatsLoading(false);}
   }
-
 
   function importSleeper(){
     if(!slUser.trim())return;
@@ -4442,7 +4426,8 @@ export default function App(){
           React.createElement("div",{style:{fontWeight:800,fontSize:16,color:T.text}},"Free Dynasty Trade Analyzer - 2026"),
           React.createElement("button",{onClick:loadLiveProj,style:{padding:"5px 10px",borderRadius:8,border:"1px solid "+(liveProj?T.green:T.border),background:liveProj?T.green+"18":"transparent",color:liveProj?T.green:T.textSub,fontWeight:700,fontSize:10,cursor:"pointer",whiteSpace:"nowrap",flexShrink:0}},liveProjLoading?"Loading...":(liveProj?"Wk "+liveProj.week+" Proj \u2713":"Load Wk Proj"))
         ),
-        React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:4}},liveProj?"Week "+liveProj.week+" projections loaded — values reflect weekly Sleeper data":"No account required - Offensive + IDP + FAAB + Draft Picks"),
+        React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:4}},liveProj?"Week "+liveProj.week+" projections loaded for matchup tools; season player values remain dated.":"No account required - Offensive + IDP + FAAB + Draft Picks"),
+        liveProjError&&React.createElement("div",{role:"status",style:{color:T.gold,fontSize:11,marginBottom:6}},liveProjError),
         React.createElement("div",{style:{fontSize:10,color:T.textDim,marginBottom:10}},"FDP Values as of "+formatCalendarDate(VALUES_UPDATED_AT)),
         React.createElement("div",{style:{background:T.bgInput,borderRadius:12,padding:12,marginBottom:14}},
           React.createElement("div",{style:{display:"flex",gap:6,marginBottom:8}},
@@ -9565,13 +9550,14 @@ export default function App(){
           React.createElement("button",{onClick:loadSleeperStats,style:{flex:1,padding:"11px",borderRadius:10,border:"none",background:T.green,color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},sleeperStatsLoading?"Loading...":"↻ Load This Week's Stats"),
           sleeperStats&&React.createElement("div",{style:{display:"flex",alignItems:"center",padding:"0 12px",borderRadius:10,border:"1px solid "+T.border,fontSize:11,color:T.textSub,whiteSpace:"nowrap"}},"Wk "+sleeperStats.week)
         ),
+        sleeperStatsError&&React.createElement("div",{role:"status",style:{color:T.gold,fontSize:12,marginBottom:10}},sleeperStatsError),
         !sleeperStats&&!sleeperStatsLoading&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"48px 20px",textAlign:"center"}},
           React.createElement("div",{style:{fontSize:36,marginBottom:10}},"📈"),
           React.createElement("div",{style:{fontWeight:700,fontSize:15,marginBottom:6}},"Load Weekly Stats"),
-          React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:16}},"Pulls actual scoring stats from Sleeper's free API"),
+          React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:16}},"Pulls actual scoring stats from the authorized Sleeper data source"),
           React.createElement("button",{onClick:loadSleeperStats,style:{padding:"11px 24px",borderRadius:10,border:"none",background:T.purple,color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},"Load Now")
         ),
-        sleeperStats&&sleeperStats.data&&(function(){var allEntries=Object.entries(sleeperStats.data);var hasData=allEntries.some(function(e){var s=e[1]||{};return (s.pts_ppr||s.pts_half_ppr||s.pts_std||0)>0;});if(!hasData)return React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"48px 20px",textAlign:"center"}},React.createElement("div",{style:{fontSize:36,marginBottom:10}},"📭"),React.createElement("div",{style:{fontWeight:700,fontSize:15,marginBottom:6,color:T.text}},"No Stats Available"),React.createElement("div",{style:{fontSize:13,color:T.textSub,lineHeight:1.6,maxWidth:280,margin:"0 auto"}},"The NFL is in the offseason. Weekly stats will be available once the 2026 regular season begins in September."));return null;})(),
+        sleeperStats&&sleeperStats.data&&(function(){var allEntries=Object.entries(sleeperStats.data);var hasData=allEntries.some(function(e){var s=e[1]||{};return (s.pts_ppr||s.pts_half_ppr||s.pts_std||0)>0;});if(!hasData)return React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"48px 20px",textAlign:"center"}},React.createElement("div",{style:{fontSize:36,marginBottom:10}},"📭"),React.createElement("div",{style:{fontWeight:700,fontSize:15,marginBottom:6,color:T.text}},"No Stats Available"),React.createElement("div",{style:{fontSize:13,color:T.textSub,lineHeight:1.6,maxWidth:280,margin:"0 auto"}},"No positive scoring results were returned for this week. Actual zero or negative fantasy scores may still be present."));return null;})(),
         sleeperStats&&sleeperStats.data&&React.createElement("div",null,
           React.createElement("div",{style:{fontSize:11,color:T.textSub,fontWeight:600,marginBottom:10}},"TOP SCORERS — WEEK "+sleeperStats.week),
           (function(){
