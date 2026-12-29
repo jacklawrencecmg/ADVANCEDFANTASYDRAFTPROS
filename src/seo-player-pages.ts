@@ -25,6 +25,8 @@ export interface EnhancedPlayerPageOptions {
   note?: string
   shouldIndex: boolean
   valuesDate: string
+  evidenceKind?: string
+  valuationStatus?: string
   comparablePlayers: Array<{
     name: string
     pos: string
@@ -62,12 +64,14 @@ export function generateEnhancedPlayerHtml(
   const nameEsc = escapeHtml(name)
   const nameJson = escapeJson(name)
   const url = `https://fantasydraftpros.com/players/${slug}/`
-  const valStr = tradeVal.toLocaleString('en-US')
+  const hasValue = opts.valuationStatus !== 'unavailable'
+  const valStr = hasValue ? tradeVal.toLocaleString('en-US') : 'Unavailable'
+  const evidenceLabel = escapeHtml(opts.evidenceKind || 'archived projection')
   const tier = tierLabel(posRank, pos)
 
   // SEO metadata
   const title = `${nameEsc} Dynasty Value & Trade Analysis 2026 | Fantasy Draft Pros`
-  const desc = `${nameEsc} dynasty trade value: ${valStr}. ${pos}${posRank} for ${team}. Age ${age}. Dynasty rankings, comparable players, and trade analysis.`
+  const desc = `${nameEsc} dynasty trade value: ${valStr}. ${pos}${hasValue ? posRank : ''} for ${team}. Age ${age}. ${evidenceLabel}; AFDP estimate, not an observed market price.`
   const robotsMeta = shouldIndex
     ? 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'
     : 'noindex, follow'
@@ -105,7 +109,7 @@ export function generateEnhancedPlayerHtml(
       '@type': 'Person',
       name: nameEsc,
       url: url,
-      description: `${nameEsc} is a ${pos} for the ${team}. Dynasty trade value: ${valStr}. Age ${age}. Overall rank #${rank}, position rank #${posRank}.`,
+      description: `${nameEsc} is a ${pos} for the ${team}. Dynasty trade value: ${valStr}. Age ${age}. ${hasValue ? `Overall rank #${rank}, position rank #${posRank}.` : 'No supported valuation.'} ${evidenceLabel}.`,
       jobTitle: 'Professional Football Player',
       worksFor: {
         '@type': 'SportsTeam',
@@ -122,7 +126,7 @@ export function generateEnhancedPlayerHtml(
 
   // Comparable players HTML with links
   const comparableLinkHtml =
-    comparablePlayers.length > 0
+    hasValue && comparablePlayers.length > 0
       ? `
     <div style="background:#1a1825;padding:16px;border-radius:8px;margin:24px 0">
       <h2 style="color:#7c4dff;font-size:14px;font-weight:700;margin:0 0 12px 0;text-transform:uppercase">Comparable Players</h2>
@@ -234,11 +238,11 @@ ${darkModeScript}
       <div style="background:#1a1825;padding:16px;border-radius:8px;margin-bottom:24px">
         <div style="font-size:12px;color:#9b96b8;margin-bottom:4px">FDP Dynasty Value</div>
         <div style="font-size:32px;font-weight:800;color:#f59e0b;margin-bottom:12px">${valStr}</div>
-        <div style="display:flex;gap:24px;font-size:13px;align-items:baseline">
+        ${hasValue ? `<div style="display:flex;gap:24px;font-size:13px;align-items:baseline">
           <div style="color:#9b96b8;font-size:13px">Overall: <span style="color:#7c4dff;font-weight:600">#${rank}</span></div>
           <div style="color:#9b96b8;font-size:13px">${pos}: <span style="color:#7c4dff;font-weight:600">#${posRank}</span></div>
           <div style="color:#9b96b8;font-size:13px">Tier: <span style="color:${tier.c};font-weight:600">${tier.t}</span></div>
-        </div>
+        </div>` : `<div style="color:#9b96b8">No supported estimate.</div>`}
       </div>
 
       ${projHtml}
@@ -252,7 +256,7 @@ ${darkModeScript}
 
       <!-- Footer Info -->
       <div style="border-top:1px solid #2a2837;padding-top:16px;margin-top:24px;font-size:12px;color:#6b6580">
-        <p style="margin:0">Values as of <strong>${valuesDate}</strong>. Learn more about <a href="/methodology/" style="color:#7c4dff">FDP Value methodology</a>.</p>
+        <p style="margin:0">${evidenceLabel} · <strong>${valuesDate}</strong>. AFDP model estimate; not an observed market price. Learn more about <a href="/methodology/" style="color:#7c4dff">FDP Value methodology</a>.</p>
       </div>
 
       <p style="font-size:14px;color:#9b96b8;margin-top:24px">Loading full analysis...</p>
