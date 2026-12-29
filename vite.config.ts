@@ -1,4 +1,5 @@
 import { rankIndependentValues } from "./src/afdp-value-intelligence"
+import { generatePlayerComparisonPageHtml } from "./src/seo-player-comparison"
 import { generateDynastyBasicsHubHtml, generateTradingStrategiesHubHtml, generateFormatStrategyHubHtml, generatePositionGuideHubHtml } from './src/seo-topical-hubs'
 import { enhanceInternalLinking } from './src/seo-internal-linking'
 import { injectRichSnippets } from './src/seo-rich-snippet-injection'
@@ -1762,11 +1763,9 @@ function spaRoutesPlugin() {
           if (!existsSync(posDir)) mkdirSync(posDir, { recursive: true })
 
           const comparisonHtml = generatePlayerComparisonPageHtml(
-            seoData.allPlayers,
+            rankIndependentValues(players,{dynasty:true,superflex:false,ppr:1,tePremium:0,teams:12,idp:true}).map(p=>({...p,slug:playerSlug(p.name)})).filter(isPageEligible),
             pos,
-            appScripts,
-            appPreloads,
-            darkModeScript
+            VALUES_UPDATED_AT
           )
           writeFileSync(resolve(posDir, 'index.html'), comparisonHtml)
           comparisonsGenerated++
