@@ -70,6 +70,9 @@ jobs:
                 const lightGradient=await trade.evaluate(el=>getComputedStyle(el).backgroundImage);
                 assert.match(lightGradient,/linear-gradient/);
                 assert.notEqual(lightGradient,gradient,'themes must have different rendered surfaces');
+                // The theme effect may set its attribute before Chromium finishes the style/render update.
+                // Wait for the exact computed color; do not relax the contrast assertion.
+                await page.waitForFunction(()=>getComputedStyle(document.querySelector('h1')).color==='rgb(16, 24, 39)');
                 const heroColor=await page.getByRole('heading',{name:/Fantasy Football Decisions/}).evaluate(el=>getComputedStyle(el).color);
                 assert.equal(heroColor,'rgb(16, 24, 39)','light-mode hero must use readable dark text');
                 const teamLabelColor=await trade.getByText('Team A',{exact:true}).evaluate(el=>getComputedStyle(el).color);
