@@ -36,7 +36,15 @@ await check('Provider injury directory',async()=>{const d=await fetchSleeperInju
 await check('Regular season projections',async()=>{const d=await fetchSleeperSeasonData(base,'projections');return {season:d.season,rows:Object.keys(d.map).length,completeScoring:Object.values(d.map).filter(r=>r.ppr!=null&&r.std!=null&&r.half!=null).length};});
 await check('Regular season actual stats',async()=>{const d=await fetchSleeperSeasonData(base,'stats');return {season:d.season,rows:Object.keys(d.map).length,completeScoring:Object.values(d.map).filter(r=>r.ppr!=null&&r.std!=null&&r.half!=null).length};});
 const league=process.env.FDP_TEST_SLEEPER_LEAGUE_ID;
-if(league){await check('Authorized read-only league roster import',async()=>{const d=await fetchSleeperLeague(league,base);return {rosters:d.rosters.length,rosterPlayers:d.rosters.reduce((n:number,r:any)=>n+(r.players?.length||0),0),users:d.users.length};});}
+if(league){await check('Authorized read-only league roster import',async()=>{const endpoints:Record<string,number|string>={};
+const tracedLeagueFetch:typeof fetch=async(input,init)=>{
+ const url=new URL(typeof input==='string'?input:input instanceof URL?input.href:input.url);
+ const path=url.pathname;
+ const label=path.endsWith('/players/nfl')?'player-directory':path.endsWith('/rosters')?'rosters':path.endsWith('/users')?'users':'league-metadata';
+ try{const response=await fetch(input,init);endpoints[label]=response.status;return response;}catch{endpoints[label]='network-error';throw Error('League endpoint network failure');}
+};
+let d:Awaited<ReturnType<typeof fetchSleeperLeague>>;
+try{d=await fetchSleeperLeague(league.trim(),base,tracedLeagueFetch);}catch(e){throw Error((e instanceof Error?e.message:'League import failed')+' | Endpoint status (no identifiers): '+JSON.stringify(endpoints));}return {rosters:d.rosters.length,rosterPlayers:d.rosters.reduce((n:number,r:any)=>n+(r.players?.length||0),0),users:d.users.length};});}
 else results.push({check:'Authorized read-only league roster import',passed:false,details:'FDP_TEST_SLEEPER_LEAGUE_ID is not configured for CI. No league was invented.'});
 mkdirSync('live-provider-evidence',{recursive:true});
 writeFileSync('live-provider-evidence/results.json',JSON.stringify(results,null,2));
