@@ -59,6 +59,21 @@ jobs:
                 assert.match(gradient,/linear-gradient/,'actual trade surface must render gradient');
                 const bounds=await trade.boundingBox();
                 assert.ok(bounds && bounds.x>=-1 && bounds.x+bounds.width<=viewport.width+1,'trade form must fit viewport: '+JSON.stringify(bounds));
+                const brand = page.locator('img[src="/afdp-brandmark.svg"]:visible').first();
+                await brand.waitFor();
+                await page.waitForFunction(()=>Array.from(document.images).some(img=>img.getAttribute('src')==='/afdp-brandmark.svg'&&img.complete&&img.naturalWidth>0));
+                await page.locator('.afdp-hero').waitFor();
+                const leaders=page.locator('.afdp-market-row');
+                assert.equal(await leaders.count(),3,'market leaders must reflect actual ranked data');
+                const sides=trade.locator('.afdp-trade-side');
+                assert.equal(await sides.count(),2,'both trade input panels retained');
+                const sideA=await sides.nth(0).boundingBox(),sideB=await sides.nth(1).boundingBox();
+                assert.ok(sideA&&sideB,'both trade panels have layout bounds');
+                if(name==='desktop'){
+                  assert.ok(sideB.x>sideA.x+sideA.width && Math.abs(sideA.y-sideB.y)<3,'desktop sides must be visibly side by side');
+                }else{
+                  assert.ok(sideB.y>sideA.y+sideA.height,'mobile sides must stack without overlap');
+                }
                 if(name==='mobile') {
                   const signUp=await page.getByRole('button',{name:'Sign Up Free',exact:true}).boundingBox();
                   assert.ok(signUp && signUp.x>=-1 && signUp.x+signUp.width<=viewport.width+1,'mobile sign-up must fit viewport');
