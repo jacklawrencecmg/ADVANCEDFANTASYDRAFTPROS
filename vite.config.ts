@@ -9,7 +9,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { resolve } from 'path'
 import { writeFileSync, readFileSync, mkdirSync, existsSync, readdirSync } from 'fs'
-import { computeDynastyTradeVal, playerSlug, tierLabel, VALUES_UPDATED_AT } from './src/logic'
+import { playerSlug, tierLabel, VALUES_UPDATED_AT } from './src/logic'
 import { generateSeoData, getPositionRankingTitle, getPositionRankingDescription, formatTradeValue } from './src/seo-data'
 
 import { generatePlayerDirectoryHtml, generatePositionDirectoryHtml } from './src/seo-player-directory'
@@ -953,7 +953,7 @@ function spaRoutesPlugin() {
       try {
         const superfexDir = resolve(rankingsDir, 'superflex')
         if (!existsSync(superfexDir)) mkdirSync(superfexDir, { recursive: true })
-        const superfexHtml = generateSuperfexRankingPageHtml(seoData.allPlayers, appScripts, appPreloads, darkModeScript)
+        const superfexHtml = generateSuperfexRankingPageHtml(seoData.superflex.topOverall, appScripts, appPreloads, darkModeScript)
         writeFileSync(resolve(superfexDir, 'index.html'), superfexHtml)
         formatRankingPages++
       } catch (e) {
@@ -964,7 +964,7 @@ function spaRoutesPlugin() {
       try {
         const tePremiumDir = resolve(rankingsDir, 'te-premium')
         if (!existsSync(tePremiumDir)) mkdirSync(tePremiumDir, { recursive: true })
-        const tePremiumHtml = generateTePremiumRankingPageHtml(seoData.allPlayers, appScripts, appPreloads, darkModeScript)
+        const tePremiumHtml = generateTePremiumRankingPageHtml(seoData.tePremium.topOverall, appScripts, appPreloads, darkModeScript)
         writeFileSync(resolve(tePremiumDir, 'index.html'), tePremiumHtml)
         formatRankingPages++
       } catch (e) {
@@ -975,7 +975,7 @@ function spaRoutesPlugin() {
       try {
         const idpOverallDir = resolve(rankingsDir, 'idp-overall')
         if (!existsSync(idpOverallDir)) mkdirSync(idpOverallDir, { recursive: true })
-        const idpOverallHtml = generateIdpOverallRankingPageHtml(seoData.allPlayers, appScripts, appPreloads, darkModeScript)
+        const idpOverallHtml = generateIdpOverallRankingPageHtml(seoData.allPlayers.filter(p => ['DL', 'LB', 'DB'].includes(p.pos) && p.valuationStatus !== 'unavailable'), appScripts, appPreloads, darkModeScript)
         writeFileSync(resolve(idpOverallDir, 'index.html'), idpOverallHtml)
         formatRankingPages++
       } catch (e) {
