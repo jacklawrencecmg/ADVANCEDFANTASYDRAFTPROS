@@ -192,9 +192,10 @@ div[style*="fontWeight: 900"][style*="fontSize: 28"] {
   }
 
   /* Touch targets */
-  button {
-    min-height: 48px !important;
-    padding: 12px 16px !important;
+  /* Preserve the sizing of compact navigation and roster controls.
+     The app defines touch targets and wraps its toolbars explicitly. */
+  .btn {
+    min-height: 44px;
   }
 
   input,
