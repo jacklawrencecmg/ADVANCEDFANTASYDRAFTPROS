@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { SEASON_VALUE_LABEL, SEASON_EVIDENCE_DATE, SEASON_EVIDENCE } from './season-evidence'
 import {
   computeDynastyTradeVal,
   dynastyBonus,
@@ -704,8 +705,11 @@ describe('FDP Value presentation: no fake history or raw values', () => {
     }
   })
 
-  it('VALUES_UPDATED_AT used for trending tab timestamp', () => {
-    expect(afdpSrc).toContain('" Values as of "+formatCalendarDate(VALUES_UPDATED_AT)')
+  it('trending tab discloses verified season evidence date and archived fallback date', () => {
+    expect(afdpSrc).toContain('React.createElement("span",null,"o")," "+SEASON_VALUE_LABEL')
+    expect(SEASON_EVIDENCE_DATE).toBe(SEASON_EVIDENCE.retrievedAt.slice(0,10))
+    expect(SEASON_VALUE_LABEL).toContain(SEASON_EVIDENCE_DATE)
+    expect(SEASON_VALUE_LABEL).toContain('archived fallback '+VALUES_UPDATED_AT)
   })
 
   it('/fdp-value/ page exists in vite.config.ts', () => {
