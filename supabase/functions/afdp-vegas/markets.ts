@@ -1,4 +1,5 @@
 export const PROP_MARKETS=["player_pass_yds","player_pass_tds","player_rush_yds","player_reception_yds","player_receptions","player_anytime_td"];
+export const EXTRA_PROP_MARKETS=["player_pass_completions","player_pass_attempts","player_pass_interceptions","player_rush_attempts","player_rush_longest","player_reception_longest","player_pass_longest","player_pass_rush_yds","player_rush_reception_yds","player_pass_rush_reception_yds","player_first_td","player_last_td","player_rush_yds_alternate","player_reception_yds_alternate","player_pass_yds_alternate","player_receptions_alternate"];
 export function classifySport(s:any):string|null{
  if(s.key==="americanfootball_nfl_super_bowl_winner")return "futures";
  if(!s.key.startsWith("americanfootball_nfl_"))return null;
