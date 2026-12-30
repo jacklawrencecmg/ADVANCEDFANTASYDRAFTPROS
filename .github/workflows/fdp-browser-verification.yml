@@ -71,7 +71,11 @@ jobs:
                 assert.equal(await page.locator('.afdp-electric-feature').count(),2);
                 assert.equal(await page.locator('.afdp-electric-preview-bar').count(),0,'no fictional trade ratio before selection');
                 await page.getByRole('button',{name:/Explore Trade Intelligence/}).waitFor();
-                await page.getByRole('button',{name:'Vegas',exact:true}).waitFor();
+                const vegasLink=page.getByRole('button',{name:'Vegas',exact:true});
+                await vegasLink.waitFor();
+                const vegasBounds=await vegasLink.boundingBox();
+                assert.ok(vegasBounds&&vegasBounds.x>=0&&vegasBounds.x+vegasBounds.width<=viewport.width+1,'Vegas must fit in primary navigation without scrolling');
+                
                 const leaders=page.locator('.afdp-market-row');
                 assert.equal(await leaders.count(),3,'market leaders must reflect actual ranked data');
                 const sides=trade.locator('.afdp-trade-side');
