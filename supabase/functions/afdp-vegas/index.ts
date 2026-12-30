@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.39.0";
 import { getSupabaseUrl, getSupabaseSecretKey } from "../_shared/supabase-keys.ts";
-import { normalizeQuotes, PROP_MARKETS, normalizeScores, selectExtraProps, snapshotId, collectionEvents, futureCoverage, historicalRequest, historicalQuotes, HISTORICAL_MARKETS } from "./markets.ts";
+import { normalizeQuotes, PROP_MARKETS, normalizeScores, selectExtraProps, snapshotId, collectionEvents, futureCoverage, historicalRequest, historicalQuotes, HISTORICAL_MARKETS, providerLeaseId } from "./markets.ts";
 
 import {SPORTS_DATA_PROVIDER,sportsDataPath,sportsDataFutures,nflSeason,sportsDataWeekPath,sportsDataWeeklyQuotes} from "./sportsdataio.ts";
 
@@ -30,7 +30,7 @@ async function alternativeFutures(mode:string,db:any){
   const group=Deno.env.get("SPORTSDATAIO_SPORTSBOOK_GROUP");
   const season=nflSeason(),path=sportsDataPath(season,group);
   if(!key||!path)return {status:"not_configured",quotes:[]};
-  const id="afdp_vegas_sdio_futures_"+season+"_"+group;
+  const id=providerLeaseId("sdio_futures",season+"_"+group);
   const old=await db.from("odds_cache").select("response,fetched_at").eq("id",id).maybeSingle();
   if(old.error)throw Error("SportsDataIO cache query");
   const use=(r:any)=>({status:r.status,quotes:(r.quotes?.[mode]||[]).filter((q:any)=>Date.parse(q.startsAt)>Date.now()),advertised:r.advertised?.includes(mode)===true,checkedAt:r.checkedAt});
@@ -145,6 +145,10 @@ async function cached(mode:string,event:string,db:any,scheduled=false){
       const snap=await db.from("odds_cache").upsert({id:snapshotId(result.fetchedAt,mode,mode==="props"?event:""),response:result,fetched_at:result.fetchedAt,refreshing_until:null},{onConflict:"id",ignoreDuplicates:true});
       if(snap.error)throw new Error("archive write");
     }
+    if(result.coverage?.secondary?.status==="refreshing"&&!result.quotes.length){
+      await db.from("odds_cache").update({refreshing_until:null}).eq("id",id);
+      return result;
+    }
     if(!result.quotes.length&&old?.response?.quotes?.length){
       await db.from("odds_cache").update({refreshing_until:new Date(Date.now()+5*60000).toISOString()}).eq("id",id);
       return {...old.response,stale:true,reason:result.reason||"No current bookmaker prices were returned."};
@@ -209,7 +213,7 @@ Deno.serve(async(req)=>{
      const key=Deno.env.get("SPORTSDATAIO_API_KEY"),path=sportsDataWeekPath(season,week,Deno.env.get("SPORTSDATAIO_SPORTSBOOK_GROUP"));
      if(!key||Deno.env.get("SPORTSDATAIO_HISTORY_ENABLED")!=="true")return reply({status:"unavailable",reason:"SportsDataIO historical coverage is not enabled."},403);
      if(!path)return reply({error:"invalid_history_week_or_group"},400);
-     const id="afdp_vegas_sdio_history_request_"+season+"_"+week;
+     const id=providerLeaseId("sdio_history_request",season+"_"+week);
      const previous=await db.from("odds_cache").select("response,fetched_at").eq("id",id).maybeSingle();
      if(previous.error)throw Error("SportsDataIO history cache");
      if(previous.data?.response?.status==="available")return reply({...previous.data.response,cached:true});
@@ -240,7 +244,7 @@ Deno.serve(async(req)=>{
      const requested=historicalRequest(body.date);
      if(!requested)return reply({error:"invalid_history_date"},400);
      if(Deno.env.get("AFDP_VEGAS_HISTORY_ENABLED")!=="true")return reply({status:"unavailable",reason:"Historical backfill is not enabled for this provider account."},403);
-     const requestId="afdp_vegas_history_request_"+requested;
+     const requestId=providerLeaseId("history_request",requested);
      const previous=await db.from("odds_cache").select("response").eq("id",requestId).maybeSingle();
      if(previous.error)throw new Error("history request cache");
      if(previous.data?.response?.status==="available")return reply({...previous.data.response,cached:true});
@@ -297,3 +301,4 @@ Deno.serve(async(req)=>{
    return reply(await cached(mode,event,db));
  }catch{return reply({error:"temporarily_unavailable"},503);}
 });
+

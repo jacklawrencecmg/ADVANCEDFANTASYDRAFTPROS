@@ -90,3 +90,7 @@ export function historicalQuotes(raw:any,requested:string){
  const quotes=normalizeQuotes(raw.data.filter((e:any)=>e?.sport_key==="americanfootball_nfl"),HISTORICAL_MARKETS,true,snapshot).filter(q=>Date.parse(q.updatedAt)<=snapshot);
  return {snapshotAt:new Date(snapshot).toISOString(),quotes};
 }
+
+
+// Production claim_afdp_vegas_refresh only accepts this private cache namespace.
+export function providerLeaseId(kind:"sdio_futures"|"sdio_history_request"|"history_request",key:string){return "afdp_vegas_market_"+kind+"_"+key;}
