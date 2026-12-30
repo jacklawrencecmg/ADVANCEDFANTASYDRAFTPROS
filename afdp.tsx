@@ -89,7 +89,7 @@ async function trackEvent(type: string, data: Record<string, any> = {}) {
     const result = await client.from("analytics_events").insert({
       visitor_id: getVisitorId(),
       event_type: type,
-      event_data: _trackedEmail ? Object.assign({}, data, {user_email: _trackedEmail}) : data,
+      event_data: type.startsWith("growth_") ? data : (_trackedEmail ? Object.assign({}, data, {user_email: _trackedEmail}) : data),
     });
     if (result.error) { 
       console.error("[trackEvent] DB error:", result.error);
@@ -2153,6 +2153,7 @@ function AuthModal(props){
           options:{data:{name,plan},emailRedirectTo:"https://fantasydraftpros.com"}
         });
         if(signUpResult.error)throw signUpResult.error;
+        if(signUpResult.data.session) void trackEvent("growth_signup_session",{});
         // Store IP + visitor_id on user row for duplicate trial detection (non-blocking)
         if(signUpResult.data.session){
           (async function(){try{var g=await getGeo().catch(function(){return null;});var upd:any={};if(g?.ip)upd.signup_ip=g.ip;var vid=getVisitorId();if(vid)upd.signup_visitor_id=vid;if(Object.keys(upd).length>0)await authClient!.from("users").update(upd).eq("id",signUpResult.data.session!.user.id);}catch(e){}})();
@@ -2734,6 +2735,7 @@ export default function App(){
   // Track page view on load
   useEffect(function(){
     trackEvent("page_view",{path:window.location.pathname,hash:window.location.hash});
+    try { const host = new URL(document.referrer).hostname.toLowerCase(); if (/^(www\.)?(google\.com|bing\.com|search\.yahoo\.com|duckduckgo\.com)$/.test(host)) void trackEvent("growth_search_landing",{}); } catch {}
   },[]);
   // Ticker animation with requestAnimationFrame
   useEffect(function(){
@@ -2973,7 +2975,7 @@ export default function App(){
     // Dynamic checkout — embeds supabase_user_id in metadata for reliable webhook matching
     try{
       var result=await callEdgeFn("create-checkout",{plan,billing,visitor_id:getVisitorId()},authenticatedUser.token);
-      if(result?.url){navigateTo(result.url);return;}
+      if(result?.url){void trackEvent("growth_checkout_created",{});navigateTo(result.url);return;}
       // Dynamic checkout returned no URL — show error
       console.error("create-checkout returned no URL:", result);
     }catch(e){
