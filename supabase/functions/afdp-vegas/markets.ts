@@ -3,9 +3,10 @@ export function classifySport(s:any):string|null{
  if(s.key==="americanfootball_nfl_super_bowl_winner")return "futures";
  if(!s.key.startsWith("americanfootball_nfl_"))return null;
  const t=String(s.title||"")+" "+String(s.description||"");
- if(/division winner/i.test(t))return "divisions";
- if(/(?:season|regular season) win totals?/i.test(t))return "wintotals";
+ if(/division winner|win (?:the )?division/i.test(t))return "divisions";
+ if(/(?:season|regular season) win totals?|team win totals?/i.test(t))return "wintotals";
  if(/\b(?:MVP|most valuable player|offensive player of the year|defensive player of the year|rookie of the year|coach of the year|comeback player of the year)\b/i.test(t))return "awards";
+ if(/conference winner|(?:AFC|NFC) champion|make (?:the )?playoffs/i.test(t))return "futures";
  return null;
 }
 export function normalizeQuotes(events:any,markets:string[],upcoming:boolean,now=Date.now()){
