@@ -18,6 +18,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://afdp-ci.example
+          VITE_SUPABASE_PUBLISHABLE_KEY: browser-fixture-only
       - name: Verify generated comparison routes
         run: |
           for pos in qb rb wr te dl lb db; do
@@ -43,9 +46,72 @@ jobs:
           import fs from 'node:fs';
           const browser = await chromium.launch({headless:true});
           const results = [];
+          // Synthetic transport only: no production credentials or calls. Authentication,
+          // profile and quota responses exercise the real client session/entitlement path.
+          const user={id:'bfcf611a-8888-4888-8888-1a5617d5c123',email:'paid-browser-test@example.test',aud:'authenticated',role:'authenticated',user_metadata:{name:'Browser test'},app_metadata:{provider:'email'},created_at:new Date().toISOString()};
+          const expires=Math.floor(Date.now()/1000)+3600;
+          const token=[{alg:'HS256',typ:'JWT'},{sub:user.id,role:'authenticated',aud:'authenticated',exp:expires}].map(x=>Buffer.from(JSON.stringify(x)).toString('base64url')).join('.')+'.fixture';
+          let fixtureClaims=0;
+          const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,PATCH,OPTIONS','content-type':'application/json'};
+          async function mockBackend(context,plan){
+            await context.route('https://afdp-ci.example/**',async route=>{
+              const req=route.request(),path=new URL(req.url()).pathname;
+              const send=(json,status=200)=>route.fulfill({status,headers:cors,body:JSON.stringify(json)});
+              if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
+              if(path.endsWith('/guest-trade-trial')){
+                const body=req.postDataJSON();
+                if(body.action==='claim'&&!fixtureClaims){fixtureClaims++;return send({status:'granted',replayed:false});}
+                return send({status:fixtureClaims?'used':'available'});
+              }
+              if(path.endsWith('/auth/v1/user'))return send(user);
+              if(path.endsWith('/rest/v1/users'))return send({name:'Browser test',plan,is_pro:plan==='pro',is_admin:false});
+              if(path.endsWith('/trade-quota-status'))return send({quota:{limit_per_day:0,used_count:0,reserved_count:0,remaining_count:0,quota_date:'',is_unlimited:plan==='pro'}});
+              if(path.endsWith('/analyze-trade'))return send({analysis:'Browser fixture: paid AI analysis returned successfully.'});
+              if(path.endsWith('/afdp-vegas'))return send({mode:req.postDataJSON().mode,status:'unavailable',quotes:[],reason:'Browser fixture: no current prices.'});
+              return send([]);
+            });
+            if(plan)await context.addInitScript(({user,token,expires})=>localStorage.setItem('fdp-auth',JSON.stringify({access_token:token,refresh_token:'fixture-refresh',expires_at:expires,expires_in:3600,token_type:'bearer',user})),{user,token,expires});
+          }
           try {
             for (const [name, viewport] of [['desktop',{width:1440,height:900}],['mobile',{width:390,height:844}]]) {
+              fixtureClaims=0;
+              const guest=await browser.newContext({viewport,reducedMotion:'reduce'});
+              await mockBackend(guest,null);
+              const guestPage=await guest.newPage();const guestErrors=[];guestPage.on('pageerror',e=>guestErrors.push(e.message));
+              await guestPage.addInitScript(()=>localStorage.setItem('fdp_onboard_done','1'));
+              try {
+                await guestPage.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+                await guestPage.getByRole('heading',{name:/Make every move/}).waitFor();
+                const form=guestPage.locator('[data-guest-trial]');
+                await form.getByRole('button',{name:'Analyze my free trade'}).waitFor();
+                assert.equal(await guestPage.locator('[data-trade-form],.afdp-market-row,.afdp-ticker,.afdp-ranking-row').count(),0,'guest must not receive paid workspace');
+                const bounds=await form.boundingBox();assert.ok(bounds&&bounds.x>=-1&&bounds.x+bounds.width<=viewport.width+1,'guest form fits viewport');
+                assert.equal(await form.getByRole('button',{name:'Analyze my free trade'}).isEnabled(),false,'empty trade cannot be submitted');
+                await form.getByRole('textbox',{name:'Team A search'}).fill('CeeDee Lamb');
+                await form.getByRole('button',{name:/CeeDee Lamb/}).click();
+                await form.getByRole('textbox',{name:'Team B search'}).fill('Garrett Wilson');
+                await form.getByRole('button',{name:/Garrett Wilson/}).click();
+                await guestPage.screenshot({path:'browser-evidence/'+name+'-guest-before.png'});
+                await form.getByRole('button',{name:'Analyze my free trade'}).click();
+                await form.getByText('Your free analysis has been used.').waitFor();
+                assert.equal(fixtureClaims,1);assert.equal(await form.getByRole('button',{name:'Analyze my free trade'}).count(),0);
+                await guestPage.reload({waitUntil:'domcontentloaded'});
+                await form.getByText('Your free analysis has been used.').waitFor();
+                assert.equal(await form.getByRole('button',{name:'Analyze my free trade'}).count(),0,'reload must not restore free trial');
+                assert.equal(await form.getByRole('button',{name:'Create account'}).count(),1);
+                await guestPage.getByRole('button',{name:'Choose Pro'}).waitFor();
+                await guestPage.getByRole('button',{name:'Choose Elite'}).waitFor();
+                await guestPage.screenshot({path:'browser-evidence/'+name+'-guest-used.png'});
+                await guestPage.getByRole('button',{name:'Rankings',exact:true}).click();
+                assert.equal(await guestPage.locator('.afdp-ranking-row').count(),0,'rankings must not render for guest');
+                await guestPage.getByRole('button',{name:'Vegas',exact:true}).click();
+                assert.equal(await guestPage.getByRole('region',{name:'Verified sportsbook markets'}).count(),0,'Vegas must not render for guest');
+                await guestPage.screenshot({path:'browser-evidence/'+name+'-vegas-guest.png'});
+                assert.deepEqual(guestErrors,[],'guest browser runtime errors');
+              }catch(error){results.push({viewport:name,passed:false,error:'Guest: '+String(error),pageErrors:guestErrors});await guestPage.screenshot({path:'browser-evidence/'+name+'-guest-failure.png'}).catch(()=>{});await guest.close();continue;}
+              await guest.close();
               const context=await browser.newContext({viewport, reducedMotion:'reduce'});
+              await mockBackend(context,'pro');
               const page=await context.newPage();
               const errors=[];
               page.on('pageerror', error=>errors.push(error.message));
@@ -87,10 +153,6 @@ jobs:
                 }else{
                   assert.ok(sideB.y>sideA.y+sideA.height,'mobile sides must stack without overlap');
                 }
-                if(name==='mobile') {
-                  const signUp=await page.getByRole('button',{name:'Sign Up Free',exact:true}).boundingBox();
-                  assert.ok(signUp && signUp.x>=-1 && signUp.x+signUp.width<=viewport.width+1,'mobile sign-up must fit viewport');
-                }
                 await page.screenshot({path:'browser-evidence/'+name+'-dark.png'});
                 const themeButton=page.getByRole('button',{name:/Light(?: Mode)?$/});
                 await themeButton.click();
@@ -113,10 +175,11 @@ jobs:
                 await page.getByRole('button',{name:/Dark(?: Mode)?$/}).click();
                 await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
                 await page.getByRole('button',{name:/CeeDee Lamb.*Omarion Hampton.*Garrett Wilson/}).click();
-                const compare=trade.getByRole('button',{name:'Compare Trade Values',exact:true});
-                assert.equal(await compare.isEnabled(),true,'guest deterministic trade must be available');
+                const compare=trade.getByRole('button',{name:'Analyze Trade',exact:true});
+                assert.equal(await compare.isEnabled(),true,'paid AI trade must be available');
                 await compare.click();
                 await page.locator('.afdp-electric-preview-bar').waitFor();
+                await page.getByText('Browser fixture: paid AI analysis returned successfully.',{exact:false}).first().waitFor();
                 const actualSplit=await page.locator('.afdp-electric-preview-values').innerText();
                 const splitNums=Array.from(actualSplit.matchAll(/(\d+)%/g),m=>Number(m[1]));
                 assert.equal(splitNums.length,2);
@@ -144,8 +207,8 @@ jobs:
                 assert.equal(newsCols,name==='desktop'?2:1,'news must render editorial card grid');
                 await page.screenshot({path:'browser-evidence/'+name+'-news.png'});
                 await page.getByRole('button',{name:'Vegas',exact:true}).click();
-                await page.getByText(/Sign in to access/i).first().waitFor();
-                await page.screenshot({path:'browser-evidence/'+name+'-vegas-guest.png'});
+                await page.getByRole('region',{name:'Verified sportsbook markets'}).waitFor();
+                await page.screenshot({path:'browser-evidence/'+name+'-vegas-paid.png'});
                 if(name==='desktop'){
                   await page.getByRole('button',{name:'News desk',exact:true}).click();
                   await newsGrid.waitFor();
@@ -160,7 +223,7 @@ jobs:
                 await filters.waitFor();
                 await page.screenshot({path:'browser-evidence/'+name+'-rankings-light.png'});
                 assert.deepEqual(errors,[],'uncaught browser runtime errors');
-                results.push({viewport:name,passed:true,checks:['dark gradient','light gradient','theme persistence','guest comparison','rankings','news','responsive research layouts','research shortcuts','Vegas guest access']});
+                results.push({viewport:name,passed:true,checks:['dark gradient','light gradient','theme persistence','single guest claim and reload prevention','paid AI comparison','rankings','news','responsive research layouts','research shortcuts','Vegas guest locked and paid access']});
               } catch(error) {
                 results.push({viewport:name,passed:false,error:String(error),pageErrors:errors});
                 await page.screenshot({path:'browser-evidence/'+name+'-failure.png'}).catch(()=>{});
