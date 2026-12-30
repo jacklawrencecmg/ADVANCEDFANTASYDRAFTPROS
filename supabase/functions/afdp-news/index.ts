@@ -1,7 +1,7 @@
 import {createClient} from "npm:@supabase/supabase-js@2.39.0";
 import {getSupabaseUrl,getSupabaseSecretKey} from "../_shared/supabase-keys.ts";
 import {normalizeNews} from "./news.ts";
-const id="afdp_vegas_news_sdio_v1";
+const id="afdp_vegas_market_news_sdio_v1";
 Deno.serve(async req=>{
  const origin=req.headers.get("origin")||"";
  const headers={"Access-Control-Allow-Origin":["https://fantasydraftpros.com","https://www.fantasydraftpros.com","http://localhost:5173"].includes(origin)?origin:"https://fantasydraftpros.com","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin","Content-Type":"application/json","Cache-Control":"no-store"};
