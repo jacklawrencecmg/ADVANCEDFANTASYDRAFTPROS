@@ -1399,3 +1399,10 @@ html, body, #root { font-family: var(--font-family); }
  .afdp-electric-market-strip .afdp-market-panel{grid-template-columns:1fr;gap:0}
  .afdp-research-shortcuts{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.afdp-research-shortcuts .afdp-shortcut{flex-shrink:0}
 }
+
+/* Keep the five reference navigation items visible on narrow phones. */
+@media(max-width:480px){
+ .afdp-bottom-nav{gap:3px!important;padding:0 7px!important}
+ .afdp-bottom-nav .afdp-electric-nav-link{font-size:11px!important;padding:7px 4px!important;min-width:0}
+ .afdp-bottom-nav .afdp-electric-nav-link[data-active=true]{border-top:0!important}
+}
