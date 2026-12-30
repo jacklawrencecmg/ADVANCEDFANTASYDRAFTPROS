@@ -193,19 +193,20 @@ describe('Paywall UX (Prompt 30)', () => {
     test('Trade analyzer limit paywall has correct copy', () => {
       const copy = getFeaturePaywallCopy('trade_analyzer_limit');
       expect(copy.title).toBe('Analysis Limit Reached');
-      expect(copy.description).toContain('3');
+      expect(copy.description).toContain('only free analysis');
       expect(copy.cta).toBe('Upgrade to Unlimited');
     });
 
-    test('Paywall copy mentions 3 lifetime not 2/day', () => {
+    test('Paywall copy mentions only a single guest comparison', () => {
       const copy = getFeaturePaywallCopy('trade_analyzer_limit');
-      expect(copy.description).toContain('3');
-      expect(copy.description).not.toContain('2');
+      expect(copy.description).toContain('guest comparison');
+      expect(copy.description).not.toMatch(/3 total|2 per day/);
     });
 
-    test('Limit paywall mentions lifetime limit', () => {
+    test('Limit paywall requires a paid subscription for unlimited AI access', () => {
       const copy = getFeaturePaywallCopy('trade_analyzer_limit');
-      expect(copy.description.toLowerCase()).toContain('lifetime');
+      expect(copy.description.toLowerCase()).toContain('subscribe');
+      expect(copy.description).toContain('unlimited AI-powered');
     });
   });
 
