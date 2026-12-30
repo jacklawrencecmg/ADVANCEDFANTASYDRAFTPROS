@@ -1,64 +1,13 @@
-import { readFileSync } from 'fs';
-import { resolve } from 'path';
-
-describe('P0: Prior Weeks orphaned variable regression', () => {
-  it('should not reference historicalPropResults in afdp.tsx', () => {
-    const afdpPath = resolve(__dirname, '../afdp.tsx');
-    const content = readFileSync(afdpPath, 'utf-8');
-
-    // Verify no stale/unused references to orphaned historical props state
-    // Allow Vegas pipeline usage like historicalPropResults[pw.week]
-    expect(content).not.toMatch(/historicalPropResults\[\s*week\s*\]/);
-    expect(content).not.toMatch(/historicalPropResults,\s*setHistoricalPropResults/);
-    // Vegas pipeline is allowed to use: historicalPropResults[pw.week]
-    expect(content).toMatch(/historicalPropResults\[pw\.week\]/);
-  });
-
-  it('should not reference propGradingInProgress in afdp.tsx', () => {
-    const afdpPath = resolve(__dirname, '../afdp.tsx');
-    const content = readFileSync(afdpPath, 'utf-8');
-
-    // Verify no stale/unused references to orphaned grading state
-    // Allow Vegas pipeline usage like propGradingInProgress[pw.week]
-    expect(content).not.toMatch(/propGradingInProgress\[\s*week\s*\]/);
-    expect(content).not.toMatch(/propGradingInProgress,\s*setPropGradingInProgress/);
-    // Vegas pipeline is allowed to use: propGradingInProgress[pw.week]
-    expect(content).toMatch(/propGradingInProgress\[pw\.week\]/);
-  });
-
-  it('should not have orphaned Graded Props comment block', () => {
-    const afdpPath = resolve(__dirname, '../afdp.tsx');
-    const content = readFileSync(afdpPath, 'utf-8');
-
-    // Verify the orphaned comment block is removed
-    expect(content).not.toMatch(/Graded Props \(from database\)/);
-  });
-
-  it('should still have Prior Weeks section intact', () => {
-    const afdpPath = resolve(__dirname, '../afdp.tsx');
-    const content = readFileSync(afdpPath, 'utf-8');
-
-    // Verify Prior Weeks section still exists
-    expect(content).toMatch(/Prior Weeks Results/);
-    expect(content).toMatch(/PAST_WEEKS\.slice\(\)\.reverse\(\)/);
-  });
-
-  it('should still have game score display intact', () => {
-    const afdpPath = resolve(__dirname, '../afdp.tsx');
-    const content = readFileSync(afdpPath, 'utf-8');
-
-    // Verify game results rendering still works
-    expect(content).toMatch(/pwGames\.map/);
-    expect(content).toMatch(/spreadCover/);
-    expect(content).toMatch(/ouResult/);
-  });
-
-  it('should still have ATS/O-U results intact', () => {
-    const afdpPath = resolve(__dirname, '../afdp.tsx');
-    const content = readFileSync(afdpPath, 'utf-8');
-
-    // Verify ATS and O/U grading still present
-    expect(content).toMatch(/FAVORITES/);
-    expect(content).toMatch(/DOGS/);
-  });
+import {describe,it,expect} from "vitest";
+import {readFileSync} from "fs";
+import {resolve} from "path";
+import {mount,screen,fireEvent,waitFor,history} from "./vegas-test-fixtures";
+const app=readFileSync(resolve(__dirname,"../afdp.tsx"),"utf8");
+describe("P0: Prior Weeks orphaned variable regression",()=>{
+ it("does not use orphaned historical state",()=>{expect(app).not.toMatch(/historicalPropResults\[\s*week\s*\]/);expect(app).not.toMatch(/historicalPropResults,\s*setHistoricalPropResults/);});
+ it("loads historical grades without writes and renders selected data safely",async()=>{const f=mount("history");await screen.findByText("Newest Away @ Newest Home");expect(await screen.findByText(/Stored Player · Pass Yds · 210 · over · 240/)).toBeTruthy();expect(f.mock.calls.some(([u,i]:any)=>String(u).endsWith("fetch-grade-props")&&JSON.parse(i.body).fetch_only===true)).toBe(true);});
+ it("has no orphaned Graded Props comment or grading-state access",()=>{expect(app).not.toMatch(/Graded Props \(from database\)/);expect(app).not.toMatch(/propGradingInProgress\[\s*week\s*\]/);});
+ it("preserves prior weeks section",async()=>{mount("history");expect(await screen.findByRole("heading",{name:/Prior Weeks Results/})).toBeTruthy();});
+ it("preserves verified score and settlement display",async()=>{mount("history");expect(await screen.findByText(/Away A 20 – Home A 30/)).toBeTruthy();fireEvent.change(screen.getByLabelText("Archived week or snapshot"),{target:{value:"game-archive"}});expect(await screen.findByText("Covers")).toBeTruthy();expect(screen.getByText("Wins")).toBeTruthy();});
+ it("shows accurate favorite, underdog, and O/U summary only for matched scores",async()=>{mount("history");await screen.findByText("Newest Away @ Newest Home");fireEvent.change(screen.getByLabelText("Archived week or snapshot"),{target:{value:"game-archive"}});expect(await screen.findByText(/Favorites cover 1 · Underdogs cover 0 · Over 1 · Under 0/)).toBeTruthy();});
 });
