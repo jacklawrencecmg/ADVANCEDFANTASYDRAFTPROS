@@ -16,12 +16,12 @@ export function collectionEvents(events:any,now=Date.now()){
  return [...new Map(events.filter(e=>typeof e?.id==="string"&&/^[a-f0-9]{32}$/.test(e.id)&&Date.parse(e.startsAt)>now&&Date.parse(e.startsAt)<=now+7*86400000).map(e=>[e.id,e])).values()].sort((a:any,b:any)=>Date.parse(a.startsAt)-Date.parse(b.startsAt));
 }
 export function classifySport(s:any):string|null{
- if(s.key==="americanfootball_nfl_super_bowl_winner")return "futures";
- if(!s.key.startsWith("americanfootball_nfl_"))return null;
+ if(s?.key==="americanfootball_nfl_super_bowl_winner")return "futures";
+ if(typeof s?.key!=="string"||!s.key.startsWith("americanfootball_nfl_"))return null;
  const t=String(s.title||"")+" "+String(s.description||"");
- if(/division winner|win (?:the )?division/i.test(t))return "divisions";
- if(/(?:season|regular season) win totals?|team win totals?/i.test(t))return "wintotals";
- if(/\b(?:MVP|most valuable player|offensive player of the year|defensive player of the year|rookie of the year|coach of the year|comeback player of the year)\b/i.test(t))return "awards";
+ if(/division (?:winner|champion)|win (?:the )?division/i.test(t))return "divisions";
+ if(/(?:season|regular season) win totals?|team win totals?|regular season wins|total (?:regular season )?wins/i.test(t))return "wintotals";
+ if(/\b(?:MVP|most valuable player|offensive player of the year|defensive player of the year|rookie of the year|coach of the year|comeback player of the year|offensive rookie of the year|defensive rookie of the year|OPOY|DPOY|OROY|DROY|CPOY)\b/i.test(t))return "awards";
  if(/conference winner|(?:AFC|NFC) champion|make (?:the )?playoffs/i.test(t))return "futures";
  return null;
 }
@@ -62,4 +62,31 @@ export function settleGameQuote(q:any,s:any){
  if(q.market==="spreads"&&[s.home,s.away].includes(q.outcome)){const margin=(q.outcome===s.home?s.homeScore-s.awayScore:s.awayScore-s.homeScore)+q.point;return margin>0?"Covers":margin<0?"Does not cover":"Push";}
  if(q.market==="totals"&&["Over","Under"].includes(q.outcome)){const margin=s.homeScore+s.awayScore-q.point;return margin===0?"Push":((margin>0)===(q.outcome==="Over"))?"Wins":"Loses";}
  return "Unverified";
+}
+
+export const FUTURE_MODES=["futures","divisions","wintotals","awards"] as const;
+// Report inactive advertised categories separately from unsupported categories.
+// Only explicitly active NFL outrights can be requested.
+export function futureCoverage(sports:unknown,mode:string){
+ const matching=Array.isArray(sports)?sports.filter(s=>s?.has_outrights===true&&classifySport(s)===mode):[];
+ const keys=(list:any[])=>[...new Set<string>(list.map(s=>s.key))].sort();
+ const active=keys(matching.filter(s=>s.active===true));
+ const inactive=keys(matching.filter(s=>s.active===false));
+ return {active,inactive,status:active.length?"advertised":inactive.length?"out_of_season":"not_advertised"};
+}
+export const HISTORICAL_MARKETS=["h2h","spreads","totals"];
+export function historicalRequest(date:unknown,now=Date.now()){
+ // Single explicitly dated snapshot; no arbitrary provider paths or date ranges.
+ if(typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(date))return null;
+ const ms=Date.parse(date);
+ if(!Number.isFinite(ms)||new Date(ms).toISOString()!==(date.includes(".")?date:date.replace("Z",".000Z"))||ms>now-300000||ms<now-366*86400000)return null;
+ return new Date(ms).toISOString();
+}
+export function historicalQuotes(raw:any,requested:string){
+ const date=Date.parse(requested),snapshot=Date.parse(raw?.timestamp);
+ if(!Number.isFinite(date)||!Number.isFinite(snapshot)||snapshot>date||date-snapshot>600000||!Array.isArray(raw?.data))throw Error("Invalid historical snapshot timestamp or response.");
+ // Preserve exact bookmaker update and odds; omit in-progress games and any
+ // quote whose update postdates the provider's archive timestamp.
+ const quotes=normalizeQuotes(raw.data.filter((e:any)=>e?.sport_key==="americanfootball_nfl"),HISTORICAL_MARKETS,true,snapshot).filter(q=>Date.parse(q.updatedAt)<=snapshot);
+ return {snapshotAt:new Date(snapshot).toISOString(),quotes};
 }
