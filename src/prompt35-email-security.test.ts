@@ -191,7 +191,7 @@ describe('PROMPT 35: Email Security Hardening', () => {
     )
 
     // Verify it includes positive messaging elements
-    expect(confirmSection).toContain('📧') // Email emoji
+    expect(confirmSection).toContain('uiIcon("mail")') // Professional mail icon
     expect(confirmSection).toContain('Confirm your email') // Heading
     expect(confirmSection).toContain('Check your email and click the link') // Instructions
   })
