@@ -7,10 +7,12 @@ describe('Vegas Pipeline Restoration - Critical Regression Tests', () => {
   const edgeFuncPath = resolve(__dirname, '../supabase/functions/fetch-odds/index.ts');
 
   let afdpContent: string;
+  let liveContent: string;
   let edgeFuncContent: string;
 
   beforeAll(() => {
     afdpContent = readFileSync(afdpPath, 'utf-8');
+    liveContent = readFileSync(resolve(__dirname,'vegas-live.tsx'),'utf-8');
     edgeFuncContent = readFileSync(edgeFuncPath, 'utf-8');
   });
 
@@ -86,12 +88,14 @@ describe('Vegas Pipeline Restoration - Critical Regression Tests', () => {
   });
 
   it('should handle Prior Weeks with safe state access', () => {
-    expect(afdpContent).toMatch(/historicalPropResults\[pw\.week\]/);
-    expect(afdpContent).toMatch(/propGradingInProgress\[pw\.week\]/);
+    expect(liveContent).toContain('legacyProps?.props?.length');
+    expect(liveContent).toContain('legacyLoading');
+    expect(liveContent).toContain('legacyProps.results.find');
   });
 
   it('should show current NFL week in Player Props title', () => {
-    expect(afdpContent).toMatch(/Week.*Player Props/);
+    expect(liveContent).toMatch(/Week.*Player Props/);
+    expect(liveContent).toContain('nflWeek(events.find');
   });
 
   it('should have useEffect for loading historical props on Prior Weeks tab', () => {
