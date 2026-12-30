@@ -16,12 +16,21 @@ const indexSrc = readFileSync(indexPath, 'utf-8')
 // ── Primary Positioning ──────────────────────────────────────────
 
 describe('homepage: primary positioning', () => {
-  it('contains the primary headline "Fantasy Football Decisions"', () => {
-    expect(afdpSrc).toContain('Fantasy Football Decisions.')
+  it('contains the primary headline "Make every move"', () => {
+    expect(afdpSrc).toContain('Make every move')
   })
 
-  it('contains "Powered by Your League"', () => {
-    expect(afdpSrc).toContain('Powered by Your League.')
+  it('contains "a winning move"', () => {
+    expect(afdpSrc).toContain('a winning move.')
+  })
+
+  it('has the approved Electric dashboard and wordmark', () => {
+    expect(afdpSrc).toContain('THE INTELLIGENCE ADVANTAGE')
+    expect(afdpSrc).toContain('Explore Trade Intelligence')
+    expect(afdpSrc).toContain('afdp-electric-feature')
+    expect(afdpSrc).toContain('100*tvA/(tvA+tvB)')
+    expect(afdpSrc).toContain('tradeA.length>0||faabA>0')
+    expect(afdpSrc).toContain('tradeB.length>0||faabB>0')
   })
 
   it('index.html title contains the new positioning', () => {
