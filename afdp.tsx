@@ -3208,12 +3208,6 @@ export default function App(){
   },[darkMode]);
   var isPro = user && (user.plan === "pro" || user.plan === "elite");
   function PaywallCard(feature:FeatureKey){const copy=getFeaturePaywallCopy(feature);return React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:12,padding:24,textAlign:"center"}},React.createElement("h3",{style:{color:T.purpleLight,marginBottom:12}},user?copy.title:"Sign in to access "+(feature==="trade_analyzer_limit"?"AI analysis":copy.title.replace(" is a Pro Feature",""))),React.createElement("p",{style:{color:T.textSub,marginBottom:16}},copy.description),React.createElement("button",{onClick:function(){if(user){setReportSubTab("upgrade");setTab("reports");}else{setAuthMode("signup");setShowAuth(true);}},style:{background:T.purple,color:"#fff",padding:"12px 24px",borderRadius:8,border:"none",fontWeight:700,cursor:"pointer"}},user?copy.cta:"Create Account"),!user&&React.createElement("button",{onClick:function(){setAuthMode("signin");setShowAuth(true);},style:{background:"transparent",color:T.purpleLight,padding:"12px 16px",border:"none",cursor:"pointer"}},"Sign In to Continue"));}
-  useEffect(function(){
-    if(rankSubTab!=="vegas"||vegasSubTab!=="history"||!user?.token||!isPro)return;
-    let cancelled=false;const week=selectedHistoryWeek;updatePropLoading(v=>({...v,[week]:true}));setHistoricalPropErrors(v=>({...v,[week]:""}));
-    fetchHistoricalPropsForUI(user.token,week,2026).then(data=>{if(!cancelled)updateHistoricalProps(v=>({...v,[week]:data}));}).catch(e=>{if(!cancelled)setHistoricalPropErrors(v=>({...v,[week]:e.message||"Historical props unavailable."}));}).finally(()=>{if(!cancelled)updatePropLoading(v=>({...v,[week]:false}));});
-    return ()=>{cancelled=true;};
-  },[rankSubTab,vegasSubTab,selectedHistoryWeek,user?.token,isPro]);
   var isDynasty=leagueType==="Dynasty";
   var isSF=sfMode;
   var sKey=isDynasty?"PPR":(format==="Half"?"Half":(format==="Standard"?"Standard":"PPR"));
