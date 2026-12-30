@@ -190,8 +190,11 @@ describe('homepage: pricing behavior unchanged', () => {
     expect(afdpSrc).toContain('"$9.99"')
   })
 
-  it('7-day free trial exists', () => {
-    expect(afdpSrc).toContain('7-day free trial')
+  it('one guest trade replaces subscription trial; paid plans remain offered', () => {
+    expect(afdpSrc).toContain('PremiumLanding')
+    expect(afdpSrc).toContain('One free guest trade')
+    expect(afdpSrc).not.toContain('7-day free trial')
+    expect(afdpSrc).toContain('Subscribe')
   })
 })
 
