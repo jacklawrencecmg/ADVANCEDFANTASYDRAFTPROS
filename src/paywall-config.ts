@@ -75,7 +75,7 @@ export const FEATURE_PAYWALL_CONFIG: Record<FeatureKey, FeatureConfig> = {
     displayName: 'Trade Analyzer',
     description: 'Unlimited AI-powered trade analysis.',
     requiredTier: 'pro',
-    shortCopy: 'One guest comparison is free. Upgrade for unlimited AI analysis.'
+    shortCopy: 'Two guest comparisons are free. Upgrade for unlimited AI analysis.'
   }
 };
 
@@ -88,7 +88,7 @@ export function getFeaturePaywallCopy(feature: FeatureKey): { title: string; des
   if (feature === 'trade_analyzer_limit') {
     return {
       title: 'Analysis Limit Reached',
-      description: 'Your guest comparison is the only free analysis. Subscribe to unlock unlimited AI-powered Trade Analyzer access.',
+      description: 'Your two guest comparisons are the only free analyses. Subscribe to unlock unlimited AI-powered Trade Analyzer access.',
       cta: 'Upgrade to Unlimited'
     };
   }

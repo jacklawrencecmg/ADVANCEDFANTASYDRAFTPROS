@@ -189,7 +189,7 @@ describe('PROMPT 34: Final Product Validation', () => {
     expect(afdpSrc).not.toMatch(/expect\s*\(\s*true\s*\)\s*\.toBe\s*\(\s*true\s*\)/)
   })
 
-  it('Free plan contract: one guest preview and zero additional registered-free AI analyses', () => {
+  it('Free plan contract: two guest previews and zero additional registered-free AI analyses', () => {
     expect(afdpSrc).toMatch(/FREE_TRADE_LIMIT\s*=\s*0/)
     expect(afdpSrc).toContain('!paidAccess&&React.createElement(PremiumLanding')
     expect(afdpSrc).toContain('paidAccess&&tab==="trade"')

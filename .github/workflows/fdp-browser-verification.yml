@@ -61,8 +61,8 @@ jobs:
               if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
               if(path.endsWith('/guest-trade-trial')){
                 const body=req.postDataJSON();
-                if(body.action==='claim'&&!fixtureClaims){fixtureClaims++;return send({status:'granted',replayed:false});}
-                return send({status:fixtureClaims?'used':'available'});
+                if(body.action==='claim'&&fixtureClaims<2){fixtureClaims++;return send({status:'granted',remaining:2-fixtureClaims,replayed:false});}
+                return send({status:fixtureClaims>=2?'used':'available',remaining:2-fixtureClaims});
               }
               if(path.endsWith('/auth/v1/user'))return send(user);
               if(path.endsWith('/rest/v1/users'))return send({name:'Browser test',plan,is_pro:plan==='pro',is_admin:false});
@@ -98,12 +98,25 @@ jobs:
                 await form.getByRole('button',{name:/CeeDee Lamb/}).click();
                 await form.getByRole('textbox',{name:'Team B search'}).fill('Garrett Wilson');
                 await form.getByRole('button',{name:/Garrett Wilson/}).click();
+                const headshots=form.locator('img[src*="sleepercdn.com/content/nfl/players/thumb/"]');
+                assert.equal(await headshots.count(),2,'selected player headshots are restored');
+                await guestPage.waitForFunction(()=>Array.from(document.querySelectorAll('[data-guest-trial] img')).length===2&&Array.from(document.querySelectorAll('[data-guest-trial] img')).every(img=>img.complete&&img.naturalWidth>0));
                 await guestPage.screenshot({path:'browser-evidence/'+name+'-guest-before.png'});
                 await form.getByRole('button',{name:'Analyze my free trade'}).click();
-                await form.getByText('Your free analysis has been used.').waitFor();
-                assert.equal(fixtureClaims,1);assert.equal(await form.getByRole('button',{name:'Analyze my free trade'}).count(),0);
+                await form.getByText(/1 free analysis remaining/).waitFor();
+                assert.equal(fixtureClaims,1);
                 await guestPage.reload({waitUntil:'domcontentloaded'});
-                await form.getByText('Your free analysis has been used.').waitFor();
+                await form.getByText(/1 free analysis remaining/).waitFor();
+                await form.getByRole('textbox',{name:'Team A search'}).fill('CeeDee Lamb');
+                await form.getByRole('button',{name:/CeeDee Lamb/}).click();
+                await form.getByRole('textbox',{name:'Team B search'}).fill('Garrett Wilson');
+                await form.getByRole('button',{name:/Garrett Wilson/}).click();
+                await form.getByRole('spinbutton',{name:'Team B FAAB'}).fill('20');
+                await form.getByRole('button',{name:'Analyze my free trade'}).click();
+                await form.getByText('Your two free analyses have been used.').waitFor();
+                assert.equal(fixtureClaims,2);assert.equal(await form.getByRole('button',{name:'Analyze my free trade'}).count(),0);
+                await guestPage.reload({waitUntil:'domcontentloaded'});
+                await form.getByText('Your two free analyses have been used.').waitFor();
                 assert.equal(await form.getByRole('button',{name:'Analyze my free trade'}).count(),0,'reload must not restore free trial');
                 assert.equal(await form.getByRole('button',{name:'Create account'}).count(),1);
                 await guestPage.getByRole('button',{name:'Choose Pro'}).waitFor();
@@ -230,7 +243,7 @@ jobs:
                 await filters.waitFor();
                 await page.screenshot({path:'browser-evidence/'+name+'-rankings-light.png'});
                 assert.deepEqual(errors,[],'uncaught browser runtime errors');
-                results.push({viewport:name,passed:true,checks:['dark gradient','light gradient','theme persistence','single guest claim and reload prevention','paid AI comparison','rankings','news','responsive research layouts','research shortcuts','Vegas guest locked and paid access']});
+                results.push({viewport:name,passed:true,checks:['dark gradient','light gradient','theme persistence','two distinct guest claims, restored mapped headshots and reload prevention','paid AI comparison','rankings','news','responsive research layouts','research shortcuts','Vegas guest locked and paid access']});
               } catch(error) {
                 results.push({viewport:name,passed:false,error:String(error),pageErrors:errors});
                 await page.screenshot({path:'browser-evidence/'+name+'-failure.png'}).catch(()=>{});
