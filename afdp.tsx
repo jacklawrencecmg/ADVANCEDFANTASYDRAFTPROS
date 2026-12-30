@@ -8509,7 +8509,7 @@ export default function App(){
           ))),
           injuryReport&&!injuryReport.rows.some(row=>newsPos==="All"||row.pos===newsPos)&&React.createElement("div",{style:{fontSize:12,color:T.textSub}},"No injury status rows returned for this filter. This does not establish that all players are healthy.")
         ),
-        React.createElement("details",{className:"afdp-news-archive"},React.createElement("summary",null,"Archived dynasty news"),
+        React.createElement("details",{className:"afdp-news-archive",open:true},React.createElement("summary",null,"Archived dynasty news"),
         React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:10}},"Historical editorial entries, not verified as current."),
         React.createElement("div",{className:"afdp-news-grid"},DYNASTY_NEWS.filter(function(n){return newsPos==="All"||n.pos===newsPos;}).map(function(item){
           var tagColor=item.tag==="INJURY"?T.red:item.tag==="TRADE"?T.purple:item.tag==="DRAFT"?T.green:T.gold;
