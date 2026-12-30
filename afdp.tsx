@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { VegasLive } from "./src/vegas-live";
+import { PremiumLanding } from "./src/premium-landing";
 import { createClient } from "@supabase/supabase-js";
 import { tVal as canonicalTradeTotal, computeTradePositionalImpact, computeTradeAgeImpact, computeDynastyTradeVal, computeRedraftTradeVal, REDRAFT_TV_MULT, VALUES_UPDATED_AT, PRODUCT_STATS, formatContextLabel, explainFdpValue, generateTradeCandidates, computeTeamPosValues, computeTeamNeeds, computePosRanksForTeams, computeValueChange, isSnapshotContextSupported, normalizeSnapshotContext, HISTORY_PAGE_SIZE, findComparisonSnapshots, explainValueMovement, formatCalendarDate, formatRelativeTime, leagueFetchedAtKey, deriveProvider, freshnessFetchVerb } from "./src/logic";
 import type { FdpSnapshot } from "./src/logic";
@@ -106,8 +107,8 @@ const LEAGUE_TYPES=["Dynasty","Redraft"];
 const FORMATS=["Superflex","PPR","Half","Standard"];
 const ALL_POSITIONS=["ALL","QB","RB","WR","TE","K","DST","DL","LB","DB"];
 const PRIME={QB:[26,35],RB:[22,27],WR:[23,29],TE:[25,30],K:[25,38],DST:[0,99],DL:[23,30],LB:[23,30],DB:[23,29]};
-const FREE_RANK_LIMIT=20;
-const FREE_TRADE_LIMIT=3; // PHASE 4D.0.3: Lifetime free analyses per account
+const FREE_RANK_LIMIT=0;
+const FREE_TRADE_LIMIT=0; // One guest comparison; authenticated free accounts have no additional AI allowance
 const DYNASTY_NEWS=[
   {id:83,ts:"Sep 15",tag:"INJURY",pos:"WR",title:"A.J. Brown placed on IR — high ankle sprain out until Week 6+",body:"Patriots WR A.J. Brown suffered a high ankle sprain in the Wednesday night season opener vs. Seattle and has been placed on injured reserve. He's expected to miss at least 4-5 weeks. At 29, this is a brutal blow to his dynasty value — NE's passing game takes a massive hit without him. Drake Maye loses his WR1. Dynasty managers should sell if someone will buy at a discount. D.J. Moore and Keon Coleman see target bumps in Buffalo-style offenses. Brown's value drops from 5,800 to 4,800."},
   {id:82,ts:"Sep 15",tag:"INJURY",pos:"QB",title:"Kyler Murray concussion — Carson Wentz leads Vikings comeback",body:"Minnesota QB Kyler Murray exited in the first quarter with a concussion after a hit from GB LB Quay Walker. Carson Wentz entered and was brilliant — 12/19, 133 yards, 3 TDs, 0 INT — leading a 29-0 run to beat the Packers 39-22. Murray is week-to-week. Dynasty impact: Murray's value dips on injury concern at 29. J.J. McCarthy could get an opportunity if Murray misses extended time. Wentz is a streaming QB2 in the interim."},
@@ -2120,8 +2121,8 @@ function WhyThisValue(props:{factors:ValueFactor[],T:any,formatLabel:string}){
 }
 
 var PLANS=[{id:"free",label:"Free",priceStr:"$0",sub:"forever"},{id:"pro",label:"Pro",priceStr:"$2.99",sub:"/mo"},{id:"elite",label:"Elite",priceStr:"$9.99",sub:"/mo"}];
-var COMPARE_ROWS=[["Trade Analyzer",true,true,true],["FAAB + Draft Picks",true,true,true],["IDP Rankings",true,true,true],["Top 20 Rankings",true,true,true],["Full 600+ Rankings",false,true,true],["League Import",false,true,true],["AI Trade Suggestions",false,true,true],["Market Alerts",false,true,true],["Roster Grades",false,true,true],["Power Rankings",false,true,true],["Priority Support",false,false,true],["CSV Export",false,false,true]];
-var FAQS=[{q:"What makes Fantasy Draft Pros the best dynasty trade analyzer?",a:"We combine 1,000+ player values updated throughout the season across all positions including IDP, with FAAB budget tracking, draft pick values, and support for every major scoring format."},{q:"Is the dynasty trade calculator free?",a:"Yes! The core trade analyzer with 2026 player values is completely free — no account required. Pro features (unlimited trades, league import, full rankings) include a 7-day free trial."},{q:"Does it support IDP dynasty leagues?",a:"Absolutely. We rank DL, LB, and DB with full VBD scoring, age grades, and trade values."},{q:"Does Fantasy Draft Pros have superflex rankings?",a:"Yes — Superflex mode boosts QB values appropriately for SF leagues."},{q:"How often are player values updated?",a:"Player values are updated throughout the season as player situations change. The current values date is shown wherever values appear. There is no fixed daily or weekly schedule \u2014 updates are published as needed."},{q:"What league platforms are supported?",a:"Sleeper and ESPN — plus manual roster entry for Yahoo and other platforms."}];
+var COMPARE_ROWS=[["One guest comparison",true,true,true],["Unlimited AI trade analysis",false,true,true],["FAAB + Draft Picks",false,true,true],["IDP Rankings",false,true,true],["Player Rankings",false,true,true],["Full 600+ Rankings",false,true,true],["League Import",false,true,true],["AI Trade Suggestions",false,true,true],["Market Alerts",false,true,true],["Roster Grades",false,true,true],["Power Rankings",false,true,true],["Priority Support",false,false,true],["CSV Export",false,false,true]];
+var FAQS=[{q:"What makes Fantasy Draft Pros the best dynasty trade analyzer?",a:"We combine 1,000+ player values updated throughout the season across all positions including IDP, with FAAB budget tracking, draft pick values, and support for every major scoring format."},{q:"Is the dynasty trade calculator free?",a:"One guest trade comparison is free — then sign up and subscribe. Pro features (unlimited trades, league import, full rankings) require a paid subscription."},{q:"Does it support IDP dynasty leagues?",a:"Absolutely. We rank DL, LB, and DB with full VBD scoring, age grades, and trade values."},{q:"Does Fantasy Draft Pros have superflex rankings?",a:"Yes — Superflex mode boosts QB values appropriately for SF leagues."},{q:"How often are player values updated?",a:"Player values are updated throughout the season as player situations change. The current values date is shown wherever values appear. There is no fixed daily or weekly schedule \u2014 updates are published as needed."},{q:"What league platforms are supported?",a:"Sleeper and ESPN — plus manual roster entry for Yahoo and other platforms."}];
 
 function AuthModal(props){
   var T=props.T||DARK,onClose=props.onClose,onAuth=props.onAuth,initMode=props.mode||"signup";
@@ -2205,7 +2206,7 @@ function AuthModal(props){
         React.createElement("img",{src:logoSrc,alt:"Fantasy DraftPros",style:{height:56,width:"auto",maxWidth:240}})
       ),
       step===1&&React.createElement("div",null,
-        mode!=="forgot"&&React.createElement("div",{style:{textAlign:"center",marginBottom:18}},React.createElement("div",{style:{fontWeight:900,fontSize:22,marginBottom:4}},mode==="signup"?"Create Account":"Welcome Back"),React.createElement("div",{style:{fontSize:13,color:T.textSub}},mode==="signup"?"Start your 7-day free trial":"Sign in to your account")),
+        mode!=="forgot"&&React.createElement("div",{style:{textAlign:"center",marginBottom:18}},React.createElement("div",{style:{fontWeight:900,fontSize:22,marginBottom:4}},mode==="signup"?"Create Account":"Welcome Back"),React.createElement("div",{style:{fontSize:13,color:T.textSub}},mode==="signup"?"Create your account to choose a paid plan":"Sign in to your account")),
         signupConfirmationPending&&React.createElement("div",{style:{textAlign:"center",padding:"20px 0"}},
         React.createElement("div",{style:{fontSize:32,marginBottom:12}},"📧"),
         React.createElement("div",{style:{fontWeight:800,fontSize:18,marginBottom:8}},"Confirm your email"),
@@ -2247,18 +2248,18 @@ function AuthModal(props){
         )
       ),
       step===2&&React.createElement("div",null,
-        React.createElement("div",{style:{textAlign:"center",marginBottom:18}},React.createElement("div",{style:{fontWeight:900,fontSize:22,marginBottom:4}},"Choose Your Plan"),React.createElement("div",{style:{fontSize:13,color:T.textSub}},"7-day free trial on all paid plans")),
+        React.createElement("div",{style:{textAlign:"center",marginBottom:18}},React.createElement("div",{style:{fontWeight:900,fontSize:22,marginBottom:4}},"Choose Your Plan"),React.createElement("div",{style:{fontSize:13,color:T.textSub}},"Choose a subscription to unlock premium tools")),
         PLANS.filter(function(p){return p.id!=="elite"||isAdminEmail(email);}).map(function(p){
           var active=plan===p.id;
           return React.createElement("div",{key:p.id,onClick:function(){setPlan(p.id);},style:{background:active?T.purple+"18":T.bgInput,border:"2px solid "+(active?T.purple:T.border),borderRadius:14,padding:"14px 16px",marginBottom:10,cursor:"pointer"}},
             React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4}},React.createElement("div",{style:{fontWeight:800,fontSize:15,color:active?T.purple:T.text}},p.label),React.createElement("div",{style:{fontWeight:900,fontSize:16,color:active?T.purple:T.textSub}},p.priceStr+(p.id==="free"?"":p.sub))),
-            p.id==="free"&&React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Core trade analyzer + top 20 rankings"),
+            p.id==="free"&&React.createElement("div",{style:{fontSize:12,color:T.textSub}},"One free guest comparison; Pro and Elite unlock all tools"),
             p.id==="pro"&&React.createElement("div",null,React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:4}},"Full rankings, league import, AI tools"),React.createElement("span",{style:{background:T.purple,color:"#fff",fontSize:9,fontWeight:800,borderRadius:4,padding:"2px 7px"}},"MOST POPULAR")),
             p.id==="elite"&&React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Everything in Pro + Vegas lines + priority support")
           );
         }),
         err&&React.createElement("div",{style:{fontSize:12,color:T.red,marginBottom:10,padding:"8px 12px",background:T.red+"15",borderRadius:8}},err),
-        React.createElement("button",{onClick:submit,disabled:loading,style:{width:"100%",padding:"14px",borderRadius:12,border:"none",cursor:"pointer",fontWeight:800,fontSize:15,background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",opacity:loading?0.7:1,marginTop:4}},loading?"...":(plan==="free"?"Start Free":"Start 7-Day Free Trial")),
+        React.createElement("button",{onClick:submit,disabled:loading,style:{width:"100%",padding:"14px",borderRadius:12,border:"none",cursor:"pointer",fontWeight:800,fontSize:15,background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",opacity:loading?0.7:1,marginTop:4}},loading?"...":(plan==="free"?"Start Free":"Subscribe")),
         React.createElement("div",{style:{textAlign:"center",marginTop:8,fontSize:11,color:T.textDim}},plan!=="free"?"Cancel anytime.":"Upgrade anytime.")
       )
     )
@@ -2852,20 +2853,20 @@ export default function App(){
   var [tradeRosterSide,setTradeRosterSide]=useState<"A"|"B"|null>(null);
   var [tradeRosterTeam,setTradeRosterTeam]=useState(0);
   var [analyzed,setAnalyzed]=useState(false);
-  var [tradeQuota,setTradeQuota]=useState({limit_per_day:3,used_count:0,reserved_count:0,remaining_count:0,quota_date:"",is_unlimited:false,loading:true,error:null});
+  var [tradeQuota,setTradeQuota]=useState({limit_per_day:0,used_count:0,reserved_count:0,remaining_count:0,quota_date:"",is_unlimited:false,loading:true,error:null});
   async function fetchTradeQuotaStatus(userToken: string) {
-    if(!userToken){setTradeQuota({limit_per_day:3,used_count:0,reserved_count:0,remaining_count:0,quota_date:"",is_unlimited:false,loading:false,error:"Not authenticated"});return;}
+    if(!userToken){setTradeQuota({limit_per_day:0,used_count:0,reserved_count:0,remaining_count:0,quota_date:"",is_unlimited:false,loading:false,error:"Not authenticated"});return;}
     setTradeQuota(prev=>({...prev,loading:true,error:null}));
     try{
       const res=await callEdgeFn("trade-quota-status",{},userToken);
       if(res.quota){
         setTradeQuota({...res.quota,loading:false,error:null});
       }else{
-        setTradeQuota({limit_per_day:3,used_count:0,reserved_count:0,remaining_count:0,quota_date:"",is_unlimited:false,loading:false,error:"Failed to load quota"});
+        setTradeQuota({limit_per_day:0,used_count:0,reserved_count:0,remaining_count:0,quota_date:"",is_unlimited:false,loading:false,error:"Failed to load quota"});
       }
     }catch(e){
       console.error("[trade-quota] fetch failed:",e);
-      setTradeQuota({limit_per_day:3,used_count:0,reserved_count:0,remaining_count:0,quota_date:"",is_unlimited:false,loading:false,error:"Quota fetch error"});
+      setTradeQuota({limit_per_day:0,used_count:0,reserved_count:0,remaining_count:0,quota_date:"",is_unlimited:false,loading:false,error:"Quota fetch error"});
     }
   }
   var pendingRequestRef=useRef({requestId:null,payloadKey:null});
@@ -2906,8 +2907,8 @@ export default function App(){
   var [contactSubject,setContactSubject]=useState("");
   var [contactMsg,setContactMsg]=useState("");
   var [contactSent,setContactSent]=useState(false);
-  var [user,setUser]=useState(function(){try{var s=localStorage.getItem('fdp_user_v1');if(s){var u=JSON.parse(s);setTrackedUser(u?.email||"");return u;}return null;}catch(e){return null;}});
-  function saveAndSetUser(u){try{if(u)localStorage.setItem("fdp_user_v1",JSON.stringify(u));else localStorage.removeItem("fdp_user_v1");}catch(e){}setUser(u);setTrackedUser(u?.email||"");if(u?.token)fetchTradeQuotaStatus(u.token);else setTradeQuota({limit_per_day:3,used_count:0,reserved_count:0,remaining_count:0,quota_date:"",is_unlimited:false,loading:false,error:null});}
+  var [user,setUser]=useState<any>(null); // Entitlements hydrate from Supabase Auth and the server profile, not localStorage.
+  function saveAndSetUser(u){try{if(u)localStorage.setItem("fdp_user_v1",JSON.stringify(u));else localStorage.removeItem("fdp_user_v1");}catch(e){}setUser(u);setTrackedUser(u?.email||"");if(u?.token)fetchTradeQuotaStatus(u.token);else setTradeQuota({limit_per_day:0,used_count:0,reserved_count:0,remaining_count:0,quota_date:"",is_unlimited:false,loading:false,error:null});}
   var [showPostPayment,setShowPostPayment]=useState(false);
   var [postPaymentLoading,setPostPaymentLoading]=useState(false);
   var [postPaymentStatus,setPostPaymentStatus]=useState("");
@@ -3207,6 +3208,7 @@ export default function App(){
     if(themeMeta)themeMeta.setAttribute("content",darkMode?DARK.bg:LIGHT.bg);
   },[darkMode]);
   var isPro = user && (user.plan === "pro" || user.plan === "elite");
+  var paidAccess=Boolean(isPaidTier(user)||user?.isAdmin);
   function PaywallCard(feature:FeatureKey){const copy=getFeaturePaywallCopy(feature);return React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:12,padding:24,textAlign:"center"}},React.createElement("h3",{style:{color:T.purpleLight,marginBottom:12}},user?copy.title:"Sign in to access "+(feature==="trade_analyzer_limit"?"AI analysis":copy.title.replace(" is a Pro Feature",""))),React.createElement("p",{style:{color:T.textSub,marginBottom:16}},copy.description),React.createElement("button",{onClick:function(){if(user){setReportSubTab("upgrade");setTab("reports");}else{setAuthMode("signup");setShowAuth(true);}},style:{background:T.purple,color:"#fff",padding:"12px 24px",borderRadius:8,border:"none",fontWeight:700,cursor:"pointer"}},user?copy.cta:"Create Account"),!user&&React.createElement("button",{onClick:function(){setAuthMode("signin");setShowAuth(true);},style:{background:"transparent",color:T.purpleLight,padding:"12px 16px",border:"none",cursor:"pointer"}},"Sign In to Continue"));}
   var isDynasty=leagueType==="Dynasty";
   var isSF=sfMode;
@@ -3347,7 +3349,7 @@ export default function App(){
   }
   async function analyzeTrade(){
           if((tradeA.length===0&&faabA<=0)||(tradeB.length===0&&faabB<=0))return;
-          if(!user?.token||(!isPro&&(tradeQuota.loading||tradeQuota.error||tradeQuota.remaining_count<=0))){setAnalyzed(true);setAiAnalysis(!user?.token?"Sign in to request AI analysis.":tradeQuota.loading?"AI quota is loading. Try again shortly.":tradeQuota.error?"AI quota is unavailable. Retry after refreshing.":"Lifetime AI trade limit reached.");setTradeSaved(false);setPollVote(null);setPollResults(null);recordTradeAnalysis("free_comparison");return;}
+          if(!user?.token||!paidAccess){setAnalyzed(false);setAiAnalysis("");if(!user){setAuthMode("signup");setShowAuth(true);}else{setReportSubTab("upgrade");setTab("reports");}return;}
           var tCtx=tradeContext;
           var currentPayloadKey=getPayloadKey(tradeA,tradeB,tvA,tvB,scoring,tCtx.posImpact,tCtx.ageA.avg!=null||tCtx.ageB.avg!=null?{avgA:tCtx.ageA.avg,avgB:tCtx.ageB.avg}:undefined,tCtx.draftCap.sent.length>0||tCtx.draftCap.received.length>0?{valSent:tCtx.draftCap.valSent,valReceived:tCtx.draftCap.valReceived,net:tCtx.draftCap.net}:undefined,tCtx.rosterImpact?{side:tCtx.rosterImpact.side,team:tCtx.rosterImpact.team,valDelta:tCtx.rosterImpact.delta,lineupDelta:tCtx.rosterImpact.lnA&&tCtx.rosterImpact.lnB?tCtx.rosterImpact.lnA.sv-tCtx.rosterImpact.lnB.sv:null}:undefined,tCtx.warnings.length>0?tCtx.warnings:undefined,tCtx.fmtNotes.length>0?tCtx.fmtNotes:undefined);
           var shouldGenerateNewId=!pendingRequestRef.current.requestId||pendingRequestRef.current.payloadKey!==currentPayloadKey;
@@ -3648,7 +3650,7 @@ export default function App(){
   var LogoSvg=React.createElement("img",{src:appLogoSrc,alt:"Fantasy DraftPros",style:{height:28,width:"auto"}});
 
   function electricNav(target:string){
-    if((target==="league"||target==="reports")&&!canAccessLeagueFeatures(user)){setAuthMode("signup");setShowAuth(true);return;}
+    if(!paidAccess&&["league","reports","rankings","vegas"].includes(target)){setReportSubTab("upgrade");setTab("reports");return;}
     if(target==="admin"&&(!user||!user.isAdmin))return;
     if(target==="overview"||target==="trade"){
       setElectricTradeFocused(target==="trade");setTab("trade");trackEvent("tab_change",{tab:"trade"});
@@ -3739,7 +3741,7 @@ export default function App(){
         // CTA
         React.createElement("div",{style:{textAlign:"center",marginTop:24,marginBottom:32}},
           React.createElement("a",{href:"/",onClick:function(e:any){e.preventDefault();setFdpValuePage(false);window.history.pushState({},"","/");document.title="Fantasy Draft Pros \u2014 Fantasy Football Decisions Powered by Your League";setTab("trade");},style:{display:"inline-block",padding:"14px 32px",borderRadius:14,border:"none",background:"linear-gradient(135deg,#1d4ed8,#1e40af)",color:"#fff",fontWeight:800,fontSize:15,textDecoration:"none",cursor:"pointer"}},"Try the Trade Analyzer"),
-          React.createElement("div",{style:{marginTop:12,fontSize:11,color:T.textDim}},"Free \u00B7 No account required \u00B7 1,000+ player values")
+          React.createElement("div",{style:{marginTop:12,fontSize:11,color:T.textDim}},"One free guest trade · Subscribe for full tools")
         ),
         // Footer
         React.createElement("div",{style:{textAlign:"center",padding:"20px 0 40px",fontSize:11,color:T.textDim}},
@@ -4071,7 +4073,7 @@ export default function App(){
           React.createElement("div",{style:{fontWeight:900,fontSize:18,color:T.text,marginBottom:6}},"Trade "+pp.name+"?"),
           React.createElement("div",{style:{fontSize:13,color:T.textSub,marginBottom:14}},"Use our free dynasty trade analyzer to see if you're getting fair value."),
           React.createElement("a",{href:"/",onClick:function(e:any){e.preventDefault();setPlayerPage(null);window.history.pushState({},"","/");document.title="Fantasy Draft Pros — Fantasy Football Decisions Powered by Your League";setTab("trade");},style:{display:"inline-block",padding:"14px 32px",borderRadius:14,border:"none",background:"linear-gradient(135deg,#1d4ed8,#1e40af)",color:"#fff",fontWeight:800,fontSize:15,textDecoration:"none",cursor:"pointer"}},"Analyze Trade Now"),
-          React.createElement("div",{style:{marginTop:12,fontSize:11,color:T.textDim}},"Free · No account required · 1,000+ player values")
+          React.createElement("div",{style:{marginTop:12,fontSize:11,color:T.textDim}},"One free guest trade · Subscribe for full tools")
         ),
         // Browse other players
         React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:"16px 18px",marginBottom:20}},
@@ -4410,7 +4412,7 @@ export default function App(){
     // RIGHT COLUMN WRAPPER (ticker + main content for proper desktop flex layout)
     React.createElement("div",{className:"afdp-main-column",style:{flex:1,display:"flex",flexDirection:"column",minWidth:0,minHeight:0,height:"100vh",marginLeft:isDesktop?220:0}},
       // Dynasty Value Ticker (all tabs — outside scroll wrapper so it stays fixed)
-      React.createElement("div",{className:"afdp-ticker",style:{width:"100%",overflow:"hidden",background:darkMode?"#0a1320":"#edf5ff",borderBottom:"1px solid "+T.border,padding:"6px 0",flexShrink:0}},
+      paidAccess&&React.createElement("div",{className:"afdp-ticker",style:{width:"100%",overflow:"hidden",background:darkMode?"#0a1320":"#edf5ff",borderBottom:"1px solid "+T.border,padding:"6px 0",flexShrink:0}},
         React.createElement("div",{ref:tickerRef,style:{display:"flex",gap:20,width:"200%",whiteSpace:"nowrap"}},
           rankedPlayers.filter(function(p){return ["QB","RB","WR","TE"].indexOf(p.pos)>=0;}).slice(0,100).concat(rankedPlayers.filter(function(p){return ["QB","RB","WR","TE"].indexOf(p.pos)>=0;}).slice(0,100)).map(function(p,i){
             var pc=POS_COLORS[p.pos]||T.purple;
@@ -4426,8 +4428,10 @@ export default function App(){
       // MAIN CONTENT WRAPPER (flex:1 on desktop for sidebar layout)
       React.createElement("div",{className:"afdp-main-content",style:{flex:1,minWidth:0,overflowY:"auto",width:isDesktop?"100%":undefined,paddingBottom:isDesktop?40:50}},
 
+    // Public landing and one server-allocated guest trade. Premium workspaces require a paid profile.
+    !paidAccess&&React.createElement(PremiumLanding,{key:"premium-landing",theme:T,pool:tradePool,budget,scoring,totals:canonicalTradeTotal,edgeUrl:EDGE_URL,user,showTrial:tab==="trade",onSignup:function(){setAuthMode("signup");setShowAuth(true);},onSignin:function(){setAuthMode("signin");setShowAuth(true);},onUpgrade:function(plan){handleCheckout(plan,"monthly");},onResult:function(r){void getGeo().catch(()=>null).then(geo=>trackEvent("trade_analyzed",{mode:"guest_trial",sideA:r.sideA.map(p=>p.name),sideB:r.sideB.map(p=>p.name),tvA:r.totalA,tvB:r.totalB,scoring:r.scoring,faabA:r.faabA,faabB:r.faabB,country:geo?.country||"",city:[geo?.city,geo?.region].filter(Boolean).join(", "),flag:geo?.flag||""}));}}),
     // ════ TRADE TAB ════
-    tab==="trade"&&React.createElement("div",{className:"afdp-trade-workspace",style:{padding:"16px 16px 0"}},
+    paidAccess&&tab==="trade"&&React.createElement("div",{className:"afdp-trade-workspace",style:{padding:"16px 16px 0"}},
       React.createElement("section",{className:"afdp-hero afdp-electric-hero","aria-labelledby":"afdp-hero-title"},
         React.createElement("div",{className:"afdp-hero-copy"},
           React.createElement("div",{className:"afdp-electric-eyebrow"},"THE NEXT GENERATION OF FANTASY"),
@@ -4463,10 +4467,10 @@ export default function App(){
       ),
       React.createElement("div",{"data-trade-form":true,className:"afdp-trade-builder",style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:20,padding:18,marginBottom:20}},
         React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:2}},
-          React.createElement("div",{className:"afdp-builder-heading",style:{fontWeight:800,fontSize:16,color:T.text}},"Free Dynasty Trade Analyzer - 2026"),
+          React.createElement("div",{className:"afdp-builder-heading",style:{fontWeight:800,fontSize:16,color:T.text}},"Dynasty Trade Analyzer - 2026"),
           React.createElement("button",{onClick:loadLiveProj,style:{padding:"5px 10px",borderRadius:8,border:"1px solid "+(liveProj?T.green:T.border),background:liveProj?T.green+"18":"transparent",color:liveProj?T.green:T.textSub,fontWeight:700,fontSize:10,cursor:"pointer",whiteSpace:"nowrap",flexShrink:0}},liveProjLoading?"Loading...":(liveProj?"Wk "+liveProj.week+" Proj \u2713":"Load Wk Proj"))
         ),
-        React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:4}},liveProj?"Week "+liveProj.week+" projections loaded for matchup tools; season player values remain dated.":"No account required - Offensive + IDP + FAAB + Draft Picks"),
+        React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:4}},liveProj?"Week "+liveProj.week+" projections loaded for matchup tools; season player values remain dated.":"Offensive + IDP + FAAB + Draft Picks"),
         liveProjError&&React.createElement("div",{role:"status",style:{color:T.gold,fontSize:11,marginBottom:6}},liveProjError),
         React.createElement("div",{style:{fontSize:10,color:T.textDim,marginBottom:10}},SEASON_VALUE_LABEL),
         React.createElement("div",{style:{background:T.bgInput,borderRadius:12,padding:12,marginBottom:14}},
@@ -5088,16 +5092,16 @@ export default function App(){
         ),
         React.createElement("div",{style:{background:"linear-gradient(135deg,#1e1040,#1a1035)",border:"2px solid "+T.purple,borderRadius:20,padding:20,marginBottom:12,position:"relative",overflow:"hidden"}},
           React.createElement("div",{style:{position:"absolute",top:0,right:0,background:"linear-gradient(135deg,"+T.purple+",#1e40af)",borderBottomLeftRadius:12,padding:"4px 14px",fontSize:10,fontWeight:800,color:"#fff"}},"MOST POPULAR"),
-          React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:16,marginTop:6}},React.createElement("div",null,React.createElement("div",{style:{fontWeight:900,fontSize:18,color:T.purple,marginBottom:2}},"Pro"),React.createElement("div",{style:{fontSize:12,color:T.textSub}},"7-day free trial")),React.createElement("div",{style:{textAlign:"right"}},React.createElement("div",{style:{fontWeight:900,fontSize:28}},"$2.99",React.createElement("span",{style:{fontSize:14,fontWeight:400,color:T.textSub}},"/mo")),React.createElement("div",{style:{fontSize:10,color:T.textDim}},"cancel anytime"))),
+          React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:16,marginTop:6}},React.createElement("div",null,React.createElement("div",{style:{fontWeight:900,fontSize:18,color:T.purple,marginBottom:2}},"Pro"),React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Paid subscription")),React.createElement("div",{style:{textAlign:"right"}},React.createElement("div",{style:{fontWeight:900,fontSize:28}},"$2.99",React.createElement("span",{style:{fontSize:14,fontWeight:400,color:T.textSub}},"/mo")),React.createElement("div",{style:{fontSize:10,color:T.textDim}},"cancel anytime"))),
           ["Everything in Free","Full rankings - 600+ players","Sleeper league import","ESPN import + manual roster entry","AI trade suggestions + analysis","Roster grades + team strategy","Power rankings + playoff odds","Market alerts - buy low sell high"].map(function(f){return React.createElement("div",{key:f,style:{display:"flex",alignItems:"flex-start",gap:10,marginBottom:7}},React.createElement("span",{style:{color:T.purple,fontSize:14,flexShrink:0,marginTop:1}},"v"),React.createElement("span",{style:{fontSize:13,color:"#fff",lineHeight:1.4}},f));}),
-          React.createElement("button",{disabled:checkoutLoading,onClick:function(){handleCheckout("pro","monthly");},style:{width:"100%",marginTop:16,padding:"14px",borderRadius:12,border:"none",background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",cursor:checkoutLoading?"wait":"pointer",fontWeight:800,fontSize:14,opacity:checkoutLoading?0.7:1}},checkoutLoading?"Processing...":user?"Upgrade to Pro →":"Start 7-Day Free Trial"),
+          React.createElement("button",{disabled:checkoutLoading,onClick:function(){handleCheckout("pro","monthly");},style:{width:"100%",marginTop:16,padding:"14px",borderRadius:12,border:"none",background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",cursor:checkoutLoading?"wait":"pointer",fontWeight:800,fontSize:14,opacity:checkoutLoading?0.7:1}},checkoutLoading?"Processing...":user?"Upgrade to Pro →":"Subscribe"),
           checkoutErr&&React.createElement("div",{style:{marginTop:8,padding:"8px 12px",background:"#ff000020",border:"1px solid #ff000044",borderRadius:8,fontSize:12,color:"#ff6b6b",textAlign:"center"}},checkoutErr),
-          React.createElement("div",{style:{textAlign:"center",marginTop:8,fontSize:11,color:T.textDim}},"No credit card required - Cancel anytime")
+          React.createElement("div",{style:{textAlign:"center",marginTop:8,fontSize:11,color:T.textDim}},"Cancel anytime")
         ),
         React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:20,padding:20,marginBottom:16}},
           React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:16}},React.createElement("div",null,React.createElement("div",{style:{fontWeight:900,fontSize:18,color:T.purpleLight,marginBottom:2}},"Elite"),React.createElement("div",{style:{fontSize:12,color:T.textSub}},"For serious dynasty managers")),React.createElement("div",{style:{textAlign:"right"}},React.createElement("div",{style:{fontWeight:900,fontSize:28}},"$9.99",React.createElement("span",{style:{fontSize:14,fontWeight:400,color:T.textSub}},"/mo")),React.createElement("div",{style:{fontSize:11,color:T.green,fontWeight:700}},"$99.99/yr — save 17%"))),
           ["Everything in Pro","Vegas lines & game totals","Priority support - 24hr response","Early access to new features","Export rankings to CSV"].map(function(f){return React.createElement("div",{key:f,style:{display:"flex",alignItems:"flex-start",gap:10,marginBottom:7}},React.createElement("span",{style:{color:T.purpleLight,fontSize:14,flexShrink:0,marginTop:1}},"v"),React.createElement("span",{style:{fontSize:13,color:T.textSub}},f));}),
-          React.createElement("button",{onClick:function(){handleCheckout("elite","monthly");},style:{width:"100%",marginTop:14,padding:"13px",borderRadius:12,border:"1px solid "+T.borderPurple,background:"transparent",color:T.purpleLight,cursor:"pointer",fontWeight:700,fontSize:13}},user?"Upgrade to Elite →":"Start 7-Day Free Trial")
+          React.createElement("button",{onClick:function(){handleCheckout("elite","monthly");},style:{width:"100%",marginTop:14,padding:"13px",borderRadius:12,border:"1px solid "+T.borderPurple,background:"transparent",color:T.purpleLight,cursor:"pointer",fontWeight:700,fontSize:13}},user?"Upgrade to Elite →":"Subscribe")
         ),
         React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,overflow:"hidden"}},
           React.createElement("div",{style:{padding:"14px 16px",borderBottom:"1px solid "+T.border,fontWeight:800,fontSize:14}},"Feature Comparison"),
@@ -5124,7 +5128,7 @@ export default function App(){
     ),
 
     // ════ MY LEAGUE TAB ════
-    tab==="league"&&React.createElement("div",{style:{paddingBottom:80},className:"afdp-section-shell"},
+    paidAccess&&tab==="league"&&React.createElement("div",{style:{paddingBottom:80},className:"afdp-section-shell"},
       React.createElement("header",{className:"afdp-section-header"},React.createElement("h1",null,"League workspace"),React.createElement("p",null,"Your teams, roster decisions and league intelligence.")),
 
       React.createElement("div",{style:{position:"relative",borderBottom:"1px solid "+T.border},className:"afdp-section-navigation"},
@@ -7094,7 +7098,7 @@ export default function App(){
     ),
 
     // ════ RANKINGS TAB ════
-    tab==="rankings"&&React.createElement("div",{style:{paddingBottom:80},className:"afdp-section-shell"},
+    paidAccess&&tab==="rankings"&&React.createElement("div",{style:{paddingBottom:80},className:"afdp-section-shell"},
       React.createElement("nav",{className:"afdp-research-shortcuts","aria-label":"Research shortcuts"},
         React.createElement("span",{className:"afdp-shortcuts-label"},"Research"),
         [["playervalues","Player value board"],["news","News desk"],["vegas","Odds & props"],["tradefinder","Trade opportunities"],["watchlist","My watchlist"]].map(function(item){
@@ -8973,7 +8977,7 @@ export default function App(){
     ),
 
     // ════ REPORTS TAB ════
-    tab==="reports"&&React.createElement("div",{style:{paddingBottom:80},className:"afdp-section-shell"},
+    paidAccess&&tab==="reports"&&React.createElement("div",{style:{paddingBottom:80},className:"afdp-section-shell"},
       React.createElement("header",{className:"afdp-section-header"},React.createElement("h1",null,"Research reports"),React.createElement("p",null,"Dynasty reports, player trends and live statistics.")),
 
       // sub-nav pills
@@ -9290,7 +9294,7 @@ export default function App(){
               React.createElement("span",{style:{color:T.textDim,fontSize:14}},"\u2713"),f
             );
           }),
-          !isPro?React.createElement("button",{onClick:function(){handleCheckout("pro",billingPeriod);},style:{width:"100%",marginTop:12,padding:"12px",borderRadius:10,border:"none",background:"linear-gradient(135deg,#2563eb,#1e40af)",color:"#fff",fontWeight:800,fontSize:13,cursor:"pointer"}},"Start 7-Day Free Trial"):React.createElement("button",{disabled:true,style:{width:"100%",marginTop:12,padding:"12px",borderRadius:10,border:"1px solid "+T.border,background:"transparent",color:T.textDim,fontWeight:700,fontSize:13,cursor:"default",opacity:0.6}},"✓ Current Plan")
+          !isPro?React.createElement("button",{onClick:function(){handleCheckout("pro",billingPeriod);},style:{width:"100%",marginTop:12,padding:"12px",borderRadius:10,border:"none",background:"linear-gradient(135deg,#2563eb,#1e40af)",color:"#fff",fontWeight:800,fontSize:13,cursor:"pointer"}},"Subscribe"):React.createElement("button",{disabled:true,style:{width:"100%",marginTop:12,padding:"12px",borderRadius:10,border:"1px solid "+T.border,background:"transparent",color:T.textDim,fontWeight:700,fontSize:13,cursor:"default",opacity:0.6}},"✓ Current Plan")
         ),
         // Pro plan card
         React.createElement("div",{style:{background:"#fff8f0",border:"2px solid #f97316",borderRadius:14,padding:"20px",marginBottom:24,position:"relative",overflow:"hidden"}},
@@ -9304,13 +9308,13 @@ export default function App(){
             React.createElement("span",{style:{fontSize:13,color:"#999",textDecoration:"line-through",marginRight:8}},"$59.88/year"),
             React.createElement("span",{style:{fontSize:13,color:"#22c55e",fontWeight:700}},"$35.88/year")
           ),
-          React.createElement("div",{style:{display:"inline-block",background:"#ccfbf1",color:"#065f46",fontWeight:700,fontSize:12,padding:"4px 12px",borderRadius:20,marginBottom:16}},"7-Day Free Trial"),
+          React.createElement("div",{style:{display:"inline-block",background:"#ccfbf1",color:"#065f46",fontWeight:700,fontSize:12,padding:"4px 12px",borderRadius:20,marginBottom:16}},"Paid subscription"),
           ["Unlimited Trade Analyzer analyses","League import (Sleeper, ESPN)","Trade Finder for league trades","League Intelligence & roster analysis","Game Lines & Vegas context","Value History tracking","Why Value Changed insights","Dynasty rankings (600+ players)","Watchlist & alerts","Priority support"].map(function(f){
             return React.createElement("div",{key:f,style:{display:"flex",alignItems:"center",gap:10,marginBottom:10,fontSize:14,color:"#1a1a2e"}},
               React.createElement("span",{style:{color:"#22c55e",fontWeight:700,fontSize:16}},"\u2713"),f
             );
           }),
-          isPro?React.createElement("button",{disabled:true,style:{width:"100%",marginTop:16,padding:"14px",borderRadius:12,border:"none",background:"#f9731699",color:"#fff",fontWeight:800,fontSize:15,cursor:"default"}},"✓ Current Plan"):React.createElement(React.Fragment,null,React.createElement("button",{disabled:checkoutLoading,onClick:function(){handleCheckout("pro",billingPeriod);},style:{width:"100%",marginTop:16,padding:"14px",borderRadius:12,border:"none",background:"linear-gradient(135deg,#f97316,#ea580c)",color:"#fff",fontWeight:800,fontSize:15,cursor:checkoutLoading?"wait":"pointer",opacity:checkoutLoading?0.7:1}},checkoutLoading?"Processing...":"Start 7-Day Free Trial →"),showPostPayment&&React.createElement("div",{style:{marginTop:10,padding:"12px",background:T.green+"18",border:"1px solid "+T.green+"44",borderRadius:10,textAlign:"center"}},React.createElement("div",{style:{fontSize:13,color:T.green,fontWeight:700,marginBottom:8}},"✓ Stripe opened in a new tab"),React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:10}},"Complete your purchase there, then click below to activate."),React.createElement("button",{disabled:postPaymentLoading,onClick:checkSubscriptionAfterPayment,style:{width:"100%",padding:"10px",borderRadius:8,border:"none",background:postPaymentLoading?T.textDim:T.green,color:"#fff",fontWeight:700,fontSize:13,cursor:postPaymentLoading?"default":"pointer"}},postPaymentLoading?"Checking...":"I've completed payment — Activate Pro"),
+          isPro?React.createElement("button",{disabled:true,style:{width:"100%",marginTop:16,padding:"14px",borderRadius:12,border:"none",background:"#f9731699",color:"#fff",fontWeight:800,fontSize:15,cursor:"default"}},"✓ Current Plan"):React.createElement(React.Fragment,null,React.createElement("button",{disabled:checkoutLoading,onClick:function(){handleCheckout("pro",billingPeriod);},style:{width:"100%",marginTop:16,padding:"14px",borderRadius:12,border:"none",background:"linear-gradient(135deg,#f97316,#ea580c)",color:"#fff",fontWeight:800,fontSize:15,cursor:checkoutLoading?"wait":"pointer",opacity:checkoutLoading?0.7:1}},checkoutLoading?"Processing...":"Subscribe →"),showPostPayment&&React.createElement("div",{style:{marginTop:10,padding:"12px",background:T.green+"18",border:"1px solid "+T.green+"44",borderRadius:10,textAlign:"center"}},React.createElement("div",{style:{fontSize:13,color:T.green,fontWeight:700,marginBottom:8}},"✓ Stripe opened in a new tab"),React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:10}},"Complete your purchase there, then click below to activate."),React.createElement("button",{disabled:postPaymentLoading,onClick:checkSubscriptionAfterPayment,style:{width:"100%",padding:"10px",borderRadius:8,border:"none",background:postPaymentLoading?T.textDim:T.green,color:"#fff",fontWeight:700,fontSize:13,cursor:postPaymentLoading?"default":"pointer"}},postPaymentLoading?"Checking...":"I've completed payment — Activate Pro"),
               postPaymentStatus&&React.createElement("div",{style:{marginTop:6,fontSize:11,color:postPaymentLoading?T.textSub:T.red,textAlign:"center"}},postPaymentStatus)),checkoutErr&&React.createElement("div",{style:{marginTop:8,padding:"8px 12px",background:"#ff000020",border:"1px solid #ff000044",borderRadius:8,fontSize:12,color:"#ff6b6b",textAlign:"center"}},checkoutErr))
         ),
         // Elite plan card
@@ -9470,7 +9474,7 @@ export default function App(){
       React.createElement("div",{style:{fontSize:14,color:T.textSub,lineHeight:1.6,marginBottom:28,maxWidth:280,margin:"0 auto 28px"}},"This area is restricted to authorized administrators only."),
       React.createElement("button",{onClick:function(){setTab("trade");},style:{padding:"14px 32px",borderRadius:14,border:"none",background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",fontWeight:800,fontSize:15,cursor:"pointer"}},"Back to Trade")
     ),
-    tab==="admin"&&user&&user.isAdmin&&React.createElement("div",{style:{paddingBottom:80},className:"afdp-section-shell"},
+    paidAccess&&tab==="admin"&&user&&user.isAdmin&&React.createElement("div",{style:{paddingBottom:80},className:"afdp-section-shell"},
       React.createElement("header",{className:"afdp-section-header"},React.createElement("h1",null,"Administration"),React.createElement("p",null,"Platform analytics, system management and value controls.")),
 
       // sub-nav
