@@ -8145,7 +8145,7 @@ export default function App(){
                 React.createElement("span",{style:{fontSize:12}},tabIcon[tab]||""),labels[tab]);
             })
           ),
-          vegasSubTab==="lines"&&React.createElement(VegasLive,{key:"lines",mode:"lines",token:user?.token,edgeUrl:EDGE_URL,theme:T}),
+          vegasSubTab==="lines"&&React.createElement(VegasLive,{key:"lines",mode:"lines",token:user?.token,edgeUrl:EDGE_URL,theme:T,Avatar:Avatar}),
           vegasSubTab==="lines"&&React.createElement("div",null,
             // Game Script Guide
             React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:16}},
@@ -8163,7 +8163,7 @@ export default function App(){
               })
             )
           ),
-          vegasSubTab!=="lines"&&React.createElement(VegasLive,{key:vegasSubTab,mode:vegasSubTab,token:user?.token,edgeUrl:EDGE_URL,theme:T})
+          vegasSubTab!=="lines"&&React.createElement(VegasLive,{key:vegasSubTab,mode:vegasSubTab,token:user?.token,edgeUrl:EDGE_URL,theme:T,Avatar:Avatar})
         );
       })(),
 

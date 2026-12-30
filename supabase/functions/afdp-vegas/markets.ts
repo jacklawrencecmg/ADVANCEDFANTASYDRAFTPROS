@@ -1,5 +1,20 @@
 export const PROP_MARKETS=["player_pass_yds","player_pass_tds","player_rush_yds","player_reception_yds","player_receptions","player_anytime_td"];
-export const EXTRA_PROP_MARKETS=["player_pass_completions","player_pass_attempts","player_pass_interceptions","player_rush_attempts","player_rush_longest","player_reception_longest","player_pass_longest","player_pass_rush_yds","player_rush_reception_yds","player_pass_rush_reception_yds","player_first_td","player_last_td","player_rush_yds_alternate","player_reception_yds_alternate","player_pass_yds_alternate","player_receptions_alternate"];
+export const EXTRA_PROP_MARKETS=["player_pass_completions","player_pass_attempts","player_pass_interceptions","player_rush_attempts","player_rush_longest","player_reception_longest","player_pass_longest_completion","player_pass_rush_yds","player_rush_reception_yds","player_pass_rush_reception_yds","player_rush_tds","player_reception_tds","player_rush_reception_tds","player_pass_rush_reception_tds","player_1st_td","player_last_td","player_tds_over","player_tds","player_sacks","player_solo_tackles","player_tackles_assists","player_assists","player_defensive_interceptions","player_field_goals","player_kicking_points","player_pats","player_pass_yds_q1","player_rush_yds_alternate","player_reception_yds_alternate","player_pass_yds_alternate","player_receptions_alternate"];
+// The discovery response is event-specific. Never request arbitrary keys supplied by a client.
+export function selectExtraProps(raw:any,eventId:string,credits:number|null){
+ if(credits===null||!Number.isFinite(credits)||raw?.id!==eventId||raw?.sport_key!=="americanfootball_nfl"||!Array.isArray(raw.bookmakers))return [];
+ const advertised=new Set<string>();
+ for(const b of raw.bookmakers)for(const m of (Array.isArray(b?.markets)?b.markets:[]))if(typeof m?.key==="string")advertised.add(m.key);
+ return EXTRA_PROP_MARKETS.filter(m=>advertised.has(m)).slice(0,Math.max(0,Math.min(EXTRA_PROP_MARKETS.length,Math.floor(credits)-10)));
+}
+export function snapshotId(fetchedAt:string,mode:string,event=""){
+ // Immutable capture per refresh; same timestamp is idempotent.
+ return "afdp_vegas_snapshot_"+new Date(fetchedAt).toISOString()+"_"+mode+(event?"_"+event:"");
+}
+export function collectionEvents(events:any,now=Date.now()){
+ if(!Array.isArray(events))return [];
+ return [...new Map(events.filter(e=>typeof e?.id==="string"&&/^[a-f0-9]{32}$/.test(e.id)&&Date.parse(e.startsAt)>now&&Date.parse(e.startsAt)<=now+7*86400000).map(e=>[e.id,e])).values()].sort((a:any,b:any)=>Date.parse(a.startsAt)-Date.parse(b.startsAt));
+}
 export function classifySport(s:any):string|null{
  if(s.key==="americanfootball_nfl_super_bowl_winner")return "futures";
  if(!s.key.startsWith("americanfootball_nfl_"))return null;
