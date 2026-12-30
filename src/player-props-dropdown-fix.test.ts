@@ -1,97 +1,23 @@
-import { readFileSync } from 'fs';
-import { resolve } from 'path';
-import { describe, it, expect } from 'vitest';
+import {describe,it,expect} from "vitest";
+import {mount,screen,fireEvent,waitFor,openPriorProps,history} from "./vegas-test-fixtures";
+describe("Player Props Dropdown UI Fix - provider-backed behavioral regressions",()=>{
+ it("loads latest provider event and prices",async()=>{mount("props");expect(await screen.findByText("Player A · Over")).toBeTruthy();});
+ it("selects independent upcoming event",async()=>{mount("props");await screen.findByText("Player A · Over");fireEvent.change(screen.getByLabelText("Upcoming game"),{target:{value:"event-b"}});expect(await screen.findByText("Player B · Over")).toBeTruthy();expect(screen.queryByText("Player A · Over")).toBeNull();});
+ it("uses authenticated selected event ID",async()=>{const f=mount("props");await screen.findByText("Player A · Over");expect(f.mock.calls.some(([,i]:any)=>JSON.parse(i.body).eventId==="event-a"&&i.headers.Authorization==="Bearer test-auth")).toBe(true);});
+ it("filters by stat category",async()=>{mount("props");await screen.findByText("Player A · Over");fireEvent.change(screen.getByLabelText("Market"),{target:{value:"player_reception_yds"}});expect(screen.queryByText("Player A · Over")).toBeNull();expect(screen.getByText("Receiver · Over")).toBeTruthy();});
+ it("filters by player",async()=>{mount("props");await screen.findByText("Player A · Over");fireEvent.change(screen.getByLabelText("Search odds"),{target:{value:"Receiver"}});expect(screen.queryByText("Player A · Over")).toBeNull();});
+ it("displays quote, bookmaker and price",async()=>{mount("props");await screen.findByText("Player A · Over");expect(screen.getAllByText("Book A").length).toBeGreaterThan(0);expect(screen.getAllByText("-110").length).toBeGreaterThan(0);});
+ it("provides dynamic week title",async()=>{mount("props");expect(await screen.findByRole("heading",{name:/Week \d+ Player Props/})).toBeTruthy();});
+ it("shows only the selected historical player snapshot",async()=>{mount("props");await openPriorProps();fireEvent.change(screen.getByLabelText("Archived week or snapshot"),{target:{value:"prop-old"}});expect(await screen.findByText("Archive Player B · Over")).toBeTruthy();expect(screen.queryByText("Archive Player A · Over")).toBeNull();});
+ it("does not show game snapshot among player prop archive options",async()=>{mount("props");await openPriorProps();expect(screen.queryByRole("option",{name:/lines snapshot/})).toBeNull();});
+ it("reports unavailable stored data instead of current odds for a prior week",async()=>{mount("props",{history:{...history,snapshots:[]}});await screen.findByText("Player A · Over");fireEvent.click(screen.getByRole("button",{name:"Prior props"}));expect(await screen.findByText("No archived player props available.")).toBeTruthy();});
+ it("labels unverified prop results",async()=>{mount("props");await openPriorProps();expect(screen.getByText("Not verified")).toBeTruthy();});
+ it("reads stored outcomes only for selected week and preserves grade",async()=>{const f=mount("props");await openPriorProps();expect(await screen.findByText(/Stored Player · Pass Yds · 210 · over · 240/)).toBeTruthy();expect(f.mock.calls.some(([u,i]:any)=>String(u).endsWith("fetch-grade-props")&&JSON.parse(i.body).fetch_only===true)).toBe(true);});
+ it("keeps prior and upcoming selections independent",async()=>{mount("props");await openPriorProps();fireEvent.click(screen.getByRole("button",{name:"Upcoming games"}));expect(await screen.findByText("Player A · Over")).toBeTruthy();expect(screen.queryByText("Archive Player A · Over")).toBeNull();});
+ it("shows explicit empty provider state",async()=>{mount("props",{props:{mode:"props",status:"unavailable",quotes:[],reason:"No current bookmaker prices were returned."}});expect(await screen.findByText(/No current verified prices available/)).toBeTruthy();});
 
-describe('Player Props Dropdown UI Fix - Regression Tests', () => {
-  const afdpPath = resolve(__dirname, '../afdp.tsx');
-  let afdpContent: string;
-
-  beforeAll(() => {
-    afdpContent = readFileSync(afdpPath, 'utf-8');
-  });
-
-  it('should have selectedPlayerPropsWeek state variable', () => {
-    expect(afdpContent).toMatch(/selectedPlayerPropsWeek/);
-    expect(afdpContent).toMatch(/setSelectedPlayerPropsWeek/);
-  });
-
-  it('should find selected week from PAST_WEEKS array', () => {
-    expect(afdpContent).toMatch(/PAST_WEEKS\.find\(function\(pw\)\{return pw\.week===selectedPlayerPropsWeek/);
-  });
-
-  it('should extract props from selected week', () => {
-    expect(afdpContent).toMatch(/selectedPropsWeekData&&selectedPropsWeekData\.props/);
-  });
-
-  it('should extract propResults from selected week', () => {
-    expect(afdpContent).toMatch(/selectedPropsWeekData&&selectedPropsWeekData\.propResults/);
-  });
-
-  it('should use selectedWeekProps instead of WEEKLY_PROPS', () => {
-    expect(afdpContent).toMatch(/selectedWeekProps\.forEach\(function\(p\)\{/);
-    // Verify WEEKLY_PROPS is not used for the rendering loop
-    const weeklyPropsLoop = afdpContent.match(/WEEKLY_PROPS\.forEach\(function\(p\)\{if\(!wgrouped\[p\.stat\]\)/);
-    expect(weeklyPropsLoop).toBeFalsy();
-  });
-
-  it('should use selectedWeekPropResults for result lookup', () => {
-    expect(afdpContent).toMatch(/var actual=selectedWeekPropResults\[rKey\]/);
-  });
-
-  it('should NOT use PROP_RESULTS for historical weeks', () => {
-    const propResultsLookup = afdpContent.match(/var actual=PROP_RESULTS\[rKey\]/);
-    expect(propResultsLookup).toBeFalsy();
-  });
-
-  it('should display historical week subtitle for weeks 1-6', () => {
-    expect(afdpContent).toMatch(/selectedPlayerPropsWeek>=1&&selectedPlayerPropsWeek<=6/);
-    expect(afdpContent).toMatch(/Week.*historical props.*Lines and actual outcomes/);
-  });
-
-  it('should NOT show "No current player props available" for historical weeks', () => {
-    expect(afdpContent).toMatch(/selectedPlayerPropsWeek>=1&&selectedPlayerPropsWeek<=6\?"Week "\+selectedPlayerPropsWeek\+" historical props/);
-  });
-
-  it('should fallback to empty array if selected week has no props', () => {
-    expect(afdpContent).toMatch(/selectedPropsWeekData&&selectedPropsWeekData\.props\?selectedPropsWeekData\.props:\[\]/);
-  });
-
-  it('should fallback to empty object if selected week has no propResults', () => {
-    expect(afdpContent).toMatch(/selectedPropsWeekData&&selectedPropsWeekData\.propResults\?selectedPropsWeekData\.propResults:\{\}/);
-  });
-
-  it('should initialize wgrouped with correct type for selected week props', () => {
-    expect(afdpContent).toMatch(/var wgrouped:\{[^\}]*any[^\}]*\}={}/);
-  });
-
-  it('should render week selector dropdown with options 1-6', () => {
-    expect(afdpContent).toMatch(/React.createElement\("select",\{value:selectedPlayerPropsWeek/);
-    expect(afdpContent).toMatch(/\[1,2,3,4,5,6\]\.map\(function\(w\)\{/);
-  });
-
-  it('should preserve onChange handler for week selector', () => {
-    expect(afdpContent).toMatch(/onChange:function\(e\)\{setSelectedPlayerPropsWeek\(Number\(e\.target\.value\)\);/);
-  });
-
-  it('Player Props title should show selected week dynamically', () => {
-    expect(afdpContent).toMatch(/React.createElement\("div",\{style:\{fontWeight:800,fontSize:16,color:T\.text,marginBottom:4\}\},"Week "\+selectedPlayerPropsWeek\+" Player Props"/);
-  });
-
-  it('should not modify PAST_WEEKS structure', () => {
-    expect(afdpContent).toMatch(/PAST_WEEKS\[PAST_WEEKS\.length-1\]\.week/);
-  });
-
-  it('should not modify currentPlayerProps (used for live current week)', () => {
-    expect(afdpContent).toMatch(/var \[currentPlayerProps,setCurrentPlayerProps\]/);
-  });
-
-  it('should maintain Prior Weeks week selector independently', () => {
-    expect(afdpContent).toMatch(/selectedHistoryWeek/);
-    expect(afdpContent).toMatch(/selectedPlayerPropsWeek/);
-    expect(afdpContent.indexOf('selectedHistoryWeek')).not.toBe(afdpContent.indexOf('selectedPlayerPropsWeek'));
-  });
-
-  it('should group props by stat category correctly', () => {
-    expect(afdpContent).toMatch(/if\(!wgrouped\[p\.stat\]\)wgrouped\[p\.stat\]=\[\];wgrouped\[p\.stat\]\.push\(p\);/);
-  });
+ it("shows exact over/under line without mixing books",async()=>{mount("props");await screen.findByText("Player A · Over");expect(screen.getAllByText("225.5").length).toBe(2);});
+ it("keeps current event dropdown touch-friendly",async()=>{mount("props");await screen.findByText("Player A · Over");expect(screen.getByLabelText("Upcoming game").style.minHeight).toBe("44px");});
+ it("preserves historical snapshot selection and does not reuse current quote",async()=>{mount("props");await openPriorProps();expect(screen.queryByText("Player A · Over")).toBeNull();expect(screen.getAllByRole("option",{name:/Week.*props snapshot/}).length).toBe(2);});
+ it("displays real archive snapshot date and warning",async()=>{mount("props");await openPriorProps();expect(screen.getByText(/not a verified closing line/)).toBeTruthy();});
 });
