@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.39.0";
 import { getSupabaseUrl, getSupabaseSecretKey } from "../_shared/supabase-keys.ts";
-import { normalizeQuotes, classifySport, PROP_MARKETS, normalizeScores } from "./markets.ts";
+import { normalizeQuotes, classifySport, PROP_MARKETS, normalizeScores, selectExtraProps, snapshotId, collectionEvents } from "./markets.ts";
 
 const prefix="afdp_vegas_market_";
 const allowed = new Set(["lines","futures","divisions","wintotals","awards","props","events","history","scores"]);
@@ -21,7 +21,7 @@ async function api(path:string,params:Record<string,string>={}){
 function payload(mode:string,quotes:any[],extra:any={}){
   return {mode,provider,fetchedAt:new Date().toISOString(),status:quotes.length?"available":"unavailable",quotes,...extra};
 }
-async function refresh(mode:string,event:string,db:any){
+async function refresh(mode:string,event:string,db:any,scheduled=false,historyPage=0){
   if(mode==="history"){
     const {data,error}=await db.from("odds_archive").select("nfl_season,nfl_week,game_date,home_team,away_team,home_spread,away_spread,total,bookmakers_count,source,created_at").eq("source","api").order("created_at",{ascending:false}).limit(1000);
     if(error)throw new Error("archive query");
@@ -30,10 +30,13 @@ async function refresh(mode:string,event:string,db:any){
     const scoreRows=await db.from("odds_cache").select("response").like("id","afdp_vegas_score_%").limit(1000);
     if(scoreRows.error)throw new Error("scores query");
     const scores=(scoreRows.data||[]).map((x:any)=>x.response);
-    const snapshots=await db.from("odds_cache").select("id,fetched_at,response").like("id","afdp_vegas_snapshot_%").order("fetched_at",{ascending:false}).limit(50);
-    if(snapshots.error)throw new Error("snapshot query");
+    const snapshotQuery=()=>db.from("odds_cache").select("id,fetched_at,response").like("id","afdp_vegas_snapshot_%").order("fetched_at",{ascending:false});
+    const [props,other]=await Promise.all([snapshotQuery().like("id","%_props_%").range(historyPage*20,historyPage*20+20),snapshotQuery().not("id","like","%_props_%").range(historyPage*20,historyPage*20+20)]);
+    if(props.error||other.error)throw new Error("snapshot query");
+    const historyHasMore=(props.data?.length||0)>20||(other.data?.length||0)>20;
+    const snapshots={data:[...(props.data||[]).slice(0,20),...(other.data||[]).slice(0,20)].sort((a:any,b:any)=>Date.parse(b.fetched_at)-Date.parse(a.fetched_at))};
     // No closing line or outcome implied; archives report precisely what was captured.
-    return payload(mode,[],{status:archive.length||snapshots.data?.length?"available":"unavailable",archive,scores,snapshots:(snapshots.data||[]).map((x:any)=>({id:x.id,fetchedAt:x.fetched_at,mode:x.response.mode,quotes:x.response.quotes||[]})),reason:"Only captured snapshots are shown; missing dates are not reconstructed. Results and closing prices are not verified."});
+    return payload(mode,[],{status:archive.length||snapshots.data?.length?"available":"unavailable",archive,scores,historyPage,historyHasMore,snapshots:(snapshots.data||[]).map((x:any)=>({id:x.id,fetchedAt:x.fetched_at,mode:x.response.mode,quotes:x.response.quotes||[]})),reason:"Only captured snapshots are shown; missing dates are not reconstructed. Results and closing prices are not verified."});
   }
   const sports=await api("sports",{all:"true"});
   if(!Array.isArray(sports))throw new Error("invalid sports response");
@@ -48,8 +51,9 @@ async function refresh(mode:string,event:string,db:any){
     const events=await api("sports/americanfootball_nfl/events");
     return payload(mode,[],{status:"available",events:(Array.isArray(events)?events:[]).filter((e:any)=>e.sport_key==="americanfootball_nfl"&&typeof e.id==="string"&&Date.parse(e.commence_time)>Date.now()).map((e:any)=>({id:e.id,home:e.home_team,away:e.away_team,startsAt:e.commence_time})),discovered,remaining});
   }
-  if(remaining!==null&&remaining<10)return payload(mode,[],{status:"unavailable",reason:"Provider quota reserve reached.",remaining,discovered});
+  if(remaining!==null&&remaining<(scheduled?56:10))return payload(mode,[],{status:"unavailable",reason:"Provider quota reserve reached.",remaining,discovered});
   let quotes:any[]=[];
+  let coverage:any=undefined;
   if(mode==="lines"){
     const games=await api("sports/americanfootball_nfl/odds",{regions:"us",markets:"h2h,spreads,totals",oddsFormat:"american"});
     quotes=normalizeQuotes(games,["h2h","spreads","totals"],true);
@@ -58,7 +62,22 @@ async function refresh(mode:string,event:string,db:any){
     const requested=Array.isArray(events)&&events.find((x:any)=>x.id===event&&x.sport_key==="americanfootball_nfl"&&Date.parse(x.commence_time)>Date.now());
     if(!requested)return payload(mode,[],{reason:"No upcoming NFL event matches this selection.",remaining,discovered});
     const data=await api("sports/americanfootball_nfl/events/"+encodeURIComponent(event)+"/odds",{regions:"us",markets:PROP_MARKETS.join(","),oddsFormat:"american"});
+    if(data?.id!==event||data?.sport_key!=="americanfootball_nfl")throw new Error("unexpected event");
     quotes=normalizeQuotes([data],PROP_MARKETS,true);
+    coverage={requested:PROP_MARKETS,expanded:[],warning:undefined};
+    // Discovery costs quota too; never consume the reserved credits for optional markets.
+    if(remaining!==null&&remaining>11){
+      try{
+        const advertised=await api("sports/americanfootball_nfl/events/"+encodeURIComponent(event)+"/markets",{regions:"us"});
+        const extra=selectExtraProps(advertised,event,remaining===null?null:remaining-(scheduled?40:0));
+        if(extra.length){
+          const expanded=await api("sports/americanfootball_nfl/events/"+encodeURIComponent(event)+"/odds",{regions:"us",markets:extra.join(","),oddsFormat:"american"});
+          if(expanded?.id!==event||expanded?.sport_key!=="americanfootball_nfl")throw new Error("unexpected event");
+          quotes.push(...normalizeQuotes([expanded],extra,true));
+          coverage={requested:[...PROP_MARKETS,...extra],expanded:extra,warning:undefined};
+        }
+      }catch{coverage.warning="Additional prop markets could not be refreshed; standard markets are retained.";}
+    }
   } else {
     const markets=discovered.filter((s:any)=>classifySport(s)===mode);
     if(!markets.length)return payload(mode,[],{reason:"The configured provider does not currently advertise this NFL market.",remaining,discovered});
@@ -68,9 +87,9 @@ async function refresh(mode:string,event:string,db:any){
       quotes.push(...normalizeQuotes(games,["outrights"],true).map((q:any)=>({...q,competition:m.title})));
     }
   }
-  return payload(mode,quotes,{remaining,discovered,reason:quotes.length?undefined:"No current bookmaker prices were returned."});
+  return payload(mode,quotes,{remaining,discovered,coverage,reason:quotes.length?coverage?.warning:"No current bookmaker prices were returned."});
 }
-async function cached(mode:string,event:string,db:any){
+async function cached(mode:string,event:string,db:any,scheduled=false){
   if(mode==="history")return refresh(mode,event,db);
   const id=prefix+mode+(mode==="props"?"_"+event:"");
   const {data:old,error}=await db.from("odds_cache").select("response,fetched_at").eq("id",id).maybeSingle();
@@ -81,14 +100,17 @@ async function cached(mode:string,event:string,db:any){
   if(leaseError)throw new Error("lease query");
   if(!claimed)return old?.response?.mode===mode?{...old.response,stale:true}:payload(mode,[],{status:"unavailable",reason:"Refresh in progress. Try again shortly."});
   try{
-    const result=await refresh(mode,event,db);
-    const {error:writeError}=await db.from("odds_cache").upsert({id,response:result,fetched_at:result.fetchedAt,refreshing_until:null});
-    if(writeError)throw new Error("cache write");
+    const result=await refresh(mode,event,db,scheduled);
     if(result.quotes.length){
-      const day=result.fetchedAt.slice(0,10);
-      const snap=await db.from("odds_cache").upsert({id:"afdp_vegas_snapshot_"+day+"_"+mode+(mode==="props"?"_"+event:""),response:result,fetched_at:result.fetchedAt,refreshing_until:null});
+      const snap=await db.from("odds_cache").upsert({id:snapshotId(result.fetchedAt,mode,mode==="props"?event:""),response:result,fetched_at:result.fetchedAt,refreshing_until:null},{onConflict:"id",ignoreDuplicates:true});
       if(snap.error)throw new Error("archive write");
     }
+    if(!result.quotes.length&&old?.response?.quotes?.length){
+      await db.from("odds_cache").update({refreshing_until:new Date(Date.now()+5*60000).toISOString()}).eq("id",id);
+      return {...old.response,stale:true,reason:result.reason||"No current bookmaker prices were returned."};
+    }
+    const {error:writeError}=await db.from("odds_cache").upsert({id,response:result,fetched_at:result.fetchedAt,refreshing_until:null});
+    if(writeError)throw new Error("cache write");
     return result;
   }catch(e){
     const reason=e instanceof ProviderError?"Provider request failed (HTTP "+e.status+").":"Provider or storage temporarily unavailable.";
@@ -139,8 +161,32 @@ Deno.serve(async(req)=>{
      await db.from("odds_cache").upsert({id:"afdp_vegas_history_probe",response:report,fetched_at:new Date().toISOString()});
      return reply(report);
    }
+   // Server-only job; cached results and the existing refresh lease avoid duplicate collection.
+   if(body.mode==="collect"){
+     if(!sync)return reply({error:"unauthorized"},403);
+     const report:any[]=[];
+     const listing=await cached("events","",db);
+     const events=collectionEvents(listing.events);
+     // One bounded batch per invocation; choose least recently captured events first.
+     const ids=events.map((e:any)=>prefix+"props_"+e.id);
+     const rows=ids.length?await db.from("odds_cache").select("id,fetched_at").in("id",ids):{data:[],error:null};
+     if(rows.error)throw new Error("collection cache query");
+     const timestamps=new Map((rows.data||[]).map((r:any)=>[r.id,Date.parse(r.fetched_at)]));
+     events.sort((a:any,b:any)=>Number(timestamps.get(prefix+"props_"+a.id)||0)-Number(timestamps.get(prefix+"props_"+b.id)||0));
+     for(const e of events.slice(0,3) as any[]){
+       if(remaining!==null&&remaining<56)break;
+       try{const r=await cached("props",e.id,db,true);report.push({mode:"props",eventId:e.id,status:r.status,stale:!!r.stale,quotes:r.quotes.length});}
+       catch{report.push({mode:"props",eventId:e.id,status:"unavailable"});}
+     }
+     return reply({provider,remaining,eligibleEvents:events.length,report});
+   }
    const mode=body.mode,event=body.eventId||"";
    if(!allowed.has(mode)||(mode==="props"&&!/^[a-f0-9]{32}$/.test(event)))return reply({error:"invalid_market"},400);
+   if(mode==="history"){
+     const historyPage=body.historyPage??0;
+     if(!Number.isInteger(historyPage)||historyPage<0||historyPage>500)return reply({error:"invalid_history_page"},400);
+     return reply(await refresh("history","",db,false,historyPage));
+   }
    return reply(await cached(mode,event,db));
  }catch{return reply({error:"temporarily_unavailable"},503);}
 });

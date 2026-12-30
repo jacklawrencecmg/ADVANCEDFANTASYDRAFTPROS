@@ -1,5 +1,5 @@
 import {describe,it,expect,vi} from 'vitest'
-import {fetchSleeperWeeklyData,fetchSleeperSeasonData,sleeperScoringBase} from './sleeper-weekly-data'
+import {fetchSleeperWeeklyData,fetchSleeperSeasonData,sleeperScoringBase,verifySleeperWeeklyActuals,proveUpcomingWeek} from './sleeper-weekly-data'
 const state={season:'2026',display_week:17,season_type:'regular'}
 const json=(value:unknown,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json'}})
 describe('authorized Sleeper weekly data',()=>{
@@ -66,3 +66,52 @@ describe('live Sleeper scoring endpoint contract',()=>{
     expect(sleeperScoringBase('https://licensed.example/v1')).toBe('https://licensed.example/v1')
   })
 })
+
+describe("schedule-aware live actual-stat gate",()=>{
+ const now=Date.parse("2026-12-30T15:00:00Z");
+ // Synthetic complete 32-team/272-game schedule, with one split bye round.
+ // No mock rows are used in live CI.
+ function schedule(){
+  const teams=Array.from({length:32},(_,i)=>String.fromCharCode(65+Math.floor(i/26),65+i%26));
+  const games:any[]=[];
+  for(let round=0;round<17;round++){
+    for(let i=0;i<16;i++){
+      const week=round===0?(i<8?1:2):round+2;
+      const date=new Date(Date.parse("2026-09-10T20:00:00Z")+(week-1)*604800000).toISOString();
+      games.push({game_id:round+"-"+i,week,home:teams[i],away:teams[31-i],date,status:week<17?"final":"scheduled"});
+    }
+    teams.splice(1,0,teams.pop()!);
+  }
+  return games;
+ }
+ it("allows an empty future week only with complete schedule evidence and verified previous-week scores",async()=>{
+  const request=vi.fn().mockResolvedValueOnce(json(state)).mockResolvedValueOnce(json([])).mockResolvedValueOnce(json(schedule())).mockResolvedValueOnce(json([nested("123","stat",16,{pts_ppr:3})]));
+  expect(await verifySleeperWeeklyActuals("https://api.sleeper.app/v1",request as typeof fetch,now)).toMatchObject({week:17,rows:0,status:"upcoming-week-not-started",verifiedActualWeek:16,verifiedActualRows:1,scheduledGames:16,completedPriorGames:16});
+  expect(request.mock.calls[3][0]).toContain("/stats/nfl/2026/16?");
+ });
+ it("uses actual current-week records normally with no fallback",async()=>{
+  const request=vi.fn().mockResolvedValueOnce(json(state)).mockResolvedValueOnce(json([nested("123","stat",17,{pts_ppr:0})]));
+  expect(await verifySleeperWeeklyActuals("https://api.sleeper.app/v1",request as typeof fetch,now)).toMatchObject({week:17,rows:1,status:"current-actuals-verified"});
+  expect(request).toHaveBeenCalledTimes(2);
+ });
+ it("fails on incomplete schedules, started games, unfinished prior games and duplicate games",()=>{
+  expect(()=>proveUpcomingWeek(schedule().slice(1),17,now)).toThrow();
+  for(const change of ["started","prior unfinished","duplicate","past kickoff"]){
+   const data=schedule();
+   if(change==="started")data.find(g=>g.week===17).status="in_progress";
+   if(change==="prior unfinished")data.find(g=>g.week===16).status="scheduled";
+   if(change==="duplicate")data[1].game_id=data[0].game_id;
+   if(change==="past kickoff")data.find(g=>g.week===17).date="2026-12-29T20:00:00Z";
+   expect(()=>proveUpcomingWeek(data,17,now)).toThrow();
+  }
+ });
+ it("still rejects malformed current stats and empty or wrong-week previous actual stats",async()=>{
+  for(const payload of [[],[nested("123","stat",17,{pts_ppr:10})]]){
+   const request=vi.fn().mockResolvedValueOnce(json(state)).mockResolvedValueOnce(json([])).mockResolvedValueOnce(json(schedule())).mockResolvedValueOnce(json(payload));
+   await expect(verifySleeperWeeklyActuals("https://api.sleeper.app/v1",request as typeof fetch,now)).rejects.toThrow("No verified stats");
+  }
+  const request=vi.fn().mockResolvedValueOnce(json(state)).mockResolvedValueOnce(json([{player_id:"123",stats:{pts_ppr:10}}]));
+  await expect(verifySleeperWeeklyActuals("https://api.sleeper.app/v1",request as typeof fetch,now)).rejects.toThrow("No verified stats");
+  expect(request).toHaveBeenCalledTimes(2);
+ });
+});
