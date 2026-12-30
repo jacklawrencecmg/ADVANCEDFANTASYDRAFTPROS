@@ -11,8 +11,8 @@ describe('PROMPT 34: Final Product Validation', () => {
 
   // ===== SECTION 1: ENTITLEMENT MATRIX VALIDATION =====
 
-  it('product defines Free plan limit as 3 lifetime successful Trade Analyzer analyses', () => {
-    const limit = afdpSrc.match(/FREE_TRADE_LIMIT\s*=\s*3/)
+  it('registered free accounts cannot receive additional AI trades after guest preview', () => {
+    const limit = afdpSrc.match(/FREE_TRADE_LIMIT\s*=\s*0/)
     expect(limit).toBeTruthy()
   })
 
@@ -189,8 +189,10 @@ describe('PROMPT 34: Final Product Validation', () => {
     expect(afdpSrc).not.toMatch(/expect\s*\(\s*true\s*\)\s*\.toBe\s*\(\s*true\s*\)/)
   })
 
-  it('Free plan contract: 3 lifetime analyses', () => {
-    expect(afdpSrc).toMatch(/FREE_TRADE_LIMIT\s*=\s*3/)
+  it('Free plan contract: one guest preview and zero additional registered-free AI analyses', () => {
+    expect(afdpSrc).toMatch(/FREE_TRADE_LIMIT\s*=\s*0/)
+    expect(afdpSrc).toContain('!paidAccess&&React.createElement(PremiumLanding')
+    expect(afdpSrc).toContain('paidAccess&&tab==="trade"')
   })
 
   it('Pro plan contract: unlimited Trade Analyzer access', () => {
