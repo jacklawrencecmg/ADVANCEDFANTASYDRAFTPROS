@@ -2702,6 +2702,7 @@ export default function App(){
     return "trade";
   });
   function setTab(t:string){setTabRaw(t);if(playerPage){setPlayerPage(null);window.history.pushState({},"","/");}window.location.hash=t;}
+  var [electricTradeFocused,setElectricTradeFocused]=useState(false);
   var [playerPage,setPlayerPage]=useState<any>(function(){
     var m=window.location.pathname.match(/^\/players\/([a-z0-9-]+)\/?$/);
     if(m){var p=findPlayerBySlug(m[1]);if(p){document.title=p.name+" Dynasty Value & Trade Analysis | Fantasy Draft Pros";return p;}}
@@ -3651,6 +3652,18 @@ export default function App(){
   var appLogoSrc=darkMode?"/afdp-brandmark.svg":"/afdp-brandmark.svg";
   var LogoSvg=React.createElement("img",{src:appLogoSrc,alt:"Fantasy DraftPros",style:{height:28,width:"auto"}});
 
+  function electricNav(target:string){
+    if((target==="league"||target==="reports")&&!canAccessLeagueFeatures(user)){setAuthMode("signup");setShowAuth(true);return;}
+    if(target==="admin"&&(!user||!user.isAdmin))return;
+    if(target==="overview"||target==="trade"){
+      setElectricTradeFocused(target==="trade");setTab("trade");trackEvent("tab_change",{tab:"trade"});
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{if(target==="trade"){document.querySelector("[data-trade-form]")?.scrollIntoView({behavior:"smooth",block:"start"});}else{document.querySelector(".afdp-main-content")?.scrollTo({top:0,behavior:"smooth"});}}));return;
+    }
+    if(target==="vegas"){setRankSubTab("vegas");setTab("rankings");trackEvent("tab_change",{tab:"rankings"});return;}
+    if(target==="rankings"&&rankSubTab==="vegas")setRankSubTab("allrankings");
+    setTab(target);trackEvent("tab_change",{tab:target});
+  }
+  function electricActive(target:string){return target==="overview"?tab==="trade"&&!electricTradeFocused:target==="trade"?tab==="trade"&&electricTradeFocused:target==="vegas"?tab==="rankings"&&rankSubTab==="vegas":target==="rankings"?tab==="rankings"&&rankSubTab!=="vegas":tab===target;}
   // ── LEAGUE TEAMS mock data helper ──
   var activeTeams=powerRankingTeams||LEAGUE_TEAMS;
   var keeperPlayers=activeTeams[keeperTeam]?.players||[];
@@ -4353,10 +4366,7 @@ export default function App(){
 
     // NAV (mobile only)
     !isDesktop&&React.createElement("div",{className:"afdp-mobile-header",style:{background:"var(--afdp-chrome-gradient, "+T.bg+")",flexShrink:0,borderBottom:"1px solid "+T.border,paddingBottom:10}},
-      React.createElement("div",{className:"afdp-mobile-brand"},
-        React.createElement("img",{src:appLogoSrc,alt:"Fantasy DraftPros",style:{height:38,width:38}}),
-        React.createElement("div",{className:"afdp-wordmark"},"Fantasy",React.createElement("span",null,"DraftPros"))
-      ),
+      React.createElement("div",{className:"afdp-electric-brand"},React.createElement("img",{src:appLogoSrc,alt:"Fantasy DraftPros",style:{height:34,width:34},className:"afdp-electric-mark"}),React.createElement("div",null,React.createElement("div",{className:"afdp-electric-wordmark"},"FANTASY",React.createElement("span",null,"DRAFT"),"PROS"),React.createElement("div",{className:"afdp-electric-tagline"},"THE INTELLIGENCE ADVANTAGE"))),
       React.createElement("div",{className:"afdp-mobile-actions",style:{display:"flex",justifyContent:"center",alignItems:"center",gap:8,marginTop:8,flexWrap:"wrap",padding:"0 12px"}},
         React.createElement("button",{onClick:toggleDarkMode,style:{padding:"8px 12px",minHeight:44,borderRadius:20,border:"1px solid "+T.border,background:T.bgInput,color:T.textSub,cursor:"pointer",fontSize:12,lineHeight:1,WebkitTapHighlightColor:"transparent"}},darkMode?"☀ Light":"🌙 Dark"),
         React.createElement("button",{onClick:function(){setShowSettings(true);},style:{padding:"8px 12px",minHeight:44,borderRadius:20,border:"1px solid "+T.border,background:T.bgInput,color:T.textSub,cursor:"pointer",fontSize:12,lineHeight:1,display:"flex",alignItems:"center",gap:4,WebkitTapHighlightColor:"transparent"}},"⚙ Settings"),
@@ -4369,29 +4379,16 @@ export default function App(){
 
     // DESKTOP SIDEBAR NAV
     isDesktop&&React.createElement("div",{className:"afdp-desktop-nav",style:{width:220,flexShrink:0,position:"fixed",left:0,top:0,height:"100vh",background:"var(--afdp-chrome-gradient, "+T.bgCard+")",borderRight:"1px solid "+T.border,display:"flex",flexDirection:"column",padding:"20px 0",zIndex:100,overflowY:"auto",overflowX:"hidden"}},
-      React.createElement("div",{className:"afdp-desktop-brand"},
-        React.createElement("img",{src:appLogoSrc,alt:"Fantasy DraftPros",style:{height:42,width:42}}),
-        React.createElement("div",{className:"afdp-wordmark"},"Fantasy",React.createElement("span",null,"DraftPros"))
-      ),
-      [["trade","Trade Analyzer","⚖️"],["league","My League","🏈"],["rankings","Rankings","📊"],["reports","Reports","📈"]].concat(user&&user.isAdmin?[["admin","Admin","🔐"]]:[]).map(function(item){
-        var active=tab===item[0];
-        return React.createElement("button",{key:item[0],className:"afdp-nav-item","data-active":active,onClick:function(){
-          if ((item[0]==="league"||item[0]==="reports")&&!canAccessLeagueFeatures(user)){setAuthMode("signup");setShowAuth(true);return;}
-          if(item[0]==="admin"){if(!user||!user.isAdmin){return;}setTab("admin");trackEvent("tab_change",{tab:"admin"});return;}
-          setTab(item[0]);trackEvent("tab_change",{tab:item[0]});
-        },style:{display:"flex",alignItems:"center",gap:12,padding:"11px 16px",margin:"2px 8px",borderRadius:10,border:"none",background:active?"var(--afdp-action-gradient, "+T.purple+")":"transparent",color:active?"#fff":T.textSub,fontWeight:700,fontSize:13,cursor:"pointer",textAlign:"left",width:"calc(100% - 16px)"}},
+      React.createElement("div",{className:"afdp-electric-brand"},React.createElement("img",{src:appLogoSrc,alt:"Fantasy DraftPros",style:{height:34,width:34},className:"afdp-electric-mark"}),React.createElement("div",null,React.createElement("div",{className:"afdp-electric-wordmark"},"FANTASY",React.createElement("span",null,"DRAFT"),"PROS"),React.createElement("div",{className:"afdp-electric-tagline"},"THE INTELLIGENCE ADVANTAGE"))),
+      [["overview","Overview",""],["rankings","Rankings","📊"],["trade","Trade Analyzer","⚖️"],["league","My Leagues","🏈"],["vegas","Vegas",""],["reports","Reports","📈"]].concat(user&&user.isAdmin?[["admin","Admin","🔐"]]:[]).map(function(item){
+        var active=electricActive(item[0]);
+        return React.createElement("button",{key:item[0],className:"afdp-nav-item afdp-electric-nav-link","data-active":active,"aria-current":active?"page":undefined,"aria-label":item[1],onClick:function(){electricNav(item[0]);},style:{display:"flex",alignItems:"center",gap:12,padding:"11px 16px",margin:"2px 8px",borderRadius:10,border:"none",background:active?"var(--afdp-action-gradient, "+T.purple+")":"transparent",color:active?"#fff":T.textSub,fontWeight:700,fontSize:13,cursor:"pointer",textAlign:"left",width:"calc(100% - 16px)"}},
           React.createElement("span",{style:{fontSize:16}},item[2]),
           React.createElement("span",{style:{flex:1}},item[1]),
           (item[0]==="league"||item[0]==="reports")&&!isPro&&React.createElement("span",{style:{background:T.gold,color:"#000",fontSize:8,fontWeight:800,borderRadius:4,padding:"1px 5px"}},"PRO")
         );
       }),
-      React.createElement("nav",{className:"afdp-research-shortcuts","aria-label":"Research shortcuts"},
-        React.createElement("span",{className:"afdp-shortcuts-label"},"Research"),
-        [["playervalues","Player value board"],["news","News desk"],["vegas","Odds & props"],["tradefinder","Trade opportunities"],["watchlist","My watchlist"]].map(function(item){
-          return React.createElement("button",{key:item[0],className:"afdp-shortcut","aria-current":tab==="rankings"&&rankSubTab===item[0]?"page":undefined,onClick:function(){setRankSubTab(item[0]);setTab("rankings");trackEvent("tab_change",{tab:"rankings"});}},React.createElement("span",{"aria-hidden":true},"›"),item[1]);
-        })
-      ),
-      React.createElement("div",{style:{marginTop:"auto",padding:"12px 16px",borderTop:"1px solid "+T.border}},
+      React.createElement("div",{style:{marginTop:"auto",padding:"12px 16px",borderTop:"1px solid "+T.border},className:"afdp-electric-account"},
         React.createElement("button",{onClick:toggleDarkMode,style:{display:"flex",alignItems:"center",gap:8,width:"100%",padding:"8px 10px",marginBottom:10,borderRadius:10,border:"1px solid "+T.border,background:T.bgInput,color:T.textSub,cursor:"pointer",fontSize:12,fontWeight:600}},
           React.createElement("span",{style:{fontSize:15}},darkMode?"☀️":"🌙"),
           React.createElement("span",null,darkMode?"Light Mode":"Dark Mode")
@@ -4405,13 +4402,9 @@ export default function App(){
 
     // MOBILE BOTTOM TABS
     !isDesktop&&React.createElement("div",{style:{position:"fixed",bottom:0,left:"50%",transform:"translateX(-50%)",width:"100%",maxWidth:480,background:"var(--afdp-chrome-gradient, "+T.bgCard+")",borderTop:"1px solid "+T.border,display:"flex",zIndex:100},className:"afdp-bottom-nav"},
-      [["trade","Trade","⚖️"],["league","League","🏈"],["rankings","Ranks","📊"],["reports","Reports","📈"]].concat(user&&user.isAdmin?[["admin","Admin","🔐"]]:[]).map(function(item){
-        var active=tab===item[0];
-        return React.createElement("button",{key:item[0],className:"afdp-nav-item","data-active":active,onClick:function(){
-          if ((item[0]==="league"||item[0]==="reports")&&!canAccessLeagueFeatures(user)){setAuthMode("signup");setShowAuth(true);return;}
-          if(item[0]==="admin"){if(!user||!user.isAdmin){return;}setTab("admin");trackEvent("tab_change",{tab:"admin"});return;}
-          setTab(item[0]);trackEvent("tab_change",{tab:item[0]});
-        },style:{flex:1,padding:"8px 4px 8px",minHeight:56,background:active?T.purple+"12":"none",border:"none",cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:2,WebkitTapHighlightColor:"transparent"}},
+      [["overview","Overview",""],["rankings","Rankings","📊"],["trade","Trade Analyzer","⚖️"],["league","My Leagues","🏈"],["vegas","Vegas",""],["reports","Reports","📈"]].concat(user&&user.isAdmin?[["admin","Admin","🔐"]]:[]).map(function(item){
+        var active=electricActive(item[0]);
+        return React.createElement("button",{key:item[0],className:"afdp-nav-item afdp-electric-nav-link","data-active":active,"aria-current":active?"page":undefined,"aria-label":item[1],onClick:function(){electricNav(item[0]);},style:{flex:1,padding:"8px 4px 8px",minHeight:56,background:active?T.purple+"12":"none",border:"none",cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:2,WebkitTapHighlightColor:"transparent"}},
           React.createElement("span",{style:{fontSize:18,lineHeight:1}},item[2]),
           React.createElement("span",{style:{fontSize:9,fontWeight:700,color:active?T.purple:T.textDim,marginTop:2}},item[1]),
           (item[0]==="league"||item[0]==="reports")&&!isPro&&React.createElement("span",{style:{fontSize:7,color:T.gold,fontWeight:700}},"PRO")
@@ -4440,15 +4433,26 @@ export default function App(){
 
     // ════ TRADE TAB ════
     tab==="trade"&&React.createElement("div",{className:"afdp-trade-workspace",style:{padding:"16px 16px 0"}},
-      React.createElement("section",{className:"afdp-hero","aria-labelledby":"afdp-hero-title"},
+      React.createElement("section",{className:"afdp-hero afdp-electric-hero","aria-labelledby":"afdp-hero-title"},
         React.createElement("div",{className:"afdp-hero-copy"},
-          React.createElement("h1",{id:"afdp-hero-title",style:{color:T.text}},React.createElement("span",null,"Fantasy Football Decisions."),React.createElement("br",null),"Powered by Your League."),
-          React.createElement("p",null,"Connect your league, analyze trades, compare player values, understand your roster, and make better fantasy football decisions with league-aware tools."),
-          React.createElement("div",{className:"afdp-hero-actions"},
-            React.createElement("button",{className:"afdp-primary-action",onClick:function(){if(isPro){setTab("league");setLeagueSubTab("leagimport");}else{setAuthMode("signup");setShowAuth(true);}}},"Connect Your League"),
-            React.createElement("button",{className:"afdp-secondary-action",onClick:function(){var el=document.querySelector("[data-trade-form]");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}},"Analyze a Trade")
-          )
+          React.createElement("div",{className:"afdp-electric-eyebrow"},"THE NEXT GENERATION OF FANTASY"),
+          React.createElement("h1",{id:"afdp-hero-title",style:{color:T.text}},"Make every move",React.createElement("br",null),React.createElement("span",null,"a winning move.")),
+          React.createElement("p",null,"Advanced player intelligence. Smarter trades. One competitive advantage."),
+          React.createElement("div",{className:"afdp-hero-actions"},React.createElement("button",{className:"afdp-primary-action",onClick:function(){electricNav("trade");}},"Explore Trade Intelligence →"))
         ),
+        React.createElement("div",{className:"afdp-electric-cards"},
+          React.createElement("button",{className:"afdp-electric-feature",onClick:function(){setRankSubTab("playervalues");setTab("rankings");}},React.createElement("span",null,"AFDP VALUE INTELLIGENCE"),React.createElement("strong",null,"Dynasty"),React.createElement("span",null,"Market insights ↗")),
+          React.createElement("button",{className:"afdp-electric-feature",onClick:function(){if(canAccessLeagueFeatures(user)){setTab("league");setLeagueSubTab(activeLeague?"overview":"leagimport");}else{setAuthMode("signup");setShowAuth(true);}}},React.createElement("span",null,"LEAGUE INTELLIGENCE"),React.createElement("strong",null,"My Teams"),React.createElement("span",null,"Roster analysis →"))
+        ),
+        React.createElement("div",{className:"afdp-electric-trade-preview"},
+          React.createElement("div",{className:"afdp-electric-preview-heading"},React.createElement("h2",null,"Trade Intelligence"),React.createElement("span",null,"Your trade")),
+          ((tradeA.length>0||faabA>0)&&(tradeB.length>0||faabB>0)&&Number.isFinite(tvA+tvB)&&tvA>=0&&tvB>=0&&tvA+tvB>0)?React.createElement("div",null,
+            React.createElement("div",{className:"afdp-electric-preview-values"},React.createElement("strong",null,"Team A · "+Math.round(100*tvA/(tvA+tvB))+"%"),React.createElement("strong",null,(100-Math.round(100*tvA/(tvA+tvB)))+"% · Team B")),
+            React.createElement("div",{className:"afdp-electric-preview-bar",role:"img","aria-label":"Current total trade value split"},React.createElement("div",{style:{width:100*tvA/(tvA+tvB)+"%"}}))
+          ):React.createElement("div",{className:"afdp-electric-preview-empty"},React.createElement("p",null,"Add players to both sides to see your trade value split."),React.createElement("button",{className:"afdp-text-action",onClick:function(){electricNav("trade");}},"Analyze a Trade"))
+        )
+      ),
+      React.createElement("div",{className:"afdp-electric-market-strip"},
         React.createElement("div",{className:"afdp-market-panel"},
           React.createElement("div",{className:"afdp-market-heading"},React.createElement("h2",null,"Player value leaders"),React.createElement("button",{className:"afdp-text-action",onClick:function(){setTab("rankings");}},"View rankings →")),
           React.createElement("div",{className:"afdp-market-context"},leagueType+" · "+format+(sfMode?" · Superflex":"")+(idpMode?" · IDP":"")),
@@ -4460,6 +4464,7 @@ export default function App(){
           );}),
           React.createElement("div",{className:"afdp-market-source"},SEASON_VALUE_LABEL)
         )
+
       ),
       React.createElement("div",{"data-trade-form":true,className:"afdp-trade-builder",style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:20,padding:18,marginBottom:20}},
         React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:2}},
@@ -7095,6 +7100,13 @@ export default function App(){
 
     // ════ RANKINGS TAB ════
     tab==="rankings"&&React.createElement("div",{style:{paddingBottom:80},className:"afdp-section-shell"},
+      React.createElement("nav",{className:"afdp-research-shortcuts","aria-label":"Research shortcuts"},
+        React.createElement("span",{className:"afdp-shortcuts-label"},"Research"),
+        [["playervalues","Player value board"],["news","News desk"],["vegas","Odds & props"],["tradefinder","Trade opportunities"],["watchlist","My watchlist"]].map(function(item){
+          return React.createElement("button",{key:item[0],className:"afdp-shortcut","aria-current":tab==="rankings"&&rankSubTab===item[0]?"page":undefined,onClick:function(){setRankSubTab(item[0]);setTab("rankings");trackEvent("tab_change",{tab:"rankings"});}},React.createElement("span",{"aria-hidden":true},"›"),item[1]);
+        })
+      ),
+
       React.createElement("header",{className:"afdp-section-header"},React.createElement("h1",null,"Player research"),React.createElement("p",null,"Rankings, player values, market insights and football news.")),
 
       React.createElement("div",{style:{position:"relative",borderBottom:"1px solid "+T.border},className:"afdp-section-navigation"},

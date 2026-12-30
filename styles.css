@@ -1330,3 +1330,79 @@ html, body, #root { font-family: var(--font-family); }
  .afdp-ranking-filters{padding:10px;gap:8px}
  .afdp-ranking-row{min-height:56px;padding:9px 8px!important}
 }
+
+/* AFDP Electric — reference-led horizontal navigation and dashboard. */
+:root{--electric-bg:radial-gradient(ellipse at 95% 0%,#203e70 0%,#152944 35%,#0b111c 72%);--electric-card:linear-gradient(145deg,#1b2639b0,#15243c99);--electric-edge:#7894ba35;--electric-blue:#5b9bff;--electric-heading:#f7faff}
+[data-theme=light]{--electric-bg:radial-gradient(ellipse at 95% 0%,#c8e0ff 0%,#eaf3ff 35%,#f8fbff 72%);--electric-card:linear-gradient(145deg,#ffffffd9,#e4efffdd);--electric-edge:#7295c34a;--electric-blue:#1555c9;--electric-heading:#101827}
+.afdp-workspace{flex-direction:column!important;max-width:100%!important;background:var(--electric-bg)!important;color:var(--electric-heading)}
+.afdp-desktop-nav{position:relative!important;width:100%!important;height:auto!important;flex-shrink:0!important;display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr));align-items:center;gap:3px 8px;padding:19px max(24px,calc((100% - 1320px)/2)) 0!important;background:transparent!important;border-right:0!important;border-bottom:1px solid var(--electric-edge);overflow:visible!important}
+.afdp-electric-brand{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
+.afdp-desktop-nav>.afdp-electric-brand{grid-column:1/5;grid-row:1}
+.afdp-electric-mark{flex-shrink:0}
+.afdp-electric-wordmark{font-size:clamp(26px,3vw,39px);font-weight:950;letter-spacing:-.065em;line-height:1.06;color:var(--electric-heading)!important}
+.afdp-electric-wordmark span{color:var(--electric-blue)!important}
+.afdp-electric-tagline{font-size:10px;letter-spacing:.22em;font-weight:750;color:var(--text-secondary);margin-top:4px}
+.afdp-desktop-nav>.afdp-electric-account{grid-column:5/-1;grid-row:1;display:flex!important;align-items:center;justify-content:flex-end;gap:8px;margin:0!important;padding:0!important;border:0!important}
+.afdp-electric-account>button{width:auto!important;min-height:40px;margin:0!important;white-space:nowrap}
+.afdp-electric-account>div{flex-direction:row!important;align-items:center;gap:8px!important}
+.afdp-electric-account>div button{white-space:nowrap;min-height:40px;padding:8px 14px!important}
+.afdp-desktop-nav>.afdp-electric-nav-link{grid-row:2}
+.afdp-desktop-nav .afdp-electric-nav-link,.afdp-bottom-nav .afdp-electric-nav-link{display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:row!important;gap:5px!important;white-space:nowrap;min-height:44px!important;width:auto!important;height:48px!important;padding:8px 6px!important;margin:0!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--electric-heading)!important;font-weight:700!important;font-size:14px!important}
+.afdp-electric-nav-link>span:first-child{display:none!important}.afdp-electric-nav-link>span:nth-child(2){flex:0!important;font-size:inherit!important;color:inherit!important;margin:0!important}
+.afdp-desktop-nav .afdp-electric-nav-link[data-active=true],.afdp-bottom-nav .afdp-electric-nav-link[data-active=true]{color:var(--electric-blue)!important;border-bottom-color:var(--electric-blue)!important;background:transparent!important}
+.afdp-electric-nav-link:hover{background:var(--electric-card)!important}
+.afdp-main-column{margin-left:0!important;height:auto!important;flex:1!important;min-height:0!important}
+.afdp-ticker{background:transparent!important;border-bottom:1px solid var(--electric-edge)!important;padding:6px 0!important;opacity:.85}
+.afdp-main-content{padding-bottom:36px!important;scrollbar-gutter:stable}.afdp-main-content>div{max-width:1350px!important}
+.afdp-trade-workspace{padding:30px 28px 0!important}
+.afdp-electric-hero{display:grid!important;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)!important;gap:16px 36px!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:22px 4px 30px!important;margin:0!important;align-items:start}
+.afdp-electric-hero .afdp-hero-copy{grid-row:1/3;align-self:center}
+.afdp-electric-eyebrow{letter-spacing:.2em;color:var(--text-secondary);font-size:12px;line-height:1.4;margin-bottom:16px}
+.afdp-electric-hero h1{font-size:clamp(45px,4.8vw,76px)!important;line-height:1.03!important;letter-spacing:-.065em!important;font-weight:900!important;margin:0 0 20px!important;color:var(--electric-heading)!important}
+.afdp-electric-hero h1 span{color:var(--electric-blue)!important;background:linear-gradient(95deg,#2863e9,#79baff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+[data-theme=light] .afdp-electric-hero h1 span{background:linear-gradient(95deg,#1648c7,#1d73d2);-webkit-background-clip:text;background-clip:text}
+.afdp-electric-hero p{font-size:17px;line-height:1.6;max-width:500px;color:var(--text-secondary);margin:0 0 22px}
+.afdp-electric-hero .afdp-primary-action{font-size:16px;padding:17px 25px!important;min-height:54px;border-radius:12px!important;background:linear-gradient(105deg,#244bd7,#1670c6)!important;border:0!important}
+.afdp-electric-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.afdp-electric-feature{min-width:0;text-align:left;background:var(--electric-card);border:1px solid var(--electric-edge);border-radius:16px;min-height:174px;padding:20px;display:flex;flex-direction:column;gap:10px;cursor:pointer;color:var(--electric-heading);box-shadow:inset 0 1px 0 #ffffff0b}
+.afdp-electric-feature>span:first-child{font-size:12px;color:var(--text-secondary);line-height:1.4}
+.afdp-electric-feature strong{color:var(--electric-heading)!important;font-size:clamp(25px,2.8vw,40px);letter-spacing:-.04em;line-height:1.1}
+.afdp-electric-feature>span:last-child{color:var(--electric-blue);font-size:13px;margin-top:auto}
+.afdp-electric-feature:hover{border-color:var(--electric-blue);transform:translateY(-1px)}
+.afdp-electric-trade-preview{padding:19px;background:var(--electric-card);border:1px solid var(--electric-edge);border-radius:16px}
+.afdp-electric-preview-heading,.afdp-electric-preview-values{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.afdp-electric-preview-heading h2{color:var(--electric-heading)!important;font-size:16px;margin:0}
+.afdp-electric-preview-heading>span{font-size:12px;color:var(--text-secondary)}
+.afdp-electric-preview-values{margin:20px 0 10px}.afdp-electric-preview-values strong{font-size:16px;color:var(--electric-heading)!important}
+.afdp-electric-preview-bar{height:10px;background:#59718eb0;border-radius:10px;overflow:hidden}.afdp-electric-preview-bar>div{height:100%;background:linear-gradient(90deg,#244bd7,#6ab2ff);border-right:2px solid var(--electric-heading)}
+.afdp-electric-preview-empty{margin-top:15px;display:flex;justify-content:space-between;gap:10px;align-items:center}.afdp-electric-preview-empty p{font-size:12px;margin:0}
+.afdp-electric-market-strip{margin-bottom:18px}.afdp-electric-market-strip .afdp-market-panel{background:var(--electric-card);border-color:var(--electric-edge);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 14px}
+.afdp-electric-market-strip .afdp-market-heading,.afdp-electric-market-strip .afdp-market-context,.afdp-electric-market-strip .afdp-market-source{grid-column:1/-1}
+.afdp-electric-market-strip .afdp-market-row{border-top:1px solid var(--electric-edge)}
+.afdp-research-shortcuts{display:flex!important;flex-direction:row!important;align-items:center;flex-wrap:wrap;margin:0 0 12px!important;padding:0!important;border:0!important}
+.afdp-research-shortcuts .afdp-shortcut{min-height:34px}
+.afdp-electric-feature:focus-visible,.afdp-electric-nav-link:focus-visible{outline:2px solid var(--electric-blue);outline-offset:-2px}
+@media(max-width:1023px){
+ .afdp-mobile-header{background:transparent!important;border-bottom:0!important;padding:13px 15px 5px!important}
+ .afdp-mobile-header>.afdp-electric-brand{justify-content:center}
+ .afdp-electric-wordmark{font-size:clamp(22px,5.8vw,33px)}.afdp-electric-tagline{font-size:8px;letter-spacing:.17em}.afdp-electric-mark{width:29px!important;height:29px!important}
+ .afdp-mobile-actions{margin-top:8px!important}.afdp-mobile-actions>button{min-height:44px!important}
+ .afdp-bottom-nav{position:relative!important;bottom:auto!important;left:auto!important;transform:none!important;max-width:100%!important;min-height:0!important;overflow-x:auto!important;overflow-y:hidden;scrollbar-width:none;background:transparent!important;border:0!important;border-bottom:1px solid var(--electric-edge)!important;padding:0 12px!important;gap:12px}
+ .afdp-bottom-nav .afdp-electric-nav-link{flex:0 0 auto!important;font-size:12px!important;padding:7px 3px!important;height:44px!important}
+ .afdp-bottom-nav .afdp-electric-nav-link>span:nth-child(3){display:none}
+ .afdp-trade-workspace{padding:18px 16px 0!important}.afdp-electric-hero{grid-template-columns:1fr!important;gap:13px!important;padding:8px 0 23px!important}
+ .afdp-electric-hero .afdp-hero-copy{grid-row:auto}
+ .afdp-electric-eyebrow{font-size:10px;margin-bottom:12px}.afdp-electric-hero h1{font-size:clamp(33px,9vw,51px)!important;margin-bottom:12px!important;line-height:1.08!important}
+ .afdp-electric-hero p{font-size:14px;line-height:1.55;margin-bottom:18px}.afdp-electric-hero .afdp-primary-action{font-size:14px;min-height:49px;padding:12px 15px!important}
+ .afdp-electric-feature{min-height:134px;padding:13px;gap:8px}.afdp-electric-feature strong{font-size:26px}.afdp-electric-feature>span:first-child{font-size:10px}.afdp-electric-feature>span:last-child{font-size:11px}
+ .afdp-electric-trade-preview{padding:14px}.afdp-electric-preview-empty p{font-size:12px;margin:0}
+ .afdp-electric-market-strip .afdp-market-panel{grid-template-columns:1fr;gap:0}
+ .afdp-research-shortcuts{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.afdp-research-shortcuts .afdp-shortcut{flex-shrink:0}
+}
+
+/* Keep the five reference navigation items visible on narrow phones. */
+@media(max-width:480px){
+ .afdp-bottom-nav{gap:3px!important;padding:0 7px!important}
+ .afdp-bottom-nav .afdp-electric-nav-link{font-size:11px!important;padding:7px 4px!important;min-width:0}
+ .afdp-bottom-nav .afdp-electric-nav-link[data-active=true]{border-top:0!important}
+}
