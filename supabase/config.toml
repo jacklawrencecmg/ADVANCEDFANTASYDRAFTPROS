@@ -108,3 +108,7 @@ verify_jwt = false
 #                 CORS: origin-checked.
 [functions.trade-quota-status]
 verify_jwt = true
+
+# afdp-vegas validates paid user JWTs or the Vault-backed scheduler secret in-handler.
+[functions.afdp-vegas]
+verify_jwt = false
