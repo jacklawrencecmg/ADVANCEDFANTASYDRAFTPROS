@@ -52,7 +52,7 @@ jobs:
               await page.addInitScript(()=>localStorage.setItem('fdp_onboard_done','1'));
               try {
                 await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
-                await page.getByRole('heading',{name:/Fantasy Football Decisions/}).waitFor();
+                await page.getByRole('heading',{name:/Make every move/}).waitFor();
                 await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
                 const trade=page.locator('[data-trade-form]');
                 const gradient=await trade.evaluate(el=>getComputedStyle(el).backgroundImage);
@@ -62,7 +62,16 @@ jobs:
                 const brand = page.locator('img[src="/afdp-brandmark.svg"]:visible').first();
                 await brand.waitFor();
                 await page.waitForFunction(()=>Array.from(document.images).some(img=>img.getAttribute('src')==='/afdp-brandmark.svg'&&img.complete&&img.naturalWidth>0));
-                await page.locator('.afdp-hero').waitFor();
+                await page.locator('.afdp-electric-hero').waitFor();
+                const overview=page.getByRole('button',{name:'Overview',exact:true});
+                const rankLink=page.getByRole('button',{name:'Rankings',exact:true});
+                const navA=await overview.boundingBox(),navB=await rankLink.boundingBox();
+                assert.ok(navA&&navB&&navB.x>navA.x&&Math.abs(navA.y-navB.y)<4&&navA.y<200,'primary navigation must be horizontal at top');
+                assert.equal(await overview.getAttribute('aria-current'),'page');
+                assert.equal(await page.locator('.afdp-electric-feature').count(),2);
+                assert.equal(await page.locator('.afdp-electric-preview-bar').count(),0,'no fictional trade ratio before selection');
+                await page.getByRole('button',{name:/Explore Trade Intelligence/}).waitFor();
+                await page.getByRole('button',{name:'Vegas',exact:true}).waitFor();
                 const leaders=page.locator('.afdp-market-row');
                 assert.equal(await leaders.count(),3,'market leaders must reflect actual ranked data');
                 const sides=trade.locator('.afdp-trade-side');
@@ -88,7 +97,7 @@ jobs:
                 // The theme effect may set its attribute before Chromium finishes the style/render update.
                 // Wait for the exact computed color; do not relax the contrast assertion.
                 await page.waitForFunction(()=>getComputedStyle(document.querySelector('h1')).color==='rgb(16, 24, 39)');
-                const heroColor=await page.getByRole('heading',{name:/Fantasy Football Decisions/}).evaluate(el=>getComputedStyle(el).color);
+                const heroColor=await page.getByRole('heading',{name:/Make every move/}).evaluate(el=>getComputedStyle(el).color);
                 assert.equal(heroColor,'rgb(16, 24, 39)','light-mode hero must use readable dark text');
                 const teamLabelColor=await trade.getByText('Team A',{exact:true}).evaluate(el=>getComputedStyle(el).color);
                 assert.equal(teamLabelColor,'rgb(16, 24, 39)','light-mode team heading must use readable dark text');
@@ -103,9 +112,14 @@ jobs:
                 const compare=trade.getByRole('button',{name:'Compare Trade Values',exact:true});
                 assert.equal(await compare.isEnabled(),true,'guest deterministic trade must be available');
                 await compare.click();
+                await page.locator('.afdp-electric-preview-bar').waitFor();
+                const actualSplit=await page.locator('.afdp-electric-preview-values').innerText();
+                const splitNums=Array.from(actualSplit.matchAll(/(\d+)%/g),m=>Number(m[1]));
+                assert.equal(splitNums.length,2);
+                assert.equal(splitNums.reduce((a,b)=>a+b,0),100,'actual trade value split must total 100%');
                 await trade.getByRole('button',{name:/Share This Trade/}).waitFor();
                 await page.screenshot({path:'browser-evidence/'+name+'-trade.png'});
-                await page.getByRole('button',{name:name==='desktop'?'📊 Rankings':'📊 Ranks',exact:true}).click();
+                await page.getByRole('button',{name:'Rankings',exact:true}).click();
                 await page.getByRole('button',{name:'All Rankings',exact:true}).click();
                 await page.getByRole('button',{name:'All Rankings',exact:true}).waitFor();
                 const researchHeader=page.getByRole('heading',{name:'Player research',exact:true});
@@ -125,7 +139,7 @@ jobs:
                 const newsCols=await newsGrid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
                 assert.equal(newsCols,name==='desktop'?2:1,'news must render editorial card grid');
                 await page.screenshot({path:'browser-evidence/'+name+'-news.png'});
-                await page.getByRole('button',{name:'Vegas Lines',exact:true}).click();
+                await page.getByRole('button',{name:'Vegas',exact:true}).click();
                 await page.getByText(/Sign in to access/i).first().waitFor();
                 await page.screenshot({path:'browser-evidence/'+name+'-vegas-guest.png'});
                 if(name==='desktop'){
