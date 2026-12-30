@@ -111,6 +111,25 @@ Deno.serve(async(req)=>{
      if(!p||(!p.is_admin&&!["pro","elite"].includes(p.plan)))return reply({error:"insufficient_entitlement"},403);
    }
    const body=await req.json().catch(()=>({}));
+   // Administrative capability check only; no public historical query passthrough.
+   if(body.mode==="history_probe"){
+     if(!sync)return reply({error:"unauthorized"},403);
+     const requested="2026-12-27T16:55:00Z";
+     let report:any;
+     try{
+       const h=await api("historical/sports/americanfootball_nfl/odds",{regions:"us",markets:"spreads",oddsFormat:"american",date:requested});
+       const captured=Date.parse(h.timestamp);
+       if(!Number.isFinite(captured)||captured>Date.parse(requested)||!Array.isArray(h.data))throw new Error("invalid snapshot");
+       const quotes=normalizeQuotes(h.data,["spreads"],false,captured);
+       report={status:quotes.length?"available":"unavailable",provider,requested,snapshotAt:h.timestamp,quoteCount:quotes.length,remaining};
+       if(quotes.length){
+         const {error}=await db.from("odds_cache").upsert({id:"afdp_vegas_snapshot_"+h.timestamp.slice(0,10)+"_historical_spreads",response:{mode:"historical spreads",provider,fetchedAt:h.timestamp,quotes},fetched_at:h.timestamp,refreshing_until:null});
+         if(error)throw new Error("archive write");
+       }
+     }catch(e){report={status:"unavailable",provider,requested,providerStatus:e instanceof ProviderError?e.status:null,reason:"Historical snapshot not available from the configured provider."};}
+     await db.from("odds_cache").upsert({id:"afdp_vegas_history_probe",response:report,fetched_at:new Date().toISOString()});
+     return reply(report);
+   }
    const mode=body.mode,event=body.eventId||"";
    if(!allowed.has(mode)||(mode==="props"&&!/^[a-f0-9]{32}$/.test(event)))return reply({error:"invalid_market"},400);
    return reply(await cached(mode,event,db));
