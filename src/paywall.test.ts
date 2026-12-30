@@ -193,13 +193,13 @@ describe('Paywall UX (Prompt 30)', () => {
     test('Trade analyzer limit paywall has correct copy', () => {
       const copy = getFeaturePaywallCopy('trade_analyzer_limit');
       expect(copy.title).toBe('Analysis Limit Reached');
-      expect(copy.description).toContain('only free analysis');
+      expect(copy.description).toContain('only free analyses');
       expect(copy.cta).toBe('Upgrade to Unlimited');
     });
 
-    test('Paywall copy mentions only a single guest comparison', () => {
+    test('Paywall copy mentions two guest comparisons', () => {
       const copy = getFeaturePaywallCopy('trade_analyzer_limit');
-      expect(copy.description).toContain('guest comparison');
+      expect(copy.description).toContain('two guest comparisons');
       expect(copy.description).not.toMatch(/3 total|2 per day/);
     });
 
