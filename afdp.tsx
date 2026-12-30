@@ -60,8 +60,7 @@ function getVisitorId(): string {
     return id;
   } catch { return "anonymous"; }
 }
-let _trackedEmail = "";
-function setTrackedUser(email: string) { _trackedEmail = email || ""; }
+
 
 let _geoCache: {country:string;city:string;region:string;flag:string;ip:string}|null = null;
 let _geoPromise: Promise<{country:string;city:string;region:string;flag:string;ip:string}|null>|null = null;
@@ -89,7 +88,7 @@ async function trackEvent(type: string, data: Record<string, any> = {}) {
     const result = await client.from("analytics_events").insert({
       visitor_id: getVisitorId(),
       event_type: type,
-      event_data: type.startsWith("growth_") ? data : (_trackedEmail ? Object.assign({}, data, {user_email: _trackedEmail}) : data),
+      event_data: data,
     });
     if (result.error) { 
       console.error("[trackEvent] DB error:", result.error);
@@ -2912,7 +2911,7 @@ export default function App(){
   var [contactMsg,setContactMsg]=useState("");
   var [contactSent,setContactSent]=useState(false);
   var [user,setUser]=useState<any>(null); // Entitlements hydrate from Supabase Auth and the server profile, not localStorage.
-  function saveAndSetUser(u){try{if(u)localStorage.setItem("fdp_user_v1",JSON.stringify(u));else localStorage.removeItem("fdp_user_v1");}catch(e){}setUser(u);setTrackedUser(u?.email||"");if(u?.token)fetchTradeQuotaStatus(u.token);else setTradeQuota({limit_per_day:0,used_count:0,reserved_count:0,remaining_count:0,quota_date:"",is_unlimited:false,loading:false,error:null});}
+  function saveAndSetUser(u){try{if(u)localStorage.setItem("fdp_user_v1",JSON.stringify(u));else localStorage.removeItem("fdp_user_v1");}catch(e){}setUser(u);if(u?.token)fetchTradeQuotaStatus(u.token);else setTradeQuota({limit_per_day:0,used_count:0,reserved_count:0,remaining_count:0,quota_date:"",is_unlimited:false,loading:false,error:null});}
   var [showPostPayment,setShowPostPayment]=useState(false);
   var [postPaymentLoading,setPostPaymentLoading]=useState(false);
   var [postPaymentStatus,setPostPaymentStatus]=useState("");
@@ -3347,6 +3346,7 @@ export default function App(){
 
   function recordTradeAnalysis(mode:string,requestId?:string){
     if(requestId){if(loggedTradeRequestIds.current.has(requestId))return;loggedTradeRequestIds.current.add(requestId);}
+    void trackEvent("growth_trade_completed",{});
     const device=window.innerWidth>=1024?"desktop":"mobile";const ua=navigator.userAgent.toLowerCase();const platform=ua.includes("iphone")||ua.includes("ipad")?"iOS":ua.includes("android")?"Android":"Web";
     const details={mode,requestId,scoring,sideA:tradeA.map(x=>x.name),sideB:tradeB.map(x=>x.name),tvA,tvB,faabA,faabB,origin:window.location.hash||"#trade",device,platform};
     void getGeo().catch(()=>null).then(geo=>{const city=[geo?.city,geo?.region].filter(Boolean).join(", ");return trackEvent("trade_analyzed",{...details,country:geo?.country||"",city,flag:geo?.flag||""});});
@@ -9391,7 +9391,7 @@ export default function App(){
           contactSent?React.createElement("div",{style:{padding:"14px",background:T.green+"15",border:"1px solid "+T.green+"44",borderRadius:10,color:T.green,fontWeight:700,fontSize:14}},"✓ Message sent! We'll respond within 24-48 hours."):
           React.createElement("button",{onClick:async function(){
             if(!contactName.trim()||!contactEmail.includes("@")||!contactMsg.trim()){setImpErr("Please fill in your name, a valid email, and a message.");return;}
-            trackEvent("contact_form",{name:contactName,email:contactEmail,subject:contactSubject,msg:contactMsg.slice(0,200)});
+            trackEvent("contact_form",{});
             try{await callEdgeFn("send-email",{type:"contact",to:contactEmail,name:contactName,subject:contactSubject,message:contactMsg},user?.token);}catch(e){}
             setContactSent(true);
             setContactName("");setContactEmail("");setContactSubject("");setContactMsg("");
