@@ -1,3 +1,5 @@
+import { NewsDesk } from "./src/news-desk";
+import {uiIcon,uiGlyph,uiLabel} from "./src/pro-icons";
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { VegasLive } from "./src/vegas-live";
 import { PremiumLanding } from "./src/premium-landing";
@@ -2050,7 +2052,7 @@ function dynastyBonus(pos,age){
 }
 function getBaselines(teams,sf){return {QB:sf?teams*2:teams,RB:teams*2,WR:teams*2,TE:teams,K:teams,DST:teams,DL:teams,LB:teams,DB:teams};}
 function ageGrade(pos,age){
-  if(pos==="DST"||pos==="PICK") return {g:"N/A",c:"#5c5880"};
+  if(pos==="DST"||pos==="PICK") return {g:"N/A",c:"#64748b"};
   var lo=PRIME[pos]?PRIME[pos][0]:25,hi=PRIME[pos]?PRIME[pos][1]:30,d=Math.abs(age-(lo+hi)/2);
   if(d<=1.5) return {g:"A+",c:"#10b981"};
   if(d<=3) return {g:"A",c:"#34d399"};
@@ -2074,12 +2076,12 @@ function scarcityLabel(pr,bl){
   if(r<=0.75) return {l:"Available",c:"#10b981"};
   return {l:"Deep",c:"#4b5563"};
 }
-function makePick(pk){var tv=Math.max(0,Number(pk.est)||0);return Object.assign({},pk,{pos:"PICK",age:0,pts:tv,vbd:tv,tradeVal:tv,ag:{g:"N/A",c:"#5c5880"},tier:tierLabel(pk.round,"PICK"),scarcity:{l:"—",c:"#5c5880"},auction:tv,ffabVal:tv,rank:999,team:"—"});}
+function makePick(pk){var tv=Math.max(0,Number(pk.est)||0);return Object.assign({},pk,{pos:"PICK",age:0,pts:tv,vbd:tv,tradeVal:tv,ag:{g:"N/A",c:"#64748b"},tier:tierLabel(pk.round,"PICK"),scarcity:{l:"—",c:"#64748b"},auction:tv,ffabVal:tv,rank:999,team:"—"});}
 
 var Avatar=React.memo(function Avatar(props){
   var hs=headshot(props.name),pc=POS_COLORS[props.pos]||"#888";
   var [err,setErr]=useState(false);
-  if(hs&&!err) return React.createElement("img",{src:hs,alt:props.name,style:{width:props.size,height:props.size,borderRadius:"50%",objectFit:"cover",border:"1.5px solid "+pc+"55",background:"#1c1a2e",flexShrink:0},onError:function(){setErr(true);}});
+  if(hs&&!err) return React.createElement("img",{src:hs,alt:props.name,style:{width:props.size,height:props.size,borderRadius:"50%",objectFit:"cover",border:"1.5px solid "+pc+"55",background:"#151e2c",flexShrink:0},onError:function(){setErr(true);}});
   var parts=props.name.split(" ");var initials=(parts[0]?.[0]||"")+(parts[1]?.[0]||parts[0]?.[1]||"");
   return React.createElement("div",{style:{width:props.size,height:props.size,borderRadius:"50%",background:pc+"22",border:"1.5px solid "+pc+"44",display:"flex",alignItems:"center",justifyContent:"center",fontSize:props.size*0.3,fontWeight:800,color:pc,flexShrink:0}},initials);
 });
@@ -2088,7 +2090,7 @@ var PBadge=React.memo(function PBadge(props){
   return React.createElement("span",{style:{background:pc+"18",color:pc,border:"1px solid "+pc+"33",borderRadius:5,padding:"2px 7px",fontWeight:700,fontSize:9,flexShrink:0}},props.pos+(props.rank||""));
 });
 function Chip(props){
-  return React.createElement("button",{onClick:props.onClick,style:{padding:"8px 14px",minHeight:36,borderRadius:8,border:"1px solid "+(props.active?(props.color||"#2563eb"):"#2e2a4a"),background:props.active?(props.color||"#2563eb"):"transparent",color:props.active?"#fff":"#9b96b8",fontWeight:700,fontSize:12,cursor:"pointer",WebkitTapHighlightColor:"transparent"}},props.label);
+  return React.createElement("button",{onClick:props.onClick,style:{padding:"8px 14px",minHeight:36,borderRadius:8,border:"1px solid "+(props.active?(props.color||"#2563eb"):"#29374a"),background:props.active?(props.color||"#2563eb"):"transparent",color:props.active?"#fff":"#a5b4c8",fontWeight:700,fontSize:12,cursor:"pointer",WebkitTapHighlightColor:"transparent"}},props.label);
 }
 
 // ── Reusable "Why this value?" expandable explanation ──
@@ -2200,7 +2202,7 @@ function AuthModal(props){
   var logoSrc=T.bgCard==="#ffffff"?"/afdp-brandmark.svg":"/afdp-brandmark.svg";
   var LogoSvg=React.createElement("img",{src:logoSrc,alt:"Fantasy DraftPros",style:{height:48,width:"auto"}});
   return React.createElement("div",{style:{position:"fixed",inset:0,background:"rgba(0,0,0,0.88)",zIndex:1000,display:"flex",alignItems:"center",justifyContent:"center",padding:16}},
-    React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:20,padding:28,width:"100%",maxWidth:400,position:"relative"}},
+    React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:20,padding:28,width:"100%",maxWidth:400,position:"relative"}},
       React.createElement("button",{onClick:onClose,"aria-label":"Close",style:{position:"absolute",top:10,right:10,background:"none",border:"none",color:T.textDim,cursor:"pointer",fontSize:20,minWidth:44,minHeight:44,display:"flex",alignItems:"center",justifyContent:"center"}},"×"),
       React.createElement("div",{style:{textAlign:"center",marginBottom:18}},
         React.createElement("img",{src:logoSrc,alt:"Fantasy DraftPros",style:{height:56,width:"auto",maxWidth:240}})
@@ -2208,7 +2210,7 @@ function AuthModal(props){
       step===1&&React.createElement("div",null,
         mode!=="forgot"&&React.createElement("div",{style:{textAlign:"center",marginBottom:18}},React.createElement("div",{style:{fontWeight:900,fontSize:22,marginBottom:4}},mode==="signup"?"Create Account":"Welcome Back"),React.createElement("div",{style:{fontSize:13,color:T.textSub}},mode==="signup"?"Create your account to choose a paid plan":"Sign in to your account")),
         signupConfirmationPending&&React.createElement("div",{style:{textAlign:"center",padding:"20px 0"}},
-        React.createElement("div",{style:{fontSize:32,marginBottom:12}},"📧"),
+        React.createElement("div",{style:{fontSize:32,marginBottom:12}},uiIcon("mail")),
         React.createElement("div",{style:{fontWeight:800,fontSize:18,marginBottom:8}},"Confirm your email"),
         React.createElement("div",{style:{fontSize:13,color:T.textSub,lineHeight:1.6,marginBottom:16}},"We sent a confirmation link to ",React.createElement("b",null,email),". Check your email and click the link to confirm your account."),
         React.createElement("button",{onClick:function(){setMode("signin");setSignupConfirmationPending(false);setErr("");},style:{width:"100%",padding:"12px",borderRadius:12,border:"1px solid "+T.border,background:"transparent",color:T.text,fontWeight:700,fontSize:14,cursor:"pointer"}},"Back to Sign In")
@@ -2218,10 +2220,10 @@ function AuthModal(props){
         mode!=="forgot"&&React.createElement("input",{placeholder:"Email address",type:"email",value:email,onChange:function(e){setEmail(e.target.value);},style:inp}),
         mode!=="forgot"&&React.createElement("div",{style:{position:"relative",marginBottom:err?8:16}},
           React.createElement("input",{placeholder:"Password (6+ characters)",type:showPw?"text":"password",value:password,onChange:function(e){setPassword(e.target.value);},onKeyDown:function(e){if(e.key==="Enter")submit();},style:Object.assign({},inp,{marginBottom:0,paddingRight:44})}),
-          React.createElement("button",{type:"button",onClick:function(){setShowPw(function(v){return !v;});},style:{position:"absolute",right:12,top:"50%",transform:"translateY(-50%)",background:"none",border:"none",cursor:"pointer",color:T.textSub,fontSize:16,padding:4,lineHeight:1}},showPw?"🙈":"👁")
+          React.createElement("button",{type:"button","aria-label":showPw?"Hide password":"Show password",onClick:function(){setShowPw(function(v){return !v;});},style:{position:"absolute",right:12,top:"50%",transform:"translateY(-50%)",background:"none",border:"none",cursor:"pointer",color:T.textSub,fontSize:16,padding:4,lineHeight:1}},showPw?uiIcon("eyeOff"):uiIcon("eye"))
         ),
         mode!=="forgot"&&err&&React.createElement("div",{style:{fontSize:12,color:T.red,marginBottom:12,padding:"8px 12px",background:T.red+"15",borderRadius:8}},err),
-        mode!=="forgot"&&React.createElement("button",{onClick:submit,disabled:loading,style:{width:"100%",padding:"14px",borderRadius:12,border:"none",cursor:"pointer",fontWeight:800,fontSize:15,background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",opacity:loading?0.7:1}},loading?"...":(mode==="signup"?"Continue":"Sign In")),
+        mode!=="forgot"&&React.createElement("button",{onClick:submit,disabled:loading,style:{width:"100%",padding:"14px",borderRadius:12,border:"none",cursor:"pointer",fontWeight:800,fontSize:15,background:"var(--afdp-action-gradient)",color:"#fff",opacity:loading?0.7:1}},loading?"...":(mode==="signup"?"Continue":"Sign In")),
         mode==="signin"&&React.createElement("div",{style:{textAlign:"center",marginTop:12,fontSize:12,color:T.textSub}},
           React.createElement("span",{onClick:function(){setMode("forgot");setErr("");setResetSent(false);},style:{color:T.purple,cursor:"pointer",fontWeight:700}},"Forgot password?"),
           React.createElement("span",{style:{margin:"0 8px",color:T.textDim}},"·"),
@@ -2230,7 +2232,7 @@ function AuthModal(props){
         mode==="forgot"&&React.createElement("div",null,
           resetSent
             ?React.createElement("div",{style:{textAlign:"center",padding:"20px 0"}},
-                React.createElement("div",{style:{fontSize:32,marginBottom:12}},"✉️"),
+                React.createElement("div",{style:{fontSize:32,marginBottom:12}},uiIcon("mail")),
                 React.createElement("div",{style:{fontWeight:800,fontSize:18,marginBottom:8}},"Check your email"),
                 React.createElement("div",{style:{fontSize:13,color:T.textSub,lineHeight:1.6,marginBottom:16}},"We sent a password reset link to ",React.createElement("b",null,email),". Check your inbox and follow the link."),
                 React.createElement("button",{onClick:function(){setMode("signin");setResetSent(false);setErr("");},style:{width:"100%",padding:"12px",borderRadius:12,border:"1px solid "+T.border,background:"transparent",color:T.text,fontWeight:700,fontSize:14,cursor:"pointer"}},"Back to Sign In")
@@ -2242,7 +2244,7 @@ function AuthModal(props){
                 ),
                 React.createElement("input",{placeholder:"Email address",type:"email",value:email,onChange:function(e){setEmail(e.target.value);},onKeyDown:function(e){if(e.key==="Enter")sendReset();},style:Object.assign({},inp,{marginBottom:err?8:16})}),
                 err&&React.createElement("div",{style:{fontSize:12,color:T.red,marginBottom:12,padding:"8px 12px",background:T.red+"15",borderRadius:8}},err),
-                React.createElement("button",{onClick:sendReset,disabled:loading,style:{width:"100%",padding:"14px",borderRadius:12,border:"none",cursor:"pointer",fontWeight:800,fontSize:15,background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",opacity:loading?0.7:1}},loading?"Sending...":"Send Reset Link"),
+                React.createElement("button",{onClick:sendReset,disabled:loading,style:{width:"100%",padding:"14px",borderRadius:12,border:"none",cursor:"pointer",fontWeight:800,fontSize:15,background:"var(--afdp-action-gradient)",color:"#fff",opacity:loading?0.7:1}},loading?"Sending...":"Send Reset Link"),
                 React.createElement("div",{style:{textAlign:"center",marginTop:12,fontSize:12,color:T.textSub}},React.createElement("span",{onClick:function(){setMode("signin");setErr("");},style:{color:T.purple,cursor:"pointer",fontWeight:700}},"← Back to Sign In"))
               )
         )
@@ -2259,7 +2261,7 @@ function AuthModal(props){
           );
         }),
         err&&React.createElement("div",{style:{fontSize:12,color:T.red,marginBottom:10,padding:"8px 12px",background:T.red+"15",borderRadius:8}},err),
-        React.createElement("button",{onClick:submit,disabled:loading,style:{width:"100%",padding:"14px",borderRadius:12,border:"none",cursor:"pointer",fontWeight:800,fontSize:15,background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",opacity:loading?0.7:1,marginTop:4}},loading?"...":(plan==="free"?"Start Free":"Subscribe")),
+        React.createElement("button",{onClick:submit,disabled:loading,style:{width:"100%",padding:"14px",borderRadius:12,border:"none",cursor:"pointer",fontWeight:800,fontSize:15,background:"var(--afdp-action-gradient)",color:"#fff",opacity:loading?0.7:1,marginTop:4}},loading?"...":(plan==="free"?"Start Free":"Subscribe")),
         React.createElement("div",{style:{textAlign:"center",marginTop:8,fontSize:11,color:T.textDim}},plan!=="free"?"Cancel anytime.":"Upgrade anytime.")
       )
     )
@@ -2270,13 +2272,13 @@ function UserMenu(props){
   var T=props.T||DARK,user=props.user,onSignOut=props.onSignOut,onUpgrade=props.onUpgrade,onAdmin=props.onAdmin;
   var [open,setOpen]=useState(false);
   return React.createElement("div",{style:{position:"relative"}},
-    React.createElement("button",{onClick:function(){setOpen(!open);},style:{display:"flex",alignItems:"center",gap:6,background:user.isAdmin?"linear-gradient(135deg,"+T.purple+",#1e40af)":T.purpleDim,border:"1px solid "+T.purple+"44",borderRadius:20,padding:"5px 12px 5px 6px",cursor:"pointer"}},
+    React.createElement("button",{onClick:function(){setOpen(!open);},style:{display:"flex",alignItems:"center",gap:6,background:user.isAdmin?"var(--afdp-action-gradient)":T.purpleDim,border:"1px solid "+T.purple+"44",borderRadius:20,padding:"5px 12px 5px 6px",cursor:"pointer"}},
       React.createElement("div",{style:{width:24,height:24,borderRadius:"50%",background:user.isAdmin?"#f1c40f":T.purple,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:800,color:user.isAdmin?"#000":"#fff"}},user.name.charAt(0).toUpperCase()),
       React.createElement("span",{style:{fontSize:12,fontWeight:700,color:T.text}},user.name.split(" ")[0]),
       user.isAdmin?React.createElement("span",{style:{background:"#f1c40f",color:"#000",fontSize:8,fontWeight:800,borderRadius:4,padding:"1px 5px"}},"ADMIN"):user.isPro&&React.createElement("span",{style:{background:T.purple,color:"#fff",fontSize:8,fontWeight:800,borderRadius:4,padding:"1px 5px"}},"PRO"),
       React.createElement("span",{style:{color:T.textDim,fontSize:10}},"v")
     ),
-    open&&React.createElement("div",{style:{position:"absolute",top:"calc(100% + 6px)",right:0,background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,minWidth:200,zIndex:500,boxShadow:"0 8px 30px #0008",overflow:"hidden"}},
+    open&&React.createElement("div",{style:{position:"absolute",top:"calc(100% + 6px)",right:0,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12,minWidth:200,zIndex:500,boxShadow:"0 8px 30px #0008",overflow:"hidden"}},
       React.createElement("div",{style:{padding:"12px 16px",borderBottom:"1px solid "+T.border}},
         React.createElement("div",{style:{fontWeight:700,fontSize:13}},user.name),
         React.createElement("div",{style:{fontSize:11,color:T.textSub}},user.email),
@@ -2286,8 +2288,8 @@ function UserMenu(props){
         )
       ),
       user.isAdmin&&React.createElement("button",{onClick:function(){setOpen(false);onAdmin();},style:{width:"100%",padding:"11px 16px",background:T.purpleDim,border:"none",borderBottom:"1px solid "+T.border,cursor:"pointer",fontWeight:700,fontSize:12,color:"#f1c40f",textAlign:"left"}},"Admin Panel"),
-      !user.isPro&&React.createElement("button",{onClick:function(){setOpen(false);onUpgrade();},style:{width:"100%",padding:"11px 16px",background:"linear-gradient(135deg,"+T.purple+",#1e40af)",border:"none",borderBottom:"1px solid "+T.border,cursor:"pointer",fontWeight:700,fontSize:12,color:"#fff",textAlign:"left"}},"Upgrade to Pro"),
-      user.isPro&&React.createElement("button",{onClick:function(){setOpen(false);onUpgrade();},style:{width:"100%",padding:"11px 16px",background:"none",border:"none",borderBottom:"1px solid "+T.border,cursor:"pointer",fontWeight:700,fontSize:12,color:T.text,textAlign:"left"}},"⚙️ Manage Subscription"),
+      !user.isPro&&React.createElement("button",{onClick:function(){setOpen(false);onUpgrade();},style:{width:"100%",padding:"11px 16px",background:"var(--afdp-action-gradient)",border:"none",borderBottom:"1px solid "+T.border,cursor:"pointer",fontWeight:700,fontSize:12,color:"#fff",textAlign:"left"}},"Upgrade to Pro"),
+      user.isPro&&React.createElement("button",{onClick:function(){setOpen(false);onUpgrade();},style:{width:"100%",padding:"11px 16px",background:"none",border:"none",borderBottom:"1px solid "+T.border,cursor:"pointer",fontWeight:700,fontSize:12,color:T.text,textAlign:"left"}},uiLabel("settings","Manage Subscription")),
       React.createElement("button",{onClick:function(){setOpen(false);onSignOut();},style:{width:"100%",padding:"11px 16px",background:"none",border:"none",cursor:"pointer",fontSize:12,color:T.textSub,textAlign:"left"}},"Sign Out")
     )
   );
@@ -2299,8 +2301,8 @@ function SrchDrop(props){
   var inpS={background:T.bgInput,color:T.text,border:"1px solid "+(q?T.borderPurple:T.border),borderRadius:10,padding:"12px 16px",fontSize:13,outline:"none",width:"100%",boxSizing:"border-box"};
   return React.createElement("div",{style:{position:"relative",flex:1}},
     React.createElement("input",{value:q,onChange:function(e){setQ(e.target.value);},placeholder:ph||"Search players or picks...",autoComplete:"off",style:inpS}),
-    q&&res.length===0&&React.createElement("div",{style:{position:"absolute",top:"calc(100% + 4px)",left:0,right:0,zIndex:200,background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"14px 16px",boxShadow:"0 12px 40px #0009",fontSize:13,color:T.textDim,textAlign:"center"}},"No players found for \""+q+"\""),
-    q&&res.length>0&&React.createElement("div",{style:{position:"absolute",top:"calc(100% + 4px)",left:0,right:0,zIndex:200,background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:12,overflow:"hidden",boxShadow:"0 12px 40px #0009"}},
+    q&&res.length===0&&React.createElement("div",{style:{position:"absolute",top:"calc(100% + 4px)",left:0,right:0,zIndex:200,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12,padding:"14px 16px",boxShadow:"0 12px 40px #0009",fontSize:13,color:T.textDim,textAlign:"center"}},"No players found for \""+q+"\""),
+    q&&res.length>0&&React.createElement("div",{style:{position:"absolute",top:"calc(100% + 4px)",left:0,right:0,zIndex:200,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:12,overflow:"hidden",boxShadow:"0 12px 40px #0009"}},
       res.map(function(p,ri){
         var bg=ri%2===0?T.bgCard:T.bg;
         return React.createElement("button",{key:p.name,onClick:function(){onSel(p);setQ("");},style:{display:"flex",alignItems:"center",gap:10,width:"100%",background:bg,border:"none",borderBottom:"1px solid "+T.border,padding:"10px 14px",cursor:"pointer",textAlign:"left"},onMouseEnter:function(e){e.currentTarget.style.background=T.purple+"22";},onMouseLeave:function(e){e.currentTarget.style.background=bg;}},
@@ -2431,24 +2433,24 @@ function AnalyticsDashboard({T,data,loading,onLoad}:{T:any,data:any,loading:bool
 
     // Summary cards
     React.createElement("div",{style:{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(90px, 1fr))",gap:6,marginBottom:20}},
-      [["Today",todayVisitors,"📅"],["7d",weekVisitors,"📆"],["14d",totalUnique,"🗓️"],["Trades Today",todayTrades,"⚖️"],["Trades 7d",weekTrades,"📊"],["Trades 14d",twoWeekTrades,"📈"],["Total Trades",data?.trades??"Unavailable","🏆"]].map(function(s:any){
-        return React.createElement("div",{key:s[0] as string,style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"12px 8px",textAlign:"center"}},
-          React.createElement("div",{style:{fontSize:20,marginBottom:4}},s[2]),
-          React.createElement("div",{style:{fontWeight:900,fontSize:22,color:T.purple}},s[1]),
+      [["Today",todayVisitors,"afdp-icon:calendar"],["7d",weekVisitors,"afdp-icon:calendar"],["14d",totalUnique,"afdp-icon:calendar"],["Trades Today",todayTrades,"afdp-icon:trade"],["Trades 7d",weekTrades,"afdp-icon:chart"],["Trades 14d",twoWeekTrades,"afdp-icon:trend"],["Total Trades",data?.trades??"Unavailable","afdp-icon:trophy"]].map(function(s:any){
+        return React.createElement("div",{key:s[0] as string,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12,padding:"12px 8px",textAlign:"center"}},
+          React.createElement("div",{style:{fontSize:20,marginBottom:4}},uiGlyph(s[2])),
+          React.createElement("div",{style:{fontWeight:900,fontSize:22,color:T.purple}},uiGlyph(s[1])),
           React.createElement("div",{style:{fontSize:10,color:T.textSub,fontWeight:600}},s[0])
         );
       })
     ),
 
     data.truncated&&React.createElement("div",{role:"alert",style:{background:T.bgInput,border:"1px solid "+T.gold,padding:12,borderRadius:8,marginBottom:12,color:T.text}},"Analytics exceeded the retrieval limit. Counts and visitor lists may be incomplete."),
-    data.todayVisitors&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"14px 12px",marginBottom:16}},
+    data.todayVisitors&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"14px 12px",marginBottom:16}},
       React.createElement("div",{style:{fontWeight:800,fontSize:14,color:T.text}},"Today’s unique visitors · "+(data.visitorDate||todayKey)+" UTC"),
       React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:8}},"Unique browser IDs, not verified individual people."),
       React.createElement("div",{style:{overflow:"auto",maxHeight:360}},(data.todayVisitors||[]).map(function(v:any){return React.createElement("div",{key:v.visitor_id,style:{display:"flex",flexWrap:"wrap",justifyContent:"space-between",gap:8,padding:"8px 0",borderBottom:"1px solid "+T.border,fontSize:11}},React.createElement("span",{style:{color:T.text,overflowWrap:"anywhere"}},v.visitor_id),React.createElement("span",{style:{color:T.textSub}},v.page_views+" views · "+v.trades+" analyses · "+new Date(v.last_seen).toLocaleTimeString("en-US",{timeZone:"UTC"})));})),
       data.todayVisitors.length===0&&React.createElement("div",{style:{fontSize:12,color:T.textSub}},"No visitor IDs recorded today.")
     ),
     // Signed-in Users
-    React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"14px 12px",marginBottom:16}},
+    React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"14px 12px",marginBottom:16}},
       React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}},
         React.createElement("div",{style:{fontWeight:700,fontSize:13,color:T.text}},"Signed-In Users"),
         React.createElement("div",{style:{fontSize:11,color:T.textSub}},userList.length+" users")
@@ -2457,10 +2459,10 @@ function AnalyticsDashboard({T,data,loading,onLoad}:{T:any,data:any,loading:bool
         ? React.createElement("div",{style:{fontSize:12,color:T.textSub,textAlign:"center",padding:"12px 0"}},"No signed-in user activity yet. Users must sign in before analyzing trades.")
         : userList.map(function(u:any,i:number){
             var when=new Date(u.lastSeen);
-            var actionLabel=u.lastAction==="trade_analyzed"?"⚖️ Analyzed trade":u.lastAction==="tab_change"?"🔀 Browsed":u.lastAction==="page_view"?"🌐 Visited":"📌 "+u.lastAction;
+            var actionLabel=u.lastAction==="trade_analyzed"?"Analyzed trade":u.lastAction==="tab_change"?"Browsed":u.lastAction==="page_view"?"Visited":"Event: "+u.lastAction;
             var isTrader=u.trades>0;
             return React.createElement("div",{key:u.email,style:{display:"flex",alignItems:"center",gap:10,padding:"10px 0",borderBottom:i<userList.length-1?"1px solid "+T.border:"none"}},
-              React.createElement("div",{style:{width:34,height:34,borderRadius:"50%",background:isTrader?"linear-gradient(135deg,"+T.purple+",#1e40af)":T.purpleDim,border:"1px solid "+T.borderPurple,display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:800,color:"#fff",flexShrink:0}},u.email.charAt(0).toUpperCase()),
+              React.createElement("div",{style:{width:34,height:34,borderRadius:"50%",background:isTrader?"var(--afdp-action-gradient)":T.purpleDim,border:"1px solid "+T.borderPurple,display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:800,color:"#fff",flexShrink:0}},u.email.charAt(0).toUpperCase()),
               React.createElement("div",{style:{flex:1,minWidth:0}},
                 React.createElement("div",{style:{fontSize:12,fontWeight:700,color:T.text,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},u.email),
                 React.createElement("div",{style:{fontSize:10,color:T.textSub,marginTop:2}},actionLabel+" · "+u.trades+" trades · "+when.toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))
@@ -2471,7 +2473,7 @@ function AnalyticsDashboard({T,data,loading,onLoad}:{T:any,data:any,loading:bool
     ),
 
     // Anonymous Visitors
-    React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"14px 12px",marginBottom:16}},
+    React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"14px 12px",marginBottom:16}},
       React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}},
         React.createElement("div",{style:{fontWeight:700,fontSize:13,color:T.text}},"Anonymous Visitors"),
         React.createElement("div",{style:{fontSize:11,color:T.textSub}},anonList.length+" unique")
@@ -2480,7 +2482,7 @@ function AnalyticsDashboard({T,data,loading,onLoad}:{T:any,data:any,loading:bool
         ? React.createElement("div",{style:{fontSize:12,color:T.textSub,textAlign:"center",padding:"12px 0"}},"No recent anonymous activity.")
         : anonList.slice(0,20).map(function(u:any,i:number){
             var when=new Date(u.lastSeen);
-            var actionLabel=u.lastAction==="trade_analyzed"?"⚖️ Analyzed trade":u.lastAction==="tab_change"?"🔀 Browsed":"🌐 Visited";
+            var actionLabel=u.lastAction==="trade_analyzed"?"Analyzed trade":u.lastAction==="tab_change"?"Browsed":"Visited";
             return React.createElement("div",{key:u.vid,style:{display:"flex",alignItems:"center",gap:10,padding:"8px 0",borderBottom:i<Math.min(anonList.length,20)-1?"1px solid "+T.border:"none"}},
               React.createElement("div",{style:{width:30,height:30,borderRadius:"50%",background:T.bgInput,border:"1px solid "+T.border,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:800,color:T.textDim,flexShrink:0}},"?"),
               React.createElement("div",{style:{flex:1,minWidth:0}},
@@ -2493,7 +2495,7 @@ function AnalyticsDashboard({T,data,loading,onLoad}:{T:any,data:any,loading:bool
     ),
 
     // Daily bar chart
-    React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"14px 12px",marginBottom:16}},
+    React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"14px 12px",marginBottom:16}},
       React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:12}},
         React.createElement("div",{style:{fontWeight:700,fontSize:13,color:T.text}},"Daily Unique Visitors"),
         React.createElement("div",{style:{fontSize:10,color:T.textSub}},daily.length+" days tracked")
@@ -2518,16 +2520,16 @@ function AnalyticsDashboard({T,data,loading,onLoad}:{T:any,data:any,loading:bool
     ),
 
     // Total trades
-    React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"12px 14px",marginBottom:16,display:"flex",alignItems:"center",justifyContent:"space-between"}},
+    React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12,padding:"12px 14px",marginBottom:16,display:"flex",alignItems:"center",justifyContent:"space-between"}},
       React.createElement("div",null,
         React.createElement("div",{style:{fontSize:12,color:T.textSub,fontWeight:600}},"Total Trades Analyzed"),
         React.createElement("div",{style:{fontSize:24,fontWeight:900,color:T.green}},data.trades?.toLocaleString()??"Unavailable")
       ),
-      React.createElement("div",{style:{fontSize:32}},"⚖️")
+      React.createElement("div",{style:{fontSize:32}},uiIcon("trade"))
     ),
 
     // Feature usage
-    features.length>0&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"14px 12px",marginBottom:16}},
+    features.length>0&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"14px 12px",marginBottom:16}},
       React.createElement("div",{style:{fontWeight:700,fontSize:13,color:T.text,marginBottom:12}},"Feature Usage (14 days)"),
       features.map(function(f:any){
         var pct=Math.round((f[1]/maxFeat)*100);
@@ -2544,11 +2546,11 @@ function AnalyticsDashboard({T,data,loading,onLoad}:{T:any,data:any,loading:bool
     ),
 
     // Recent events
-    data.recent&&data.recent.length>0&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"14px 12px",marginBottom:16}},
+    data.recent&&data.recent.length>0&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"14px 12px",marginBottom:16}},
       React.createElement("div",{style:{fontWeight:700,fontSize:13,color:T.text,marginBottom:10}},"Recent Activity"),
       data.recent.slice(0,10).map(function(e:any,i:number){
         var when=new Date(e.created_at);
-        var label=e.event_type==="page_view"?"🌐 Page View":e.event_type==="tab_change"?"🔀 Tab: "+e.event_data?.tab:e.event_type==="trade_analyzed"?"⚖️ Trade Analyzed":"📌 "+e.event_type;
+        var label=e.event_type==="page_view"?"Page View":e.event_type==="tab_change"?"Tab: "+e.event_data?.tab:e.event_type==="trade_analyzed"?"Trade Analyzed":"Event: "+e.event_type;
         var userEmail=e.event_data?.user_email||"";
         return React.createElement("div",{key:i,style:{padding:"7px 0",borderBottom:i<9?"1px solid "+T.border:"none"}},
           React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center"}},
@@ -2561,10 +2563,10 @@ function AnalyticsDashboard({T,data,loading,onLoad}:{T:any,data:any,loading:bool
     ),
 
     // Platform Trades Feed
-    React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"14px 12px",marginBottom:16}},
+    React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"14px 12px",marginBottom:16}},
       React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}},
         React.createElement("div",null,
-          React.createElement("div",{style:{fontWeight:700,fontSize:13,color:T.text}},"⚖️ All Platform Trades"),
+          React.createElement("div",{style:{fontWeight:700,fontSize:13,color:T.text}},uiLabel("trade","All Platform Trades")),
           React.createElement("div",{style:{fontSize:10,color:T.textSub,marginTop:2}},"Trade analyses recorded during the last 14 days · UTC")
         ),
         React.createElement("div",{style:{background:T.purple+"22",border:"1px solid "+T.purple+"44",borderRadius:8,padding:"4px 10px",fontSize:11,fontWeight:700,color:T.purple}},(data.platformTrades||[]).length+" trades")
@@ -2584,7 +2586,7 @@ function AnalyticsDashboard({T,data,loading,onLoad}:{T:any,data:any,loading:bool
                     ? React.createElement("div",{style:{fontSize:11,fontWeight:700,color:T.purple}},email)
                     : React.createElement("div",{style:{fontSize:11,color:T.textDim}},"Anonymous"),
                   d.scoring&&React.createElement("div",{style:{fontSize:9,background:T.bgInput,borderRadius:4,padding:"1px 5px",color:T.textSub,fontWeight:600}},d.scoring),
-                  d.platform&&React.createElement("div",{style:{fontSize:9,background:d.platform==="iOS"?"#1d4ed8"+"22":d.platform==="Android"?"#15803d"+"22":T.bgInput,borderRadius:4,padding:"1px 5px",color:d.platform==="iOS"?"#60a5fa":d.platform==="Android"?"#4ade80":T.textSub,fontWeight:600}},d.platform==="iOS"?"📱 iOS":d.platform==="Android"?"🤖 Android":"🖥️ Web"),
+                  d.platform&&React.createElement("div",{style:{fontSize:9,background:d.platform==="iOS"?"#1d4ed8"+"22":d.platform==="Android"?"#15803d"+"22":T.bgInput,borderRadius:4,padding:"1px 5px",color:d.platform==="iOS"?"#60a5fa":d.platform==="Android"?"#4ade80":T.textSub,fontWeight:600}},d.platform==="iOS"?uiLabel("phone","iOS"):d.platform==="Android"?uiLabel("device","Android"):uiLabel("device","Web")),
                   d.device&&React.createElement("div",{style:{fontSize:9,background:T.bgInput,borderRadius:4,padding:"1px 5px",color:T.textSub,fontWeight:600}},d.device),
                   (d.country&&d.country!=="Unknown")&&React.createElement("div",{style:{fontSize:9,background:T.bgInput,borderRadius:4,padding:"1px 5px",color:T.textSub,fontWeight:600}},d.flag+" "+(d.city?d.city+", ":"")+d.country)
                 ),
@@ -2610,7 +2612,7 @@ function AnalyticsDashboard({T,data,loading,onLoad}:{T:any,data:any,loading:bool
     ),
 
     // Unique visitors section
-    data.uniqueVisitors && React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"14px 12px",marginBottom:16}},
+    data.uniqueVisitors && React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"14px 12px",marginBottom:16}},
       React.createElement("div",{style:{fontWeight:700,fontSize:13,color:T.text,marginBottom:10}},"Unique Daily Visitors"),
       (data.uniqueVisitors||[]).length>0 ? React.createElement("table",{style:{width:"100%",fontSize:11,borderCollapse:"collapse"}},
         React.createElement("thead",null,React.createElement("tr",{style:{borderBottom:"1px solid "+T.border}},
@@ -2629,7 +2631,7 @@ function AnalyticsDashboard({T,data,loading,onLoad}:{T:any,data:any,loading:bool
     ),
 
     // Prior weeks Vegas lines
-    data.week6Odds && React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"14px 12px",marginBottom:16}},
+    data.week6Odds && React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"14px 12px",marginBottom:16}},
       React.createElement("div",{style:{fontWeight:700,fontSize:13,color:T.text,marginBottom:10}},"Week 6 Vegas Lines"),
       (data.week6Odds||[]).length>0 ? React.createElement("div",{style:{display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:8,fontSize:11}},
         (data.week6Odds||[]).map(function(g:any,i:number){
@@ -2642,7 +2644,7 @@ function AnalyticsDashboard({T,data,loading,onLoad}:{T:any,data:any,loading:bool
     ),
 
     // Unique visitors section
-    data.uniqueVisitors && React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"14px 12px",marginBottom:16}},
+    data.uniqueVisitors && React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"14px 12px",marginBottom:16}},
       React.createElement("div",{style:{fontWeight:700,fontSize:13,color:T.text,marginBottom:10}},"Unique Daily Visitors"),
       (data.uniqueVisitors||[]).length>0 ? React.createElement("table",{style:{width:"100%",fontSize:11,borderCollapse:"collapse"}},
         React.createElement("thead",null,React.createElement("tr",{style:{borderBottom:"1px solid "+T.border}},
@@ -2661,7 +2663,7 @@ function AnalyticsDashboard({T,data,loading,onLoad}:{T:any,data:any,loading:bool
     ),
 
     // Prior weeks Vegas lines
-    data.week6Odds && React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"14px 12px",marginBottom:16}},
+    data.week6Odds && React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"14px 12px",marginBottom:16}},
       React.createElement("div",{style:{fontWeight:700,fontSize:13,color:T.text,marginBottom:10}},"Week 6 Vegas Lines"),
       (data.week6Odds||[]).length>0 ? React.createElement("div",{style:{display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:8,fontSize:11}},
         (data.week6Odds||[]).map(function(g:any,i:number){
@@ -3209,7 +3211,7 @@ export default function App(){
   },[darkMode]);
   var isPro = user && (user.plan === "pro" || user.plan === "elite");
   var paidAccess=Boolean(isPaidTier(user)||user?.isAdmin);
-  function PaywallCard(feature:FeatureKey){const copy=getFeaturePaywallCopy(feature);return React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:12,padding:24,textAlign:"center"}},React.createElement("h3",{style:{color:T.purpleLight,marginBottom:12}},user?copy.title:"Sign in to access "+(feature==="trade_analyzer_limit"?"AI analysis":copy.title.replace(" is a Pro Feature",""))),React.createElement("p",{style:{color:T.textSub,marginBottom:16}},copy.description),React.createElement("button",{onClick:function(){if(user){setReportSubTab("upgrade");setTab("reports");}else{setAuthMode("signup");setShowAuth(true);}},style:{background:T.purple,color:"#fff",padding:"12px 24px",borderRadius:8,border:"none",fontWeight:700,cursor:"pointer"}},user?copy.cta:"Create Account"),!user&&React.createElement("button",{onClick:function(){setAuthMode("signin");setShowAuth(true);},style:{background:"transparent",color:T.purpleLight,padding:"12px 16px",border:"none",cursor:"pointer"}},"Sign In to Continue"));}
+  function PaywallCard(feature:FeatureKey){const copy=getFeaturePaywallCopy(feature);return React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:12,padding:24,textAlign:"center"}},React.createElement("h3",{style:{color:T.purpleLight,marginBottom:12}},user?copy.title:"Sign in to access "+(feature==="trade_analyzer_limit"?"AI analysis":copy.title.replace(" is a Pro Feature",""))),React.createElement("p",{style:{color:T.textSub,marginBottom:16}},copy.description),React.createElement("button",{onClick:function(){if(user){setReportSubTab("upgrade");setTab("reports");}else{setAuthMode("signup");setShowAuth(true);}},style:{background:T.purple,color:"#fff",padding:"12px 24px",borderRadius:8,border:"none",fontWeight:700,cursor:"pointer"}},user?copy.cta:"Create Account"),!user&&React.createElement("button",{onClick:function(){setAuthMode("signin");setShowAuth(true);},style:{background:"transparent",color:T.purpleLight,padding:"12px 16px",border:"none",cursor:"pointer"}},"Sign In to Continue"));}
   var isDynasty=leagueType==="Dynasty";
   var isSF=sfMode;
   var sKey=isDynasty?"PPR":(format==="Half"?"Half":(format==="Standard"?"Standard":"PPR"));
@@ -3378,7 +3380,7 @@ export default function App(){
       var ctx=canvas.getContext("2d");
       if(!ctx)return;
       // Background
-      ctx.fillStyle="#0f0e17";ctx.fillRect(0,0,600,360);
+      ctx.fillStyle="#0b1018";ctx.fillRect(0,0,600,360);
       // Purple gradient top bar
       var grd=ctx.createLinearGradient(0,0,600,0);grd.addColorStop(0,"#1d4ed8");grd.addColorStop(1,"#1e40af");
       ctx.fillStyle=grd;ctx.fillRect(0,0,600,6);
@@ -3391,7 +3393,7 @@ export default function App(){
       ctx.strokeStyle=gradeColor;ctx.lineWidth=3;ctx.beginPath();ctx.arc(540,80,44,0,Math.PI*2);ctx.stroke();
       ctx.fillStyle=gradeColor;ctx.font="bold 48px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText(grade,540,96);ctx.textAlign="left";
       // Divider
-      ctx.strokeStyle="#2a2040";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(28,100);ctx.lineTo(480,100);ctx.stroke();
+      ctx.strokeStyle="#203b65";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(28,100);ctx.lineTo(480,100);ctx.stroke();
       // Total value
       ctx.fillStyle="#94a3b8";ctx.font="12px system-ui,sans-serif";ctx.fillText("TOTAL DYNASTY VALUE",28,128);
       ctx.fillStyle="#a78bfa";ctx.font="bold 22px system-ui,sans-serif";ctx.fillText(totalVal.toLocaleString(),28,154);
@@ -3412,7 +3414,7 @@ export default function App(){
         ctx.fillText(valStr,560-ctx.measureText(valStr).width,y);
       });
       // Footer
-      ctx.fillStyle="#4a4060";ctx.font="11px system-ui,sans-serif";ctx.fillText("fantasydraftpros.com \u00B7 Dynasty Trade Analyzer",28,348);
+      ctx.fillStyle="#415a7e";ctx.font="11px system-ui,sans-serif";ctx.fillText("fantasydraftpros.com \u00B7 Dynasty Trade Analyzer",28,348);
       // Download — append to DOM for Safari/iOS compat
       canvas.toBlob(function(blob){
         if(!blob)return;
@@ -3439,13 +3441,13 @@ export default function App(){
       var ctx=canvas.getContext("2d");
       if(!ctx)return;
       // Background
-      ctx.fillStyle="#0f0e17";ctx.fillRect(0,0,W,H);
+      ctx.fillStyle="#0b1018";ctx.fillRect(0,0,W,H);
       // Top accent bar
       var grd=ctx.createLinearGradient(0,0,W,0);grd.addColorStop(0,"#1d4ed8");grd.addColorStop(1,"#1e40af");
       ctx.fillStyle=grd;ctx.fillRect(0,0,W,6);
       // Brand
       ctx.fillStyle="#a78bfa";ctx.font="bold 13px system-ui,sans-serif";ctx.fillText("FANTASY DRAFT PROS",24,32);
-      ctx.fillStyle="#4a4060";ctx.font="11px system-ui,sans-serif";ctx.fillText("fantasydraftpros.com",24,48);
+      ctx.fillStyle="#415a7e";ctx.font="11px system-ui,sans-serif";ctx.fillText("fantasydraftpros.com",24,48);
       // Verdict
       ctx.fillStyle=v.c;ctx.font="bold 24px system-ui,sans-serif";
       var verdictW=ctx.measureText(v.txt).width;
@@ -3455,7 +3457,7 @@ export default function App(){
       ctx.fillText(v.sub,(W-subW)/2,100);
       // Progress bar
       var barY=114;var barX=60;var barW=W-120;var barH=8;
-      ctx.fillStyle="#2a2040";ctx.beginPath();ctx.roundRect(barX,barY,barW,barH,4);ctx.fill();
+      ctx.fillStyle="#203b65";ctx.beginPath();ctx.roundRect(barX,barY,barW,barH,4);ctx.fill();
       var fillW=Math.max(barH,barW*(v.pct/100));
       var barGrd=ctx.createLinearGradient(barX,0,barX+fillW,0);barGrd.addColorStop(0,"#1d4ed8");barGrd.addColorStop(1,v.c);
       ctx.fillStyle=barGrd;ctx.beginPath();ctx.roundRect(barX,barY,fillW,barH,4);ctx.fill();
@@ -3467,7 +3469,7 @@ export default function App(){
       ctx.fillText("TEAM B GIVES",colBx,colY);
       ctx.letterSpacing="0px";
       // Divider line
-      ctx.strokeStyle="#2a2040";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(W/2,headerH);ctx.lineTo(W/2,headerH+playersH-10);ctx.stroke();
+      ctx.strokeStyle="#203b65";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(W/2,headerH);ctx.lineTo(W/2,headerH+playersH-10);ctx.stroke();
       // Draw players
       var pcMap={"QB":"#818cf8","RB":"#34d399","WR":"#c084fc","TE":"#f59e0b","K":"#a78bfa","DST":"#94a3b8","DL":"#f87171","LB":"#fb923c","DB":"#22d3ee","PICK":"#f1c40f"};
       function drawPlayers(list:any[],startX:number,maxW:number,startY:number){
@@ -3505,15 +3507,15 @@ export default function App(){
       var totY=headerH+playersH-6;
       ctx.fillStyle="#1d4ed8";ctx.font="bold 18px system-ui,sans-serif";ctx.fillText(tvA.toFixed(0),colAx,totY);
       ctx.fillText(tvB.toFixed(0),colBx,totY);
-      ctx.fillStyle="#4a4060";ctx.font="11px system-ui,sans-serif";
+      ctx.fillStyle="#415a7e";ctx.font="11px system-ui,sans-serif";
       var tAw=ctx.measureText(tvA.toFixed(0)).width;
       var tBw=ctx.measureText(tvB.toFixed(0)).width;
       ctx.fillText(" total value",colAx+tAw,totY);
       ctx.fillText(" total value",colBx+tBw,totY);
       // Footer
       var fY=H-30;
-      ctx.fillStyle="#2a2040";ctx.fillRect(0,H-footerH+10,W,1);
-      ctx.fillStyle="#4a4060";ctx.font="11px system-ui,sans-serif";
+      ctx.fillStyle="#203b65";ctx.fillRect(0,H-footerH+10,W,1);
+      ctx.fillStyle="#415a7e";ctx.font="11px system-ui,sans-serif";
       ctx.fillText("Generated by Fantasy Draft Pros — fantasydraftpros.com",24,fY);
       ctx.fillStyle="#a78bfa";ctx.font="bold 11px system-ui,sans-serif";
       ctx.fillText("Free Dynasty Trade Analyzer",W-ctx.measureText("Free Dynasty Trade Analyzer").width-24,fY);
@@ -3528,19 +3530,24 @@ export default function App(){
     }catch(e){console.error("Trade image error",e);}
   }
 
-  function loadSleeperTrending(){
-    if(sleeperTrending)return;
+  var trendingInFlight=useRef(false);
+  var [trendingError,setTrendingError]=useState("");
+  function loadSleeperTrending(force=false){
+    if(trendingInFlight.current||(!force&&sleeperTrending&&Date.now()-sleeperTrending.ts<3600000))return;
+    trendingInFlight.current=true;setTrendingError("");
     var fetchDb=Object.keys(sleeperRawDb).length===0?fetch("https://api.sleeper.app/v1/players/nfl").then(function(r){return r.ok?r.json():{};}).catch(function(){return{};}):Promise.resolve(null);
     Promise.all([
-      fetch("https://api.sleeper.app/v1/players/nfl/trending/add?lookback_hours=24&limit=20").then(function(r){return r.ok?r.json():[];}).catch(function(){return[];}),
-      fetch("https://api.sleeper.app/v1/players/nfl/trending/drop?lookback_hours=24&limit=20").then(function(r){return r.ok?r.json():[];}).catch(function(){return[];}),
+      fetch(requireSleeperBase()+"/players/nfl/trending/add?lookback_hours=24&limit=20").then(function(r){if(!r.ok)throw new Error("Provider unavailable");return r.json();}),
+      fetch(requireSleeperBase()+"/players/nfl/trending/drop?lookback_hours=24&limit=20").then(function(r){if(!r.ok)throw new Error("Provider unavailable");return r.json();}),
       fetchDb
     ]).then(function(res){
       if(res[2]&&Object.keys(res[2]).length>0){try{localStorage.setItem('fdp_sp_v1',JSON.stringify(res[2]));}catch(e){}initSleeperNameMap(res[2]);setSleeperRawDb(res[2]);}
-      setSleeperTrending({adds:res[0]||[],drops:res[1]||[],ts:Date.now()});
-    }).catch(function(){setSleeperTrending({adds:[],drops:[],ts:Date.now()});});
+      if(!Array.isArray(res[0])||!Array.isArray(res[1]))throw new Error("Invalid provider response");
+      setSleeperTrending({adds:res[0],drops:res[1],ts:Date.now()});
+    }).catch(function(){setTrendingError("Sleeper trending unavailable. Last successful data, if shown, may be stale.");}).finally(()=>{trendingInFlight.current=false;});
   }
 
+  useEffect(()=>{if((tab==="rankings"&&rankSubTab==="news")||(tab==="reports"&&reportSubTab==="news")){loadSleeperTrending();const timer=setInterval(()=>loadSleeperTrending(true),3600000);return()=>clearInterval(timer);}},[tab,rankSubTab,reportSubTab]);
   function loadLeagueTrades(){
     if(!activeLeague||!activeLeague.league_id||activeLeague.league_id.startsWith("espn_")||activeLeague.league_id==="manual")return;
     setLeagueTradesLoading(true);setLeagueTrades(null);
@@ -3588,7 +3595,7 @@ export default function App(){
     catch(e:any){setInjuryReportError(e?.message||"Provider injury report unavailable.");}
     finally{injuryRequestInFlight.current=false;setInjuryReportLoading(false);}
   }
-  useEffect(function(){if(!playerPage&&(tab!=="rankings"||rankSubTab!=="news"))return;void refreshInjuryReport();const timer=setInterval(()=>void refreshInjuryReport(),60*60*1000);return()=>clearInterval(timer);},[tab,rankSubTab,!!playerPage]);
+  useEffect(function(){if(!playerPage&&(tab!=="rankings"||rankSubTab!=="news")&&(tab!=="reports"||reportSubTab!=="news"))return;void refreshInjuryReport();const timer=setInterval(()=>void refreshInjuryReport(),60*60*1000);return()=>clearInterval(timer);},[tab,rankSubTab,reportSubTab,!!playerPage]);
   function showImportError(e){setLeagueImportErr(e?.message||"Import failed");setLeagueImportStatus("error");}
   function recordLeague(lg,teamsData,positions,ownerId){
     saveAndSetActiveLeague(lg);saveAndSetImportedTeams(teamsData);setLeagueRosterPositions(positions||null);saveMyTeamOwnerId(ownerId||null,lg.league_id);
@@ -3674,7 +3681,7 @@ export default function App(){
     var fdpMeta=document.querySelector('meta[name="description"]');
     if(fdpMeta)fdpMeta.setAttribute("content","Learn how FDP Value works. Fantasy Draft Pros uses a 0-9,999 scale to rank 1,000+ dynasty players. Understand age adjustments, Superflex, TE Premium, and scoring format impacts.");
     return React.createElement("div",{style:{background:"var(--afdp-page-gradient, "+T.bg+")",minHeight:"100vh",color:T.text,fontFamily:"-apple-system,BlinkMacSystemFont,'Inter',sans-serif"}},
-      React.createElement("div",{style:{background:T.bgCard,borderBottom:"1px solid "+T.border,padding:"12px 20px",display:"flex",alignItems:"center",gap:12}},
+      React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",borderBottom:"1px solid "+T.border,padding:"12px 20px",display:"flex",alignItems:"center",gap:12}},
         React.createElement("a",{href:"/",onClick:function(e:any){e.preventDefault();setFdpValuePage(false);window.history.pushState({},"","/");document.title="Fantasy Draft Pros \u2014 Fantasy Football Decisions Powered by Your League";},style:{color:T.purple,fontWeight:700,fontSize:13,textDecoration:"none",cursor:"pointer"}},"\u2190 Back to Trade Analyzer"),
         React.createElement("div",{style:{flex:1}}),
         React.createElement("img",{src:appLogoSrc,alt:"Fantasy Draft Pros",style:{height:24}})
@@ -3684,7 +3691,7 @@ export default function App(){
         React.createElement("div",{style:{fontSize:13,color:T.textSub,marginBottom:24}},SEASON_VALUE_LABEL),
 
         // Scale explanation
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:16,padding:"20px",marginBottom:20}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:16,padding:"20px",marginBottom:20}},
           React.createElement("h2",{style:{fontSize:18,fontWeight:800,margin:"0 0 10px",color:T.purple}},"The FDP Value Scale"),
           React.createElement("p",{style:{fontSize:14,color:T.textSub,lineHeight:1.7,margin:"0 0 12px"}},"FDP Value is Fantasy Draft Pros\u2019 own dynasty player valuation system. Every player is assigned a value from 0 to 9,999 based on their dynasty fantasy football trade worth in the selected scoring format."),
           React.createElement("p",{style:{fontSize:14,color:T.textSub,lineHeight:1.7,margin:"0 0 12px"}},"Higher value = greater dynasty trade value. FDP Value is not a dollar amount and is not sourced from any single external provider \u2014 it is Fantasy Draft Pros\u2019 proprietary valuation."),
@@ -3699,14 +3706,14 @@ export default function App(){
         ),
 
         // Rankings connection
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:"20px",marginBottom:20}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,padding:"20px",marginBottom:20}},
           React.createElement("h2",{style:{fontSize:18,fontWeight:800,margin:"0 0 10px",color:T.text}},"FDP Value, Overall Rank, and Position Rank"),
           React.createElement("p",{style:{fontSize:14,color:T.textSub,lineHeight:1.7,margin:"0 0 8px"}},"Players are ranked by FDP Value. The player with the highest FDP Value is Overall Rank #1. Within each position, the highest-value player is the position\u2019s #1 (e.g., QB1, RB1)."),
           React.createElement("p",{style:{fontSize:14,color:T.textSub,lineHeight:1.7,margin:0}},"Position Rank determines a player\u2019s Tier (Tier 1 = elite, Tier 5 = borderline starter). Rankings, tiers, and values all update together whenever FDP Values are refreshed.")
         ),
 
         // What factors influence value
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:"20px",marginBottom:20}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,padding:"20px",marginBottom:20}},
           React.createElement("h2",{style:{fontSize:18,fontWeight:800,margin:"0 0 10px",color:T.text}},"What Determines FDP Value?"),
           React.createElement("p",{style:{fontSize:14,color:T.textSub,lineHeight:1.7,margin:"0 0 14px"}},"FDP Value is calculated from these factors:"),
           [
@@ -3725,7 +3732,7 @@ export default function App(){
         ),
 
         // Format-specific
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:"20px",marginBottom:20}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,padding:"20px",marginBottom:20}},
           React.createElement("h2",{style:{fontSize:18,fontWeight:800,margin:"0 0 10px",color:T.text}},"Format-Specific Values"),
           React.createElement("p",{style:{fontSize:14,color:T.textSub,lineHeight:1.7,margin:"0 0 8px"}},"FDP Value changes based on the format you select. A player\u2019s value in 1QB PPR may differ from their Superflex TE Premium Standard value."),
           React.createElement("p",{style:{fontSize:14,color:T.textSub,lineHeight:1.7,margin:"0 0 8px"}},"When viewing values, the active format is shown (e.g., \u201CDynasty \u00B7 Superflex \u00B7 PPR\u201D). Changing format toggles recalculates all values instantly."),
@@ -3733,14 +3740,14 @@ export default function App(){
         ),
 
         // Data freshness
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:"20px",marginBottom:20}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,padding:"20px",marginBottom:20}},
           React.createElement("h2",{style:{fontSize:18,fontWeight:800,margin:"0 0 10px",color:T.text}},"Data Freshness"),
           React.createElement("p",{style:{fontSize:14,color:T.textSub,lineHeight:1.7,margin:0}},"Current season scoring evidence and archived fallbacks are explicitly labeled. "+SEASON_VALUE_LABEL+". For historical fallback: "+("Values as of "+formatCalendarDate(VALUES_UPDATED_AT))+". Updates are published when verified provider data is available.")
         ),
 
         // CTA
         React.createElement("div",{style:{textAlign:"center",marginTop:24,marginBottom:32}},
-          React.createElement("a",{href:"/",onClick:function(e:any){e.preventDefault();setFdpValuePage(false);window.history.pushState({},"","/");document.title="Fantasy Draft Pros \u2014 Fantasy Football Decisions Powered by Your League";setTab("trade");},style:{display:"inline-block",padding:"14px 32px",borderRadius:14,border:"none",background:"linear-gradient(135deg,#1d4ed8,#1e40af)",color:"#fff",fontWeight:800,fontSize:15,textDecoration:"none",cursor:"pointer"}},"Try the Trade Analyzer"),
+          React.createElement("a",{href:"/",onClick:function(e:any){e.preventDefault();setFdpValuePage(false);window.history.pushState({},"","/");document.title="Fantasy Draft Pros \u2014 Fantasy Football Decisions Powered by Your League";setTab("trade");},style:{display:"inline-block",padding:"14px 32px",borderRadius:14,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:800,fontSize:15,textDecoration:"none",cursor:"pointer"}},"Try the Trade Analyzer"),
           React.createElement("div",{style:{marginTop:12,fontSize:11,color:T.textDim}},"Two free guest trades · Subscribe for full tools")
         ),
         // Footer
@@ -3787,14 +3794,14 @@ export default function App(){
     var ppProj=pp.proj||{};
     return React.createElement("div",{style:{background:"var(--afdp-page-gradient, "+T.bg+")",minHeight:"100vh",color:T.text,fontFamily:"-apple-system,BlinkMacSystemFont,'Inter',sans-serif"}},
       // Header bar
-      React.createElement("div",{style:{background:T.bgCard,borderBottom:"1px solid "+T.border,padding:"12px 20px",display:"flex",alignItems:"center",gap:12}},
+      React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",borderBottom:"1px solid "+T.border,padding:"12px 20px",display:"flex",alignItems:"center",gap:12}},
         React.createElement("a",{href:"/",onClick:function(e:any){e.preventDefault();setPlayerPage(null);window.history.pushState({},"","/");document.title="Fantasy Draft Pros — Fantasy Football Decisions Powered by Your League";},style:{color:T.purple,fontWeight:700,fontSize:13,textDecoration:"none",cursor:"pointer"}},"← Back to Trade Analyzer"),
         React.createElement("div",{style:{flex:1}}),
         React.createElement("img",{src:appLogoSrc,alt:"Fantasy Draft Pros",style:{height:24}})
       ),
       React.createElement("main",{style:{maxWidth:720,margin:"0 auto",padding:"20px 16px"}},
         // Player hero card
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:20,padding:"24px 20px",marginBottom:20}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:20,padding:"24px 20px",marginBottom:20}},
           React.createElement("div",{style:{display:"flex",alignItems:"center",gap:16,marginBottom:16}},
             React.createElement(Avatar,{name:pp.name,pos:ppPos,size:64}),
             React.createElement("div",{style:{flex:1}},
@@ -3836,7 +3843,7 @@ export default function App(){
         ),
         // FDP Value History
         !canAccessValueHistory(user)&&PaywallCard("value_history"),
-        !canAccessValueHistory(user)||React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:"16px 18px",marginBottom:20}},
+        !canAccessValueHistory(user)||React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,padding:"16px 18px",marginBottom:20}},
           React.createElement("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:10}},
             React.createElement("h2",{style:{fontSize:12,fontWeight:800,color:T.textDim,letterSpacing:1,margin:0}},"FDP VALUE HISTORY"),
             React.createElement("div",{style:{fontSize:10,color:T.textDim}},formatContextLabel(isDynasty,isSF,sKey,tePremium))
@@ -3989,7 +3996,7 @@ export default function App(){
           })()
         ),
         // Game Script (if available)
-        ppScript&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:"16px 18px",marginBottom:20}},
+        ppScript&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,padding:"16px 18px",marginBottom:20}},
           React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:8}},
             React.createElement("h2",{style:{fontSize:12,fontWeight:800,color:T.textDim,letterSpacing:1,margin:0}},(oddsSource==="api"||oddsSource==="cache"?"GAME SCRIPT":"ARCHIVED GAME SCRIPT")),
             oddsStale&&(oddsSource==="api"||oddsSource==="cache")&&React.createElement("span",{style:{fontSize:9,color:"#f59e0b",fontWeight:600}},"Updating\u2026"),
@@ -4003,7 +4010,7 @@ export default function App(){
           )
         ),
         // Season Projections
-        (ppProj.PPR||ppProj.Half||ppProj.Standard)&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:"16px 18px",marginBottom:20}},
+        (ppProj.PPR||ppProj.Half||ppProj.Standard)&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,padding:"16px 18px",marginBottom:20}},
           React.createElement("h2",{style:{fontSize:12,fontWeight:800,color:T.textDim,letterSpacing:1,margin:"0 0 4px"}},"2026 SEASON PROJECTIONS"),
           React.createElement("div",{style:{fontSize:10,color:T.textDim,marginBottom:8}},"Projected fantasy points"),
           React.createElement("div",{style:{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8}},
@@ -4017,7 +4024,7 @@ export default function App(){
           )
         ),
         // Teammates
-        ppTeammates.length>0&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:"16px 18px",marginBottom:20}},
+        ppTeammates.length>0&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,padding:"16px 18px",marginBottom:20}},
           React.createElement("h2",{style:{fontSize:12,fontWeight:800,color:T.textDim,letterSpacing:1,margin:"0 0 10px"}},pp.team+" TEAMMATES"),
           ppTeammates.map(function(tm:any){
             return React.createElement("a",{key:tm.name,href:"/players/"+playerSlug(tm.name)+"/",onClick:function(e:any){e.preventDefault();setPlayerPage(tm);window.history.pushState({},"","/players/"+playerSlug(tm.name)+"/");document.title=tm.name+" Dynasty Value & Trade Analysis | Fantasy Draft Pros";window.scrollTo(0,0);},style:{display:"flex",alignItems:"center",gap:10,padding:"7px 0",borderBottom:"1px solid "+T.border+"44",textDecoration:"none",color:"inherit"}},
@@ -4029,7 +4036,7 @@ export default function App(){
           })
         ),
         // Trade Comps
-        ppComps.length>0&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:"16px 18px",marginBottom:20}},
+        ppComps.length>0&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,padding:"16px 18px",marginBottom:20}},
           React.createElement("h2",{style:{fontSize:12,fontWeight:800,color:T.textDim,letterSpacing:1,margin:"0 0 10px"}},"SIMILAR VALUE "+ppPos+"s — TRADE COMPS"),
           ppComps.map(function(c){
             var cv=c.tradeVal??0;var diff=cv-ppVal;
@@ -4047,15 +4054,16 @@ export default function App(){
           })
         ),
         // Provider injury status (separate from archived editorial news)
-        (injuryReportLoading||injuryReport||injuryReportError)&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:"16px 18px",marginBottom:20}},
+        (injuryReportLoading||injuryReport||injuryReportError)&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,padding:"16px 18px",marginBottom:20}},
           React.createElement("h2",{style:{fontSize:12,fontWeight:800,color:T.text,marginBottom:8}},"PLAYER INJURY STATUS"),
           injuryReportLoading&&React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Checking provider…"),
           injuryReportError&&React.createElement("div",{role:"status",style:{fontSize:12,color:T.gold}},injuryReportError+" Last retrieved data, if shown, is not verified current."),
           injuryReport&&React.createElement("div",null,React.createElement("div",{style:{fontSize:11,color:T.textSub}},injuryReport.source+" · retrieved "+new Date(injuryReport.retrievedAt).toLocaleString()),(injuryReport.rows||[]).filter(row=>row.name===pp.name).map(row=>React.createElement("div",{key:row.id,style:{color:T.text,fontWeight:700,marginTop:6}},row.status+(row.bodyPart?" · "+row.bodyPart:""))),!(injuryReport.rows||[]).some(row=>row.name===pp.name)&&React.createElement("div",{style:{fontSize:12,color:T.textSub,marginTop:6}},"No injury status reported for this player; this is not a medical clearance."))
         ),
+        paidAccess&&React.createElement(NewsDesk,{edgeUrl:EDGE_URL,apiKey:SUPA_KEY,token:user?.token,playerName:pp.name}),
         // Related News
-        ppNews.length>0&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:"16px 18px",marginBottom:20}},
-          React.createElement("h2",{style:{fontSize:12,fontWeight:800,color:T.textDim,letterSpacing:1,margin:"0 0 10px"}},"RELATED NEWS"),
+        ppNews.length>0&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,padding:"16px 18px",marginBottom:20}},
+          React.createElement("h2",{style:{fontSize:12,fontWeight:800,color:T.textDim,letterSpacing:1,margin:"0 0 10px"}},"ARCHIVED PLAYER NEWS"),
           React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:6}},"Archived editorial notes; not a current injury or news feed."),
           ppNews.map(function(n){
             return React.createElement("div",{key:n.id,style:{padding:"10px 0",borderBottom:"1px solid "+T.border+"44"}},
@@ -4072,11 +4080,11 @@ export default function App(){
         React.createElement("div",{style:{background:"linear-gradient(135deg,"+T.purple+"22,"+T.purpleDim+"44)",border:"1px solid "+T.purple+"44",borderRadius:16,padding:"20px",textAlign:"center",marginBottom:20}},
           React.createElement("div",{style:{fontWeight:900,fontSize:18,color:T.text,marginBottom:6}},"Trade "+pp.name+"?"),
           React.createElement("div",{style:{fontSize:13,color:T.textSub,marginBottom:14}},"Use our free dynasty trade analyzer to see if you're getting fair value."),
-          React.createElement("a",{href:"/",onClick:function(e:any){e.preventDefault();setPlayerPage(null);window.history.pushState({},"","/");document.title="Fantasy Draft Pros — Fantasy Football Decisions Powered by Your League";setTab("trade");},style:{display:"inline-block",padding:"14px 32px",borderRadius:14,border:"none",background:"linear-gradient(135deg,#1d4ed8,#1e40af)",color:"#fff",fontWeight:800,fontSize:15,textDecoration:"none",cursor:"pointer"}},"Analyze Trade Now"),
+          React.createElement("a",{href:"/",onClick:function(e:any){e.preventDefault();setPlayerPage(null);window.history.pushState({},"","/");document.title="Fantasy Draft Pros — Fantasy Football Decisions Powered by Your League";setTab("trade");},style:{display:"inline-block",padding:"14px 32px",borderRadius:14,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:800,fontSize:15,textDecoration:"none",cursor:"pointer"}},"Analyze Trade Now"),
           React.createElement("div",{style:{marginTop:12,fontSize:11,color:T.textDim}},"Two free guest trades · Subscribe for full tools")
         ),
         // Browse other players
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:"16px 18px",marginBottom:20}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,padding:"16px 18px",marginBottom:20}},
           React.createElement("h2",{style:{fontSize:12,fontWeight:800,color:T.textDim,letterSpacing:1,margin:"0 0 10px"}},"TOP DYNASTY PLAYERS"),
           rankedPlayers.filter(function(x){return(x.tradeVal||0)>=7000;}).sort(function(a,b){return(b.tradeVal||0)-(a.tradeVal||0);}).slice(0,12).map(function(p){
             return React.createElement("a",{key:p.name,href:"/players/"+playerSlug(p.name)+"/",onClick:function(e:any){e.preventDefault();setPlayerPage(p);window.history.pushState({},"","/players/"+playerSlug(p.name)+"/");document.title=p.name+" Dynasty Value & Trade Analysis | Fantasy Draft Pros";window.scrollTo(0,0);},style:{display:"inline-flex",alignItems:"center",gap:4,padding:"5px 10px",margin:"0 6px 6px 0",borderRadius:8,background:T.bgInput,border:"1px solid "+T.border,fontSize:11,fontWeight:600,color:T.text,textDecoration:"none"}},
@@ -4107,22 +4115,22 @@ export default function App(){
 
     showAuth&&React.createElement(AuthModal,{mode:authMode,onClose:function(){pendingCheckoutIntentRef.current=null;setPendingCheckoutIntent(null);setShowAuth(false);},onAuth:function(u){saveAndSetUser(u);setShowAuth(false);const intent=pendingCheckoutIntentRef.current;pendingCheckoutIntentRef.current=null;setPendingCheckoutIntent(null);if(intent){executeCheckout(intent.plan,intent.billing,u);}},T:T}),
     showResetPw&&React.createElement("div",{style:{position:"fixed",inset:0,background:"rgba(0,0,0,0.88)",zIndex:1000,display:"flex",alignItems:"center",justifyContent:"center",padding:16}},
-      React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:20,padding:28,width:"100%",maxWidth:400,position:"relative"}},
+      React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:20,padding:28,width:"100%",maxWidth:400,position:"relative"}},
         React.createElement("div",{style:{textAlign:"center",marginBottom:18}},
           React.createElement("img",{src:T.bgCard==="#ffffff"?"/afdp-brandmark.svg":"/afdp-brandmark.svg",alt:"Fantasy Draft Pros",style:{height:56,width:"auto",maxWidth:240}})),
         resetPwDone
           ?React.createElement("div",{style:{textAlign:"center",padding:"20px 0"}},
-            React.createElement("div",{style:{fontSize:32,marginBottom:12}},"✅"),
+            React.createElement("div",{style:{fontSize:32,marginBottom:12}},uiIcon("check")),
             React.createElement("div",{style:{fontWeight:800,fontSize:18,marginBottom:8,color:T.text}},"Password Updated!"),
             React.createElement("div",{style:{fontSize:13,color:T.textSub,lineHeight:1.6,marginBottom:16}},"Your password has been changed. You're signed in."),
-            React.createElement("button",{onClick:function(){setShowResetPw(false);setResetPwDone(false);setResetPwVal("");},style:{width:"100%",padding:"14px",borderRadius:12,border:"none",cursor:"pointer",fontWeight:800,fontSize:15,background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff"}},"Continue"))
+            React.createElement("button",{onClick:function(){setShowResetPw(false);setResetPwDone(false);setResetPwVal("");},style:{width:"100%",padding:"14px",borderRadius:12,border:"none",cursor:"pointer",fontWeight:800,fontSize:15,background:"var(--afdp-action-gradient)",color:"#fff"}},"Continue"))
           :React.createElement("div",null,
             React.createElement("div",{style:{textAlign:"center",marginBottom:18}},
               React.createElement("div",{style:{fontWeight:900,fontSize:22,marginBottom:4,color:T.text}},"Set New Password"),
               React.createElement("div",{style:{fontSize:13,color:T.textSub}},"Enter your new password below")),
             React.createElement("input",{placeholder:"New password (6+ characters)",type:"password",value:resetPwVal,onChange:function(e){setResetPwVal(e.target.value);},onKeyDown:function(e){if(e.key==="Enter"&&resetPwVal.length>=6){setResetPwLoading(true);setResetPwErr("");authClient.auth.updateUser({password:resetPwVal}).then(function(r){setResetPwLoading(false);if(r.error){setResetPwErr(r.error.message);}else{setResetPwDone(true);}}).catch(function(e){setResetPwLoading(false);setResetPwErr(e.message||"Something went wrong");});}},style:{background:T.bgInput,color:T.text,border:"1px solid "+T.border,borderRadius:10,padding:"13px 16px",fontSize:14,outline:"none",width:"100%",boxSizing:"border-box",marginBottom:resetPwErr?8:16}}),
             resetPwErr&&React.createElement("div",{style:{fontSize:12,color:T.red,marginBottom:12,padding:"8px 12px",background:T.red+"15",borderRadius:8}},resetPwErr),
-            React.createElement("button",{onClick:function(){if(resetPwVal.length<6){setResetPwErr("Password must be 6+ characters");return;}setResetPwLoading(true);setResetPwErr("");authClient.auth.updateUser({password:resetPwVal}).then(function(r){setResetPwLoading(false);if(r.error){setResetPwErr(r.error.message);}else{setResetPwDone(true);}}).catch(function(e){setResetPwLoading(false);setResetPwErr(e.message||"Something went wrong");});},disabled:resetPwLoading,style:{width:"100%",padding:"14px",borderRadius:12,border:"none",cursor:"pointer",fontWeight:800,fontSize:15,background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",opacity:resetPwLoading?0.7:1}},resetPwLoading?"Updating...":"Update Password")))),
+            React.createElement("button",{onClick:function(){if(resetPwVal.length<6){setResetPwErr("Password must be 6+ characters");return;}setResetPwLoading(true);setResetPwErr("");authClient.auth.updateUser({password:resetPwVal}).then(function(r){setResetPwLoading(false);if(r.error){setResetPwErr(r.error.message);}else{setResetPwDone(true);}}).catch(function(e){setResetPwLoading(false);setResetPwErr(e.message||"Something went wrong");});},disabled:resetPwLoading,style:{width:"100%",padding:"14px",borderRadius:12,border:"none",cursor:"pointer",fontWeight:800,fontSize:15,background:"var(--afdp-action-gradient)",color:"#fff",opacity:resetPwLoading?0.7:1}},resetPwLoading?"Updating...":"Update Password")))),
 
     // Roster modal
     rosterViewTeam!==null&&(function(){
@@ -4133,7 +4141,7 @@ export default function App(){
       var rTotalVal=rosterPlayers.reduce(function(s,p){return s+(p.tradeVal||0);},0);
       var rPosTotals={QB:0,RB:0,WR:0,TE:0};rosterPlayers.forEach(function(p){if(rPosTotals.hasOwnProperty(p.pos))rPosTotals[p.pos]+=(p.tradeVal||0);});
       return React.createElement("div",{style:{position:"fixed",inset:0,background:"rgba(0,0,0,0.92)",zIndex:500,overflowY:"auto",padding:16}},
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:20,padding:20,maxWidth:460,margin:"0 auto"}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:20,padding:20,maxWidth:460,margin:"0 auto"}},
           React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}},
             React.createElement("div",null,
               React.createElement("div",{style:{fontWeight:900,fontSize:18}},team.name),
@@ -4147,7 +4155,7 @@ export default function App(){
               React.createElement("span",{style:{fontWeight:900,fontSize:16,color:T.purpleLight}},rTotalVal.toLocaleString())
             ),
             React.createElement("div",{style:{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:6}},
-              ["QB","RB","WR","TE"].map(function(pos){return React.createElement("div",{key:pos,style:{textAlign:"center",background:T.bgCard,borderRadius:8,padding:"6px 4px"}},
+              ["QB","RB","WR","TE"].map(function(pos){return React.createElement("div",{key:pos,style:{textAlign:"center",background:"var(--afdp-card-gradient, "+T.bgCard+")",borderRadius:8,padding:"6px 4px"}},
                 React.createElement("div",{style:{fontSize:9,fontWeight:800,color:POS_COLORS[pos]||T.textSub}},pos),
                 React.createElement("div",{style:{fontWeight:800,fontSize:12,color:T.text}},rPosTotals[pos]>=1000?(rPosTotals[pos]/1000).toFixed(1)+"k":rPosTotals[pos])
               );})
@@ -4184,7 +4192,7 @@ export default function App(){
 
     // Admin panel
     showAdmin&&user&&user.isAdmin&&React.createElement("div",{style:{position:"fixed",inset:0,background:"rgba(0,0,0,0.92)",zIndex:1000,overflowY:"auto",padding:16}},
-      React.createElement("div",{style:{background:T.bgCard,border:"1px solid #f1c40f44",borderRadius:20,padding:24,maxWidth:460,margin:"0 auto"}},
+      React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid #f1c40f44",borderRadius:20,padding:24,maxWidth:460,margin:"0 auto"}},
         React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}},
           React.createElement("div",null,React.createElement("div",{style:{fontWeight:900,fontSize:20,color:"#f1c40f"}},"Admin Panel"),React.createElement("div",{style:{fontSize:11,color:T.textSub,marginTop:2}},user.email)),
           React.createElement("button",{onClick:function(){setShowAdmin(false);},style:{background:"none",border:"none",color:T.textDim,cursor:"pointer",fontSize:20,minWidth:44,minHeight:44,display:"flex",alignItems:"center",justifyContent:"center"}},"×")
@@ -4202,7 +4210,7 @@ export default function App(){
 
     // SETTINGS MODAL
     showSettings&&React.createElement("div",{style:{position:"fixed",inset:0,background:"rgba(0,0,0,0.85)",zIndex:900,overflowY:"auto",padding:16,display:"flex",alignItems:"flex-start",justifyContent:"center"}},
-      React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:20,padding:20,width:"100%",maxWidth:440,marginTop:40}},
+      React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:20,padding:20,width:"100%",maxWidth:440,marginTop:40}},
         React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}},
           React.createElement("div",{style:{fontWeight:900,fontSize:20}},"League Settings"),
           React.createElement("button",{onClick:function(){setShowSettings(false);},style:{background:"none",border:"none",color:T.textDim,cursor:"pointer",fontSize:24,lineHeight:1,minWidth:44,minHeight:44,display:"flex",alignItems:"center",justifyContent:"center"}},"×")
@@ -4236,26 +4244,26 @@ export default function App(){
             })
           )
         ),
-        React.createElement("button",{onClick:function(){setShowSettings(false);},style:{width:"100%",padding:"13px",borderRadius:12,border:"none",background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",fontWeight:700,fontSize:14,cursor:"pointer"}},"Save Settings")
+        React.createElement("button",{onClick:function(){setShowSettings(false);},style:{width:"100%",padding:"13px",borderRadius:12,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:700,fontSize:14,cursor:"pointer"}},"Save Settings")
       )
     ),
 
     // ONBOARDING MODAL
     onboardStep!=="done"&&onboardStep!==0&&React.createElement("div",{style:{position:"fixed",inset:0,background:"rgba(0,0,0,0.9)",zIndex:1100,display:"flex",alignItems:"center",justifyContent:"center",padding:16}},
-      React.createElement("div",{style:{background:T.bgCard,border:"2px solid "+T.purple,borderRadius:24,padding:"28px 24px",width:"100%",maxWidth:400,textAlign:"center"}},
+      React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"2px solid "+T.purple,borderRadius:24,padding:"28px 24px",width:"100%",maxWidth:400,textAlign:"center"}},
         (function(){
           var steps=[
-            {title:"Welcome to Fantasy Draft Pros",sub:"Fantasy football decisions powered by your league. Let's show you around in 30 seconds.",icon:"⚖️",btn:"Let's Go"},
-            {title:"Analyze Any Trade",sub:"Search for players, add them to Team A or Team B, then hit Analyze. We'll tell you who wins — with 1,000+ player values updated throughout the season.",icon:"🔍",btn:"Next"},
-            {title:"All Scoring Formats",sub:"Toggle between Dynasty, Keeper, and Redraft. Switch PPR, Half, Standard, Superflex, TE Premium, and IDP with one tap.",icon:"⚙️",btn:"Next"},
-            {title:"Import Your League",sub:"Connect your Sleeper or ESPN league for power rankings, roster grades, waiver wire, and lineup optimization.",icon:"🏈",btn:"Next"},
-            {title:"Share & Win Trades",sub:"Share trade analysis as a branded image, link, or text. Send it to your group chat and prove you won the trade.",icon:"🔗",btn:"Next"},
-            {title:"You're All Set!",sub:"Start by searching for a player above. Build smarter trades, win your dynasty league.",icon:"🏆",btn:"Start Trading"}
+            {title:"Welcome to Fantasy Draft Pros",sub:"Fantasy football decisions powered by your league. Let's show you around in 30 seconds.",icon:"afdp-icon:trade",btn:"Let's Go"},
+            {title:"Analyze Any Trade",sub:"Search for players, add them to Team A or Team B, then hit Analyze. We'll tell you who wins — with 1,000+ player values updated throughout the season.",icon:"afdp-icon:search",btn:"Next"},
+            {title:"All Scoring Formats",sub:"Toggle between Dynasty, Keeper, and Redraft. Switch PPR, Half, Standard, Superflex, TE Premium, and IDP with one tap.",icon:"afdp-icon:settings",btn:"Next"},
+            {title:"Import Your League",sub:"Connect your Sleeper or ESPN league for power rankings, roster grades, waiver wire, and lineup optimization.",icon:"afdp-icon:football",btn:"Next"},
+            {title:"Share & Win Trades",sub:"Share trade analysis as a branded image, link, or text. Send it to your group chat and prove you won the trade.",icon:"afdp-icon:link",btn:"Next"},
+            {title:"You're All Set!",sub:"Start by searching for a player above. Build smarter trades, win your dynasty league.",icon:"afdp-icon:trophy",btn:"Start Trading"}
           ];
           var s=steps[onboardStep-1]||steps[0];
           var idx=typeof onboardStep==="number"?onboardStep:1;
           return React.createElement(React.Fragment,null,
-            React.createElement("div",{style:{fontSize:48,marginBottom:12}},s.icon),
+            React.createElement("div",{style:{fontSize:48,marginBottom:12}},uiGlyph(s.icon)),
             React.createElement("div",{style:{fontWeight:900,fontSize:20,marginBottom:8,color:"#fff"}},s.title),
             React.createElement("div",{style:{fontSize:13,color:T.textSub,lineHeight:1.7,marginBottom:20}},s.sub),
             React.createElement("div",{style:{display:"flex",justifyContent:"center",gap:6,marginBottom:16}},
@@ -4263,7 +4271,7 @@ export default function App(){
             ),
             React.createElement("div",{style:{display:"flex",gap:10}},
               React.createElement("button",{onClick:function(){setOnboardStep("done");try{localStorage.setItem('fdp_onboard_done','1');}catch(e){}},style:{flex:1,padding:"13px",borderRadius:12,border:"1px solid "+T.border,background:"transparent",color:T.textSub,fontWeight:700,fontSize:14,cursor:"pointer"}},"Skip"),
-              React.createElement("button",{onClick:function(){if(idx>=steps.length){setOnboardStep("done");try{localStorage.setItem('fdp_onboard_done','1');}catch(e){}}else{setOnboardStep(idx+1);}},style:{flex:2,padding:"13px",borderRadius:12,border:"none",background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",fontWeight:800,fontSize:14,cursor:"pointer"}},s.btn)
+              React.createElement("button",{onClick:function(){if(idx>=steps.length){setOnboardStep("done");try{localStorage.setItem('fdp_onboard_done','1');}catch(e){}}else{setOnboardStep(idx+1);}},style:{flex:2,padding:"13px",borderRadius:12,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:800,fontSize:14,cursor:"pointer"}},s.btn)
             )
           );
         })()
@@ -4281,7 +4289,7 @@ export default function App(){
       var summaryText="Trade Analysis via Fantasy Draft Pros\n\nTeam A gives: "+tradeA.map(function(x:any){return x.name;}).join(", ")+"\nTeam B gives: "+tradeB.map(function(x:any){return x.name;}).join(", ")+"\n\nVerdict: "+(v?v.txt:"Even Trade")+"\n\n"+shareUrl;
       var chatText="Dynasty Trade\n\nI give: "+tradeA.map(function(x:any){return x.name+" ("+x.pos+")";}).join(", ")+(faabA>0?" + $"+faabA+" FAAB":"")+"\nI get: "+tradeB.map(function(x:any){return x.name+" ("+x.pos+")";}).join(", ")+(faabB>0?" + $"+faabB+" FAAB":"")+"\n\nValue: "+tvA.toFixed(0)+" vs "+tvB.toFixed(0)+" — "+(v?v.txt:"Fair Trade")+"\n\nAnalyze it: "+shareUrl;
       return React.createElement("div",{style:{position:"fixed",inset:0,background:"rgba(0,0,0,0.85)",zIndex:1000,display:"flex",alignItems:"flex-end",justifyContent:"center"},onClick:function(){setShowShareModal(false);}},
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:"20px 20px 0 0",padding:"20px 16px 32px",width:"100%",maxWidth:480,maxHeight:"90vh",overflowY:"auto"},onClick:function(e:any){e.stopPropagation();}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:"20px 20px 0 0",padding:"20px 16px 32px",width:"100%",maxWidth:480,maxHeight:"90vh",overflowY:"auto"},onClick:function(e:any){e.stopPropagation();}},
           React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}},
             React.createElement("div",{style:{fontWeight:900,fontSize:18,color:T.text}},"Share Trade"),
             React.createElement("button",{onClick:function(){setShowShareModal(false);},style:{background:"none",border:"none",color:T.textDim,cursor:"pointer",fontSize:24,lineHeight:1,minWidth:44,minHeight:44,display:"flex",alignItems:"center",justifyContent:"center"}},"×")
@@ -4314,7 +4322,7 @@ export default function App(){
             React.createElement("div",{style:{textAlign:"center",marginTop:6,fontSize:9,color:T.textDim,fontWeight:600}},"fantasydraftpros.com")
           ),
           React.createElement("div",{style:{display:"flex",flexDirection:"column",gap:8}},
-            React.createElement("button",{onClick:function(){downloadTradeImage();},style:{padding:"13px",borderRadius:12,border:"1px solid #a78bfa",background:"linear-gradient(135deg,#1d4ed8,#1e40af)",color:"#fff",fontWeight:700,fontSize:14,cursor:"pointer"}},"Download Trade Image"),
+            React.createElement("button",{onClick:function(){downloadTradeImage();},style:{padding:"13px",borderRadius:12,border:"1px solid #a78bfa",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:700,fontSize:14,cursor:"pointer"}},"Download Trade Image"),
             React.createElement("button",{onClick:function(){
               navigator.clipboard.writeText(shareUrl).then(function(){setShareCopied(true);setTimeout(function(){setShareCopied(false);},2000);}).catch(function(){});
             },style:{padding:"13px",borderRadius:12,border:"1px solid "+T.purple,background:shareCopied?"#16a34a":T.purpleDim,color:shareCopied?"#fff":T.purpleLight,fontWeight:700,fontSize:14,cursor:"pointer",transition:"background 0.2s"}},shareCopied?"Copied!":"Copy Link"),
@@ -4342,7 +4350,7 @@ export default function App(){
 
     // TRADE SIDE PICKER
     tradeAddPending&&React.createElement("div",{style:{position:"fixed",inset:0,background:"rgba(0,0,0,0.8)",zIndex:1001,display:"flex",alignItems:"center",justifyContent:"center"},onClick:function(){setTradeAddPending(null);}},
-      React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:20,padding:20,width:"90%",maxWidth:340},onClick:function(e:any){e.stopPropagation();}},
+      React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:20,padding:20,width:"90%",maxWidth:340},onClick:function(e:any){e.stopPropagation();}},
         React.createElement("div",{style:{textAlign:"center",marginBottom:14}},
           React.createElement(Avatar,{name:tradeAddPending.name,pos:tradeAddPending.pos,size:48}),
           React.createElement("div",{style:{fontWeight:800,fontSize:16,marginTop:8}},tradeAddPending.name),
@@ -4365,11 +4373,11 @@ export default function App(){
     !isDesktop&&React.createElement("div",{className:"afdp-mobile-header",style:{background:"var(--afdp-chrome-gradient, "+T.bg+")",flexShrink:0,borderBottom:"1px solid "+T.border,paddingBottom:10}},
       React.createElement("div",{className:"afdp-electric-brand"},React.createElement("img",{src:appLogoSrc,alt:"Fantasy DraftPros",style:{height:34,width:34},className:"afdp-electric-mark"}),React.createElement("div",null,React.createElement("div",{className:"afdp-electric-wordmark"},"FANTASY",React.createElement("span",null,"DRAFT"),"PROS"),React.createElement("div",{className:"afdp-electric-tagline"},"THE INTELLIGENCE ADVANTAGE"))),
       React.createElement("div",{className:"afdp-mobile-actions",style:{display:"flex",justifyContent:"center",alignItems:"center",gap:8,marginTop:8,flexWrap:"wrap",padding:"0 12px"}},
-        React.createElement("button",{onClick:toggleDarkMode,style:{padding:"8px 12px",minHeight:44,borderRadius:20,border:"1px solid "+T.border,background:T.bgInput,color:T.textSub,cursor:"pointer",fontSize:12,lineHeight:1,WebkitTapHighlightColor:"transparent"}},darkMode?"☀ Light":"🌙 Dark"),
-        React.createElement("button",{onClick:function(){setShowSettings(true);},style:{padding:"8px 12px",minHeight:44,borderRadius:20,border:"1px solid "+T.border,background:T.bgInput,color:T.textSub,cursor:"pointer",fontSize:12,lineHeight:1,display:"flex",alignItems:"center",gap:4,WebkitTapHighlightColor:"transparent"}},"⚙ Settings"),
+        React.createElement("button",{onClick:toggleDarkMode,style:{padding:"8px 12px",minHeight:44,borderRadius:20,border:"1px solid "+T.border,background:T.bgInput,color:T.textSub,cursor:"pointer",fontSize:12,lineHeight:1,WebkitTapHighlightColor:"transparent"}},darkMode?uiLabel("sun","Light"):uiLabel("moon","Dark")),
+        React.createElement("button",{onClick:function(){setShowSettings(true);},style:{padding:"8px 12px",minHeight:44,borderRadius:20,border:"1px solid "+T.border,background:T.bgInput,color:T.textSub,cursor:"pointer",fontSize:12,lineHeight:1,display:"flex",alignItems:"center",gap:4,WebkitTapHighlightColor:"transparent"}},uiLabel("settings","Settings")),
         !user?React.createElement(React.Fragment,null,
           React.createElement("button",{onClick:function(){setAuthMode("signin");setShowAuth(true);},style:{padding:"8px 16px",minHeight:44,borderRadius:20,border:"1px solid "+T.border,background:"transparent",color:T.textSub,cursor:"pointer",fontWeight:600,fontSize:12,WebkitTapHighlightColor:"transparent"}},"Sign In"),
-          React.createElement("button",{onClick:function(){setAuthMode("signup");setShowAuth(true);},style:{padding:"8px 18px",minHeight:44,borderRadius:20,border:"none",background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",cursor:"pointer",fontWeight:700,fontSize:12,WebkitTapHighlightColor:"transparent"}},"Sign Up Free")
+          React.createElement("button",{onClick:function(){setAuthMode("signup");setShowAuth(true);},style:{padding:"8px 18px",minHeight:44,borderRadius:20,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",cursor:"pointer",fontWeight:700,fontSize:12,WebkitTapHighlightColor:"transparent"}},"Sign Up Free")
         ):React.createElement(UserMenu,{user:user,T:T,onSignOut:function(){authClient?.auth.signOut();saveAndSetUser(null);setShowAdmin(false);},onUpgrade:function(){if(user){setReportSubTab("upgrade");setTab("reports");}else{setAuthMode("signup");setShowAuth(true);}},onAdmin:function(){setTab("admin");}})
       )
     ),
@@ -4377,21 +4385,21 @@ export default function App(){
     // DESKTOP SIDEBAR NAV
     isDesktop&&React.createElement("div",{className:"afdp-desktop-nav",style:{width:220,flexShrink:0,position:"fixed",left:0,top:0,height:"100vh",background:"var(--afdp-chrome-gradient, "+T.bgCard+")",borderRight:"1px solid "+T.border,display:"flex",flexDirection:"column",padding:"20px 0",zIndex:100,overflowY:"auto",overflowX:"hidden"}},
       React.createElement("div",{className:"afdp-electric-brand"},React.createElement("img",{src:appLogoSrc,alt:"Fantasy DraftPros",style:{height:34,width:34},className:"afdp-electric-mark"}),React.createElement("div",null,React.createElement("div",{className:"afdp-electric-wordmark"},"FANTASY",React.createElement("span",null,"DRAFT"),"PROS"),React.createElement("div",{className:"afdp-electric-tagline"},"THE INTELLIGENCE ADVANTAGE"))),
-      [["overview","Overview",""],["rankings","Rankings","📊"],["trade","Trade Analyzer","⚖️"],["league","My Leagues","🏈"],["vegas","Vegas",""],["reports","Reports","📈"]].concat(user&&user.isAdmin?[["admin","Admin","🔐"]]:[]).map(function(item){
+      [["overview","Overview","afdp-icon:house"],["rankings","Rankings","afdp-icon:chart"],["trade","Trade Analyzer","afdp-icon:trade"],["league","My Leagues","afdp-icon:football"],["vegas","Vegas","afdp-icon:target"],["reports","Reports","afdp-icon:trend"]].concat(user&&user.isAdmin?[["admin","Admin","afdp-icon:lock"]]:[]).map(function(item){
         var active=electricActive(item[0]);
         return React.createElement("button",{key:item[0],className:"afdp-nav-item afdp-electric-nav-link","data-active":active,"aria-current":active?"page":undefined,"aria-label":item[1],onClick:function(){electricNav(item[0]);},style:{display:"flex",alignItems:"center",gap:12,padding:"11px 16px",margin:"2px 8px",borderRadius:10,border:"none",background:active?"var(--afdp-action-gradient, "+T.purple+")":"transparent",color:active?"#fff":T.textSub,fontWeight:700,fontSize:13,cursor:"pointer",textAlign:"left",width:"calc(100% - 16px)"}},
-          React.createElement("span",{style:{fontSize:16}},item[2]),
+          React.createElement("span",{style:{fontSize:16}},uiGlyph(item[2])),
           React.createElement("span",{style:{flex:1}},item[1]),
           (item[0]==="league"||item[0]==="reports")&&!isPro&&React.createElement("span",{style:{background:T.gold,color:"#000",fontSize:8,fontWeight:800,borderRadius:4,padding:"1px 5px"}},"PRO")
         );
       }),
       React.createElement("div",{style:{marginTop:"auto",padding:"12px 16px",borderTop:"1px solid "+T.border},className:"afdp-electric-account"},
         React.createElement("button",{onClick:toggleDarkMode,style:{display:"flex",alignItems:"center",gap:8,width:"100%",padding:"8px 10px",marginBottom:10,borderRadius:10,border:"1px solid "+T.border,background:T.bgInput,color:T.textSub,cursor:"pointer",fontSize:12,fontWeight:600}},
-          React.createElement("span",{style:{fontSize:15}},darkMode?"☀️":"🌙"),
+          React.createElement("span",{style:{fontSize:15}},darkMode?uiIcon("sun"):uiIcon("moon")),
           React.createElement("span",null,darkMode?"Light Mode":"Dark Mode")
         ),
         !user?React.createElement("div",{style:{display:"flex",flexDirection:"column",gap:8}},
-          React.createElement("button",{onClick:function(){setAuthMode("signup");setShowAuth(true);},style:{padding:"10px",borderRadius:10,border:"none",background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",fontWeight:700,fontSize:12,cursor:"pointer"}},"Sign Up Free"),
+          React.createElement("button",{onClick:function(){setAuthMode("signup");setShowAuth(true);},style:{padding:"10px",borderRadius:10,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:700,fontSize:12,cursor:"pointer"}},"Sign Up Free"),
           React.createElement("button",{onClick:function(){setAuthMode("signin");setShowAuth(true);},style:{padding:"10px",borderRadius:10,border:"1px solid "+T.border,background:"transparent",color:T.text,fontWeight:700,fontSize:12,cursor:"pointer"}},"Sign In")
         ):React.createElement(UserMenu,{user:user,T:T,onSignOut:function(){authClient?.auth.signOut();saveAndSetUser(null);setShowAdmin(false);},onUpgrade:function(){if(user){setReportSubTab("upgrade");setTab("reports");}else{setAuthMode("signup");setShowAuth(true);}},onAdmin:function(){setTab("admin");}})
       )
@@ -4399,10 +4407,10 @@ export default function App(){
 
     // MOBILE BOTTOM TABS
     !isDesktop&&React.createElement("div",{style:{position:"fixed",bottom:0,left:"50%",transform:"translateX(-50%)",width:"100%",maxWidth:480,background:"var(--afdp-chrome-gradient, "+T.bgCard+")",borderTop:"1px solid "+T.border,display:"flex",zIndex:100},className:"afdp-bottom-nav"},
-      [["overview","Overview",""],["rankings","Rankings","📊"],["trade","Trade Analyzer","⚖️"],["league","My Leagues","🏈"],["vegas","Vegas",""],["reports","Reports","📈"]].concat(user&&user.isAdmin?[["admin","Admin","🔐"]]:[]).map(function(item){
+      [["overview","Overview","afdp-icon:house"],["rankings","Rankings","afdp-icon:chart"],["trade","Trade Analyzer","afdp-icon:trade"],["league","My Leagues","afdp-icon:football"],["vegas","Vegas","afdp-icon:target"],["reports","Reports","afdp-icon:trend"]].concat(user&&user.isAdmin?[["admin","Admin","afdp-icon:lock"]]:[]).map(function(item){
         var active=electricActive(item[0]);
         return React.createElement("button",{key:item[0],className:"afdp-nav-item afdp-electric-nav-link","data-active":active,"aria-current":active?"page":undefined,"aria-label":item[1],onClick:function(){electricNav(item[0]);},style:{flex:1,padding:"8px 4px 8px",minHeight:56,background:active?T.purple+"12":"none",border:"none",cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:2,WebkitTapHighlightColor:"transparent"}},
-          React.createElement("span",{style:{fontSize:18,lineHeight:1}},item[2]),
+          React.createElement("span",{style:{fontSize:18,lineHeight:1}},uiGlyph(item[2])),
           React.createElement("span",{style:{fontSize:9,fontWeight:700,color:active?T.purple:T.textDim,marginTop:2}},item[1]),
           (item[0]==="league"||item[0]==="reports")&&!isPro&&React.createElement("span",{style:{fontSize:7,color:T.gold,fontWeight:700}},"PRO")
         );
@@ -4477,7 +4485,7 @@ export default function App(){
           React.createElement("div",{style:{display:"flex",gap:6,marginBottom:8}},
             LEAGUE_TYPES.map(function(lt){
               var active=leagueType===lt;
-              return React.createElement("button",{key:lt,onClick:function(){setLeagueType(lt);setAnalyzed(false);setAiAnalysis("");},style:{flex:1,padding:"9px 4px",borderRadius:10,border:"2px solid "+(active?T.purple:T.border),background:active?"linear-gradient(135deg,"+T.purple+",#1e40af)":"transparent",color:active?"#fff":T.textSub,fontWeight:800,fontSize:13,cursor:"pointer"}},lt);
+              return React.createElement("button",{key:lt,onClick:function(){setLeagueType(lt);setAnalyzed(false);setAiAnalysis("");},style:{flex:1,padding:"9px 4px",borderRadius:10,border:"2px solid "+(active?T.purple:T.border),background:active?"var(--afdp-action-gradient)":"transparent",color:active?"#fff":T.textSub,fontWeight:800,fontSize:13,cursor:"pointer"}},lt);
             })
           ),
           React.createElement("div",{style:{display:"flex",gap:6,flexWrap:"wrap"}},
@@ -4499,11 +4507,11 @@ export default function App(){
           ),
           tradeRosterSide==="A"&&React.createElement("div",{style:{background:T.bgInput,borderRadius:12,padding:10,marginBottom:8,border:"1px solid "+T.borderPurple}},
             powerRankingTeams&&React.createElement(React.Fragment,null,
-              React.createElement("select",{value:tradeRosterTeam,onChange:function(e){setTradeRosterTeam(+e.target.value);},style:{width:"100%",background:T.bgCard,color:T.text,border:"1px solid "+T.border,borderRadius:8,padding:"7px 10px",fontSize:12,marginBottom:8,outline:"none"}},
+              React.createElement("select",{value:tradeRosterTeam,onChange:function(e){setTradeRosterTeam(+e.target.value);},style:{width:"100%",background:"var(--afdp-card-gradient, "+T.bgCard+")",color:T.text,border:"1px solid "+T.border,borderRadius:8,padding:"7px 10px",fontSize:12,marginBottom:8,outline:"none"}},
                 powerRankingTeams.map(function(t,i){return React.createElement("option",{key:i,value:i},t.name);})),
               React.createElement("div",{style:{maxHeight:280,overflowY:"auto",display:"flex",flexDirection:"column",gap:4}},
                 (powerRankingTeams[tradeRosterTeam]||powerRankingTeams[0]).players.filter(function(p){return !tradeA.find(function(x){return x.name===p.name;})&&!tradeB.find(function(x){return x.name===p.name;});}).map(function(p){
-                  return React.createElement("button",{key:p.name,onClick:function(){setTradeA(function(prev){return prev.concat([p]);});setAnalyzed(false);setTradeRosterSide(null);},style:{display:"flex",justifyContent:"space-between",alignItems:"center",background:T.bgCard,border:"1px solid "+T.border,borderRadius:8,padding:"6px 10px",cursor:"pointer",textAlign:"left",width:"100%"}},
+                  return React.createElement("button",{key:p.name,onClick:function(){setTradeA(function(prev){return prev.concat([p]);});setAnalyzed(false);setTradeRosterSide(null);},style:{display:"flex",justifyContent:"space-between",alignItems:"center",background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:8,padding:"6px 10px",cursor:"pointer",textAlign:"left",width:"100%"}},
                     React.createElement("span",{style:{fontSize:12,fontWeight:600,color:T.text}},p.name),
                     React.createElement("span",{style:{fontSize:11,color:T.textSub}},React.createElement("span",{style:{color:POS_COLORS[p.pos]||T.textSub,marginRight:4,fontWeight:700,fontSize:10}},p.pos),(p.tradeVal||0).toLocaleString())
                   );
@@ -4533,11 +4541,11 @@ export default function App(){
           ),
           tradeRosterSide==="B"&&React.createElement("div",{style:{background:T.bgInput,borderRadius:12,padding:10,marginBottom:8,border:"1px solid "+T.borderPurple}},
             powerRankingTeams&&React.createElement(React.Fragment,null,
-              React.createElement("select",{value:tradeRosterTeam,onChange:function(e){setTradeRosterTeam(+e.target.value);},style:{width:"100%",background:T.bgCard,color:T.text,border:"1px solid "+T.border,borderRadius:8,padding:"7px 10px",fontSize:12,marginBottom:8,outline:"none"}},
+              React.createElement("select",{value:tradeRosterTeam,onChange:function(e){setTradeRosterTeam(+e.target.value);},style:{width:"100%",background:"var(--afdp-card-gradient, "+T.bgCard+")",color:T.text,border:"1px solid "+T.border,borderRadius:8,padding:"7px 10px",fontSize:12,marginBottom:8,outline:"none"}},
                 powerRankingTeams.map(function(t,i){return React.createElement("option",{key:i,value:i},t.name);})),
               React.createElement("div",{style:{maxHeight:280,overflowY:"auto",display:"flex",flexDirection:"column",gap:4}},
                 (powerRankingTeams[tradeRosterTeam]||powerRankingTeams[0]).players.filter(function(p){return !tradeA.find(function(x){return x.name===p.name;})&&!tradeB.find(function(x){return x.name===p.name;});}).map(function(p){
-                  return React.createElement("button",{key:p.name,onClick:function(){setTradeB(function(prev){return prev.concat([p]);});setAnalyzed(false);setTradeRosterSide(null);},style:{display:"flex",justifyContent:"space-between",alignItems:"center",background:T.bgCard,border:"1px solid "+T.border,borderRadius:8,padding:"6px 10px",cursor:"pointer",textAlign:"left",width:"100%"}},
+                  return React.createElement("button",{key:p.name,onClick:function(){setTradeB(function(prev){return prev.concat([p]);});setAnalyzed(false);setTradeRosterSide(null);},style:{display:"flex",justifyContent:"space-between",alignItems:"center",background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:8,padding:"6px 10px",cursor:"pointer",textAlign:"left",width:"100%"}},
                     React.createElement("span",{style:{fontSize:12,fontWeight:600,color:T.text}},p.name),
                     React.createElement("span",{style:{fontSize:11,color:T.textSub}},React.createElement("span",{style:{color:POS_COLORS[p.pos]||T.textSub,marginRight:4,fontWeight:700,fontSize:10}},p.pos),(p.tradeVal||0).toLocaleString())
                   );
@@ -4559,7 +4567,7 @@ export default function App(){
           (tradeA.length>0||tradeB.length>0)&&React.createElement("button",{onClick:function(){setTradeA([]);setTradeB([]);setFaabA(0);setFaabB(0);setAnalyzed(false);setAiAnalysis("");setCounterOffer(null);setAiSuggestions("");},style:{fontSize:11,color:T.red,background:"none",border:"none",cursor:"pointer",fontWeight:700}},"Clear All")
         ),
         React.createElement("button",{disabled:(tradeA.length===0&&faabA<=0)||(tradeB.length===0&&faabB<=0),onClick:analyzeTrade,style:{width:"100%",padding:"15px",borderRadius:14,border:"none",cursor:"pointer",fontWeight:800,fontSize:15,
-          background:(tradeA.length>0||tradeB.length>0||faabA>0||faabB>0)?"linear-gradient(135deg,"+T.purple+",#1e40af)":T.purpleDim,
+          background:(tradeA.length>0||tradeB.length>0||faabA>0||faabB>0)?"var(--afdp-action-gradient)":T.purpleDim,
           color:(tradeA.length>0||tradeB.length>0)?"#fff":T.textDim}},
           (!user?.token||(!isPro&&(tradeQuota.loading||tradeQuota.error||tradeQuota.remaining_count<=0)))?"Compare Trade Values":"Analyze Trade"
         ),
@@ -4579,7 +4587,7 @@ export default function App(){
                 var pA=s.a.map(findP).filter(Boolean).map(function(p){return p.tradeVal!=null?p:makePick(p);});
                 var pB=s.b.map(findP).filter(Boolean).map(function(p){return p.tradeVal!=null?p:makePick(p);});
                 setTradeA(pA);setTradeB(pB);setAnalyzed(false);
-              },style:{width:"100%",display:"flex",alignItems:"center",gap:10,background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"10px 14px",marginBottom:6,cursor:"pointer",textAlign:"left"}},
+              },style:{width:"100%",display:"flex",alignItems:"center",gap:10,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12,padding:"10px 14px",marginBottom:6,cursor:"pointer",textAlign:"left"}},
                 React.createElement("div",{style:{flex:1}},
                   React.createElement("div",{style:{fontWeight:700,fontSize:12,color:T.text}},s.a.join(" + ")+" ⇄ "+s.b.join(" + ")),
                   React.createElement("div",{style:{fontSize:10,color:T.textSub,marginTop:2}},s.desc)
@@ -4595,7 +4603,7 @@ export default function App(){
                 var top=rankedPlayers.find(function(p){return p.pos===pos;});
                 if(!top)return null;
                 var ag=ageGrade(top.pos,top.age||0);
-                return React.createElement("div",{key:pos,onClick:function(){addToTrade(top);},style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"10px 12px",cursor:"pointer",display:"flex",alignItems:"center",gap:8}},
+                return React.createElement("div",{key:pos,onClick:function(){addToTrade(top);},style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12,padding:"10px 12px",cursor:"pointer",display:"flex",alignItems:"center",gap:8}},
                   React.createElement(Avatar,{name:top.name,pos:top.pos,size:32}),
                   React.createElement("div",{style:{flex:1,minWidth:0}},
                     React.createElement("div",{style:{fontSize:9,fontWeight:800,color:POS_COLORS[pos]||T.textSub,letterSpacing:0.5}},pos+"1"),
@@ -4615,16 +4623,16 @@ export default function App(){
             React.createElement("div",{style:{fontSize:11,fontWeight:800,color:T.textDim,letterSpacing:1}},"TRADE BLOCK"),
             tradeBlock.length>0&&React.createElement("button",{onClick:function(){setTradeBlock([]);try{localStorage.setItem('fdp_tb_v1','[]');}catch(e){}},style:{fontSize:10,color:T.red,background:"none",border:"none",cursor:"pointer",fontWeight:700}},"Clear All")
           ),
-          tradeBlock.length===0?React.createElement("div",{style:{background:T.bgCard,border:"1px dashed "+T.border,borderRadius:12,padding:"20px 16px",textAlign:"center"}},
-            React.createElement("div",{style:{fontSize:22,marginBottom:6}},"🔄"),
+          tradeBlock.length===0?React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px dashed "+T.border,borderRadius:12,padding:"20px 16px",textAlign:"center"}},
+            React.createElement("div",{style:{fontSize:22,marginBottom:6}},uiIcon("refresh")),
             React.createElement("div",{style:{fontSize:12,color:T.textSub,fontWeight:600}},"No players on the trade block"),
-            React.createElement("div",{style:{fontSize:10,color:T.textDim,marginTop:4}},"Mark players from Rankings with the 🔄 button")
+            React.createElement("div",{style:{fontSize:10,color:T.textDim,marginTop:4}},"Mark players from Rankings using the trade-block button")
           ):React.createElement("div",{style:{display:"flex",flexDirection:"column",gap:6}},
             tradeBlock.map(function(name){
               var p=rankedPlayers.find(function(rp){return rp.name===name;});
               if(!p)return null;
               var ag=ageGrade(p.pos,p.age||0);
-              return React.createElement("div",{key:name,style:{display:"flex",alignItems:"center",gap:8,background:T.bgCard,border:"1px solid "+T.border,borderRadius:10,padding:"8px 10px"}},
+              return React.createElement("div",{key:name,style:{display:"flex",alignItems:"center",gap:8,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:10,padding:"8px 10px"}},
                 React.createElement(Avatar,{name:p.name,pos:p.pos,size:28}),
                 React.createElement("div",{style:{flex:1,minWidth:0}},
                   React.createElement("div",{style:{fontWeight:700,fontSize:12,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},p.name),
@@ -4647,13 +4655,13 @@ export default function App(){
             React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:12}},v.sub),
             React.createElement("div",{style:{background:T.border,borderRadius:99,height:8,marginBottom:12,overflow:"hidden"}},React.createElement("div",{style:{width:v.pct+"%",height:"100%",background:"linear-gradient(90deg,"+T.purple+","+v.c+")",borderRadius:99}})),
             React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr auto 1fr",gap:6,alignItems:"center"}},
-              React.createElement("div",{style:{background:T.bgCard,borderRadius:10,padding:12,border:"1px solid "+T.border,textAlign:"center"}},React.createElement("div",{style:{fontSize:9,color:T.textSub,letterSpacing:1,marginBottom:4}},"TEAM A"),React.createElement("div",{style:{fontWeight:900,fontSize:24,color:T.purple}},tvA.toFixed(0))),
-              React.createElement("button",{onClick:function(){var tmpA=tradeA.slice(),tmpB=tradeB.slice(),tmpFa=faabA,tmpFb=faabB;setTradeA(tmpB);setTradeB(tmpA);setFaabA(tmpFb);setFaabB(tmpFa);},style:{width:32,height:32,borderRadius:"50%",border:"1px solid "+T.border,background:T.bgCard,cursor:"pointer",color:T.textSub,fontSize:13,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}},"⇄"),
-              React.createElement("div",{style:{background:T.bgCard,borderRadius:10,padding:12,border:"1px solid "+T.border,textAlign:"center"}},React.createElement("div",{style:{fontSize:9,color:T.textSub,letterSpacing:1,marginBottom:4}},"TEAM B"),React.createElement("div",{style:{fontWeight:900,fontSize:24,color:T.purpleLight}},tvB.toFixed(0)))
+              React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",borderRadius:10,padding:12,border:"1px solid "+T.border,textAlign:"center"}},React.createElement("div",{style:{fontSize:9,color:T.textSub,letterSpacing:1,marginBottom:4}},"TEAM A"),React.createElement("div",{style:{fontWeight:900,fontSize:24,color:T.purple}},tvA.toFixed(0))),
+              React.createElement("button",{onClick:function(){var tmpA=tradeA.slice(),tmpB=tradeB.slice(),tmpFa=faabA,tmpFb=faabB;setTradeA(tmpB);setTradeB(tmpA);setFaabA(tmpFb);setFaabB(tmpFa);},style:{width:32,height:32,borderRadius:"50%",border:"1px solid "+T.border,background:"var(--afdp-card-gradient, "+T.bgCard+")",cursor:"pointer",color:T.textSub,fontSize:13,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}},"⇄"),
+              React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",borderRadius:10,padding:12,border:"1px solid "+T.border,textAlign:"center"}},React.createElement("div",{style:{fontSize:9,color:T.textSub,letterSpacing:1,marginBottom:4}},"TEAM B"),React.createElement("div",{style:{fontWeight:900,fontSize:24,color:T.purpleLight}},tvB.toFixed(0)))
             ),
             React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6,marginTop:10,overflow:"hidden"}},
               React.createElement("div",{style:{minWidth:0,overflow:"hidden"}},
-                tradeA.map(function(p){var pAg=ageGrade(p.pos,p.age||0);var pctW=tvA>0?Math.round((p.pos==="PICK"?p.est:p.tradeVal||0)/tvA*100):0;return React.createElement("div",{key:p.name,style:{position:"relative",display:"flex",alignItems:"center",gap:4,marginBottom:4,background:T.bgCard,borderRadius:8,padding:"5px 6px",border:"1px solid "+T.border,overflow:"hidden"}},
+                tradeA.map(function(p){var pAg=ageGrade(p.pos,p.age||0);var pctW=tvA>0?Math.round((p.pos==="PICK"?p.est:p.tradeVal||0)/tvA*100):0;return React.createElement("div",{key:p.name,style:{position:"relative",display:"flex",alignItems:"center",gap:4,marginBottom:4,background:"var(--afdp-card-gradient, "+T.bgCard+")",borderRadius:8,padding:"5px 6px",border:"1px solid "+T.border,overflow:"hidden"}},
                   React.createElement("div",{style:{position:"absolute",left:0,top:0,bottom:0,width:pctW+"%",background:T.purple+"12",borderRadius:8,transition:"width 0.4s"}}),
                   React.createElement(Avatar,{name:p.name,pos:p.pos,size:20}),
                   React.createElement("div",{style:{flex:1,minWidth:0,position:"relative"}},
@@ -4670,7 +4678,7 @@ export default function App(){
                 );})
               ),
               React.createElement("div",{style:{minWidth:0,overflow:"hidden"}},
-                tradeB.map(function(p){var pAg=ageGrade(p.pos,p.age||0);var pctW=tvB>0?Math.round((p.pos==="PICK"?p.est:p.tradeVal||0)/tvB*100):0;return React.createElement("div",{key:p.name,style:{position:"relative",display:"flex",alignItems:"center",gap:4,marginBottom:4,background:T.bgCard,borderRadius:8,padding:"5px 6px",border:"1px solid "+T.border,overflow:"hidden"}},
+                tradeB.map(function(p){var pAg=ageGrade(p.pos,p.age||0);var pctW=tvB>0?Math.round((p.pos==="PICK"?p.est:p.tradeVal||0)/tvB*100):0;return React.createElement("div",{key:p.name,style:{position:"relative",display:"flex",alignItems:"center",gap:4,marginBottom:4,background:"var(--afdp-card-gradient, "+T.bgCard+")",borderRadius:8,padding:"5px 6px",border:"1px solid "+T.border,overflow:"hidden"}},
                   React.createElement("div",{style:{position:"absolute",left:0,top:0,bottom:0,width:pctW+"%",background:T.purpleLight+"12",borderRadius:8,transition:"width 0.4s"}}),
                   React.createElement(Avatar,{name:p.name,pos:p.pos,size:20}),
                   React.createElement("div",{style:{flex:1,minWidth:0,position:"relative"}},
@@ -4688,7 +4696,7 @@ export default function App(){
               )
             ),
             // ROSTER IMPACT (connected league only)
-            ctx.rosterImpact&&ctx.rosterImpact.bVal!=null&&ctx.rosterImpact.aVal!=null&&ctx.rosterImpact.delta!=null&&ctx.rosterImpact.pgA&&ctx.rosterImpact.pgB&&(function(){var ri=ctx.rosterImpact;var svD=ri.lnB&&ri.lnA?ri.lnA.sv-ri.lnB.sv:null;var bvD=ri.lnB&&ri.lnA?ri.lnA.bv-ri.lnB.bv:null;return React.createElement("div",{style:{marginTop:12,background:T.bgCard,borderRadius:12,padding:"12px 14px",border:"1px solid "+T.purple+"33"}},
+            ctx.rosterImpact&&ctx.rosterImpact.bVal!=null&&ctx.rosterImpact.aVal!=null&&ctx.rosterImpact.delta!=null&&ctx.rosterImpact.pgA&&ctx.rosterImpact.pgB&&(function(){var ri=ctx.rosterImpact;var svD=ri.lnB&&ri.lnA?ri.lnA.sv-ri.lnB.sv:null;var bvD=ri.lnB&&ri.lnA?ri.lnA.bv-ri.lnB.bv:null;return React.createElement("div",{style:{marginTop:12,background:"var(--afdp-card-gradient, "+T.bgCard+")",borderRadius:12,padding:"12px 14px",border:"1px solid "+T.purple+"33"}},
               React.createElement("div",{style:{fontSize:10,fontWeight:800,color:T.purple,letterSpacing:1,marginBottom:8}},"ROSTER IMPACT — "+ri.team),
               React.createElement("div",{style:{display:"flex",justifyContent:"space-between",fontSize:11,marginBottom:4,flexWrap:"wrap",gap:4}},React.createElement("span",{style:{color:T.textSub}},"Total Roster Value"),React.createElement("span",{style:{fontWeight:800,color:ri.delta>0?T.green:ri.delta<0?T.red:T.textSub}},ri.bVal.toLocaleString()+" → "+ri.aVal.toLocaleString()+" ("+(ri.delta>0?"+":"")+ri.delta.toLocaleString()+")")),
               svD!=null&&React.createElement("div",{style:{display:"flex",justifyContent:"space-between",fontSize:11,marginBottom:4,flexWrap:"wrap",gap:4}},React.createElement("span",{style:{color:T.textSub}},"Optimal Lineup Value"),React.createElement("span",{style:{fontWeight:800,color:svD>0?T.green:svD<0?T.red:T.textSub}},ri.lnB.sv.toLocaleString()+" → "+ri.lnA.sv.toLocaleString()+" ("+(svD>0?"+":"")+svD.toLocaleString()+")")),
@@ -4697,10 +4705,10 @@ export default function App(){
                 React.createElement("div",{style:{fontSize:9,fontWeight:700,color:T.textDim,marginBottom:4}},"POSITION GROUPS"),
                 ["QB","RB","WR","TE"].filter(function(pos){return ri.pgB[pos]!==ri.pgA[pos];}).map(function(pos){var d2=ri.pgA[pos]-ri.pgB[pos];var rB=ri.prB?ri.prB[pos]:null;var rA=ri.prA?ri.prA[pos]:null;return React.createElement("div",{key:pos,style:{display:"flex",justifyContent:"space-between",fontSize:10,padding:"2px 0",flexWrap:"wrap"}},React.createElement("span",{style:{color:POS_COLORS[pos]||T.textSub,fontWeight:700}},pos+(rB!=null?" ("+rB+" of "+leagueIntel.n+")":"")),React.createElement("span",{style:{fontWeight:700,color:d2>0?T.green:d2<0?T.red:T.textSub}},(d2>0?"+":"")+d2.toLocaleString()+(rA!=null&&rB!=null&&rA!==rB?" → "+rA+" of "+leagueIntel.n:"")));})
               ),
-              ri.ownr&&ri.ownr.some(function(o){return!o.onRoster;})&&React.createElement("div",{style:{marginTop:8,fontSize:10,color:T.gold,fontWeight:600}},(function(){var onOth=ri.ownr.filter(function(o){return!o.onRoster&&o.otherTeam;});var fa=ri.ownr.filter(function(o){return!o.onRoster&&!o.otherTeam;});var parts=[];if(onOth.length>0)parts.push("⚠ On another roster: "+onOth.map(function(o){return o.name+" ("+o.otherTeam+")";}).join(", "));if(fa.length>0)parts.push("⚠ Free agent: "+fa.map(function(o){return o.name;}).join(", "));return parts.join(" · ");})())
+              ri.ownr&&ri.ownr.some(function(o){return!o.onRoster;})&&React.createElement("div",{style:{marginTop:8,fontSize:10,color:T.gold,fontWeight:600}},(function(){var onOth=ri.ownr.filter(function(o){return!o.onRoster&&o.otherTeam;});var fa=ri.ownr.filter(function(o){return!o.onRoster&&!o.otherTeam;});var parts=[];if(onOth.length>0)parts.push("On another roster: "+onOth.map(function(o){return o.name+" ("+o.otherTeam+")";}).join(", "));if(fa.length>0)parts.push("Free agent: "+fa.map(function(o){return o.name;}).join(", "));return parts.join(" · ");})())
             );})(),
             // POSITION IMPACT
-            ctx.posImpact.length>0&&React.createElement("div",{style:{marginTop:12,background:T.bgCard,borderRadius:12,padding:"12px 14px",border:"1px solid "+T.border}},
+            ctx.posImpact.length>0&&React.createElement("div",{style:{marginTop:12,background:"var(--afdp-card-gradient, "+T.bgCard+")",borderRadius:12,padding:"12px 14px",border:"1px solid "+T.border}},
               React.createElement("div",{style:{fontSize:10,fontWeight:800,color:T.textDim,letterSpacing:1,marginBottom:8}},"POSITION IMPACT"),
               ctx.posImpact.map(function(d3){return React.createElement("div",{key:d3.pos,style:{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"4px 0",borderBottom:"1px solid "+T.border+"33"}},React.createElement("span",{style:{color:POS_COLORS[d3.pos]||T.textSub,fontWeight:700,fontSize:11}},d3.pos),React.createElement("div",{style:{display:"flex",gap:10,fontSize:10,flexWrap:"wrap"}},d3.valSent>0&&React.createElement("span",{style:{color:T.red}},"-"+d3.valSent.toLocaleString()),d3.valReceived>0&&React.createElement("span",{style:{color:T.green}},"+"+d3.valReceived.toLocaleString()),React.createElement("span",{style:{fontWeight:800,color:d3.net>0?T.green:d3.net<0?T.red:T.textSub,minWidth:50,textAlign:"right"}},(d3.net>0?"+":"")+d3.net.toLocaleString())));})
             ),
@@ -4709,7 +4717,7 @@ export default function App(){
               return React.createElement("div",{style:{marginTop:12}},
                 React.createElement("div",{style:{fontSize:10,fontWeight:800,color:T.textDim,letterSpacing:1,marginBottom:6}},"AGE / DYNASTY CONTEXT"),
                 React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}},
-                  React.createElement("div",{style:{background:T.bgCard,borderRadius:10,padding:"10px 12px",border:"1px solid "+T.border}},
+                  React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",borderRadius:10,padding:"10px 12px",border:"1px solid "+T.border}},
                     React.createElement("div",{style:{fontSize:9,color:T.textSub,letterSpacing:1,fontWeight:700,marginBottom:4}},"TEAM A AGE"),
                     avgAgeA2!=null?React.createElement("div",{style:{display:"flex",alignItems:"baseline",gap:6,flexWrap:"wrap"}},
                       React.createElement("span",{style:{fontWeight:900,fontSize:18,color:ageDiff2>0.5?T.red:ageDiff2<-0.5?T.green:T.text}},avgAgeA2.toFixed(1)),
@@ -4719,7 +4727,7 @@ export default function App(){
                       ctx.ageA.prime.post>0&&React.createElement("span",{style:{fontSize:8,color:T.red,fontWeight:600}},ctx.ageA.prime.post+" post-prime")
                     ):React.createElement("div",{style:{fontSize:11,color:T.textDim}},"No age data")
                   ),
-                  React.createElement("div",{style:{background:T.bgCard,borderRadius:10,padding:"10px 12px",border:"1px solid "+T.border}},
+                  React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",borderRadius:10,padding:"10px 12px",border:"1px solid "+T.border}},
                     React.createElement("div",{style:{fontSize:9,color:T.textSub,letterSpacing:1,fontWeight:700,marginBottom:4}},"TEAM B AGE"),
                     avgAgeB2!=null?React.createElement("div",{style:{display:"flex",alignItems:"baseline",gap:6,flexWrap:"wrap"}},
                       React.createElement("span",{style:{fontWeight:900,fontSize:18,color:ageDiff2<-0.5?T.red:ageDiff2>0.5?T.green:T.text}},avgAgeB2.toFixed(1)),
@@ -4733,7 +4741,7 @@ export default function App(){
               );
             })(),
             // DRAFT CAPITAL
-            (ctx.draftCap.sent.length>0||ctx.draftCap.received.length>0)&&React.createElement("div",{style:{marginTop:12,background:T.bgCard,borderRadius:12,padding:"12px 14px",border:"1px solid #818cf833"}},
+            (ctx.draftCap.sent.length>0||ctx.draftCap.received.length>0)&&React.createElement("div",{style:{marginTop:12,background:"var(--afdp-card-gradient, "+T.bgCard+")",borderRadius:12,padding:"12px 14px",border:"1px solid #818cf833"}},
               React.createElement("div",{style:{fontSize:10,fontWeight:800,color:"#818cf8",letterSpacing:1,marginBottom:8}},"DRAFT CAPITAL"),
               React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}},
                 React.createElement("div",null,React.createElement("div",{style:{fontSize:9,color:T.textDim,marginBottom:4}},"SENT"),ctx.draftCap.sent.length>0?ctx.draftCap.sent.map(function(p){return React.createElement("div",{key:p.name,style:{fontSize:10,color:T.red,fontWeight:600,marginBottom:2}},p.name+" ("+(p.tradeVal||0).toLocaleString()+")");}):React.createElement("div",{style:{fontSize:10,color:T.textDim}},"None")),
@@ -4744,18 +4752,18 @@ export default function App(){
             // TRADE WARNINGS
             ctx.warnings.length>0&&React.createElement("div",{style:{marginTop:12,background:T.gold+"0a",border:"1px solid "+T.gold+"33",borderRadius:12,padding:"12px 14px"}},
               React.createElement("div",{style:{fontSize:10,fontWeight:800,color:T.gold,letterSpacing:1,marginBottom:6}},"TRADE WARNINGS"),
-              ctx.warnings.map(function(w,i){return React.createElement("div",{key:i,style:{fontSize:11,color:T.gold,marginBottom:4,display:"flex",gap:6}},React.createElement("span",null,"⚠"),React.createElement("span",null,w));})
+              ctx.warnings.map(function(w,i){return React.createElement("div",{key:i,style:{fontSize:11,color:T.gold,marginBottom:4,display:"flex",gap:6}},React.createElement("span",null,uiIcon("warning")),React.createElement("span",null,w));})
             ),
             // FORMAT CONTEXT
             ctx.fmtNotes.length>0&&React.createElement("div",{style:{marginTop:8,fontSize:10,color:T.textDim,lineHeight:1.6}},ctx.fmtNotes.map(function(n,i){return React.createElement("div",{key:i},n);})),
-            aiAnalysis&&React.createElement("div",{style:{marginTop:12,background:darkMode?"#1a1035":"#f5f3ff",border:"1px solid "+T.borderPurple,borderRadius:12,padding:"12px 14px"}},
+            aiAnalysis&&React.createElement("div",{style:{marginTop:12,background:darkMode?"#101c30":"#f5f3ff",border:"1px solid "+T.borderPurple,borderRadius:12,padding:"12px 14px"}},
               React.createElement("div",{style:{display:"flex",alignItems:"center",gap:6,marginBottom:6}},
                 React.createElement("span",{style:{fontSize:13,color:T.purple}},"✦"),
                 React.createElement("span",{style:{fontSize:10,fontWeight:800,color:T.purple,letterSpacing:1}},"AI ANALYSIS")
               ),
               React.createElement("div",{style:{fontSize:12,color:T.text,lineHeight:1.8}},aiAnalysis)
             ),
-            React.createElement("button",{onClick:function(){setShowShareModal(true);},style:{width:"100%",padding:"14px",borderRadius:14,border:"none",cursor:"pointer",fontWeight:800,fontSize:15,marginTop:12,background:"linear-gradient(135deg,#1d4ed8,#1e40af)",color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",gap:8,boxShadow:"0 4px 20px rgba(124,61,237,0.4)"}},"Share This Trade — Prove You Won"),
+            React.createElement("button",{onClick:function(){setShowShareModal(true);},style:{width:"100%",padding:"14px",borderRadius:14,border:"none",cursor:"pointer",fontWeight:800,fontSize:15,marginTop:12,background:"var(--afdp-action-gradient)",color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",gap:8,boxShadow:"0 4px 20px rgba(124,61,237,0.4)"}},"Share This Trade — Prove You Won"),
             // WHO WON THIS TRADE? POLL
             (function(){
               var tradeKey=tradeA.map(function(x){return x.name;}).sort().join(",")+"|"+tradeB.map(function(x){return x.name;}).sort().join(",");
@@ -4777,10 +4785,10 @@ export default function App(){
               }
               var total=pollResults?(pollResults.a+pollResults.b+pollResults.even):0;
               return React.createElement("div",{style:{marginTop:12,background:T.bgInput,border:"1px solid "+T.border,borderRadius:14,padding:"14px 16px"}},
-                React.createElement("div",{style:{fontSize:13,fontWeight:800,color:T.text,textAlign:"center",marginBottom:10}},"🗳 Who Won This Trade?"),
+                React.createElement("div",{style:{fontSize:13,fontWeight:800,color:T.text,textAlign:"center",marginBottom:10}},uiLabel("vote","Who Won This Trade?")),
                 !pollVote&&!pollResults?React.createElement("div",{style:{display:"flex",gap:8}},
                   React.createElement("button",{onClick:function(){castVote("a");},style:{flex:1,padding:"11px",borderRadius:10,border:"1px solid "+T.purple+"44",background:T.purple+"11",color:T.purpleLight,fontWeight:700,fontSize:13,cursor:"pointer"}},"Team A"),
-                  React.createElement("button",{onClick:function(){castVote("even");},style:{flex:1,padding:"11px",borderRadius:10,border:"1px solid "+T.border,background:T.bgCard,color:T.textSub,fontWeight:700,fontSize:13,cursor:"pointer"}},"Even"),
+                  React.createElement("button",{onClick:function(){castVote("even");},style:{flex:1,padding:"11px",borderRadius:10,border:"1px solid "+T.border,background:"var(--afdp-card-gradient, "+T.bgCard+")",color:T.textSub,fontWeight:700,fontSize:13,cursor:"pointer"}},"Even"),
                   React.createElement("button",{onClick:function(){castVote("b");},style:{flex:1,padding:"11px",borderRadius:10,border:"1px solid "+T.gold+"44",background:T.gold+"11",color:T.gold,fontWeight:700,fontSize:13,cursor:"pointer"}},"Team B")
                 ):React.createElement("div",null,
                   [["a","Team A",T.purple],["even","Even",T.textSub],["b","Team B",T.gold]].map(function(item){
@@ -4808,16 +4816,16 @@ export default function App(){
             (function(){var v=verdict();var pct=v.pct;var isUnfair=Math.abs(tvA-tvB)/Math.max(1,Math.max(tvA,tvB))*100>=8;
             return React.createElement(React.Fragment,null,
               isUnfair&&React.createElement("div",{style:{display:"flex",gap:8,marginTop:8}},
-                React.createElement("button",{onClick:function(){setCounterOffer(genCounterOffer());},style:{flex:1,padding:"10px",borderRadius:10,border:"1px solid "+T.gold+"66",cursor:"pointer",fontWeight:700,fontSize:12,background:T.gold+"11",color:T.gold}},"⚖️ Suggest Fairer Deal"),
-                React.createElement("button",{onClick:function(){setAiSuggestions(genAiSuggestions());},style:{flex:1,padding:"10px",borderRadius:10,border:"1px solid "+T.borderPurple,cursor:"pointer",fontWeight:700,fontSize:12,background:T.bgInput,color:T.purpleLight}},"💡 Trade Tips")
+                React.createElement("button",{onClick:function(){setCounterOffer(genCounterOffer());},style:{flex:1,padding:"10px",borderRadius:10,border:"1px solid "+T.gold+"66",cursor:"pointer",fontWeight:700,fontSize:12,background:T.gold+"11",color:T.gold}},uiLabel("trade","Suggest Fairer Deal")),
+                React.createElement("button",{onClick:function(){setAiSuggestions(genAiSuggestions());},style:{flex:1,padding:"10px",borderRadius:10,border:"1px solid "+T.borderPurple,cursor:"pointer",fontWeight:700,fontSize:12,background:T.bgInput,color:T.purpleLight}},uiLabel("bulb","Trade Tips"))
               ),
               counterOffer&&React.createElement("div",{style:{marginTop:10,background:T.gold+"11",border:"1px solid "+T.gold+"44",borderRadius:12,padding:"12px 14px"}},
                 React.createElement("div",{style:{display:"flex",alignItems:"center",gap:6,marginBottom:6}},
-                  React.createElement("span",{style:{fontSize:13,color:T.gold}},"⚖️"),
+                  React.createElement("span",{style:{fontSize:13,color:T.gold}},uiIcon("trade")),
                   React.createElement("span",{style:{fontSize:10,fontWeight:800,color:T.gold,letterSpacing:1}},"SUGGESTED FIX")
                 ),
                 React.createElement("div",{style:{fontSize:12,color:T.text,lineHeight:1.7,marginBottom:8}},counterOffer.description),
-                counterOffer.action==="add"&&React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,background:T.bgCard,borderRadius:8,padding:"8px 10px"}},
+                counterOffer.action==="add"&&React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,background:"var(--afdp-card-gradient, "+T.bgCard+")",borderRadius:8,padding:"8px 10px"}},
                   React.createElement(PBadge,{pos:counterOffer.player.pos}),
                   React.createElement("span",{style:{fontWeight:700,fontSize:13}},counterOffer.player.name),
                   React.createElement("span",{style:{marginLeft:"auto",fontWeight:800,fontSize:12,color:T.purpleLight}},(counterOffer.player.tradeVal||0).toLocaleString())
@@ -4826,7 +4834,7 @@ export default function App(){
               ),
               aiSuggestions&&React.createElement("div",{style:{marginTop:10,background:darkMode?"#0f1f35":"#eff6ff",border:"1px solid "+T.borderPurple,borderRadius:12,padding:"12px 14px"}},
                 React.createElement("div",{style:{display:"flex",alignItems:"center",gap:6,marginBottom:6}},
-                  React.createElement("span",{style:{fontSize:13,color:"#60a5fa"}},"💡"),
+                  React.createElement("span",{style:{fontSize:13,color:"#60a5fa"}},uiIcon("bulb")),
                   React.createElement("span",{style:{fontSize:10,fontWeight:800,color:"#60a5fa",letterSpacing:1}},"TRADE TIPS")
                 ),
                 React.createElement("div",{style:{fontSize:12,color:T.text,lineHeight:1.8}},aiSuggestions),
@@ -4836,7 +4844,7 @@ export default function App(){
             !user&&React.createElement("div",{style:{marginTop:12,background:T.purpleDim,border:"1px solid "+T.purple+"44",borderRadius:12,padding:"12px 14px"}},
               React.createElement("div",{style:{fontWeight:700,fontSize:13,color:T.purpleLight,marginBottom:4}},"Want AI Trade Suggestions?"),
               React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:10}},"Sign up free to unlock full rankings, league import, and personalized recommendations."),
-              React.createElement("button",{onClick:function(){setAuthMode("signup");setShowAuth(true);},style:{width:"100%",padding:"10px",borderRadius:10,border:"none",cursor:"pointer",fontWeight:700,fontSize:12,background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff"}},"Start Free Trial")
+              React.createElement("button",{onClick:function(){setAuthMode("signup");setShowAuth(true);},style:{width:"100%",padding:"10px",borderRadius:10,border:"none",cursor:"pointer",fontWeight:700,fontSize:12,background:"var(--afdp-action-gradient)",color:"#fff"}},"Start Free Trial")
             )
           );
         })()
@@ -4860,9 +4868,9 @@ export default function App(){
           return (p.age||25)<=24&&(p.tradeVal||0)>=1500&&(p.tradeVal||0)<=6000&&(targetPos==="ALL"||p.pos===targetPos);
         }).sort(function(a,b){return (b.tradeVal||0)-(a.tradeVal||0);}).slice(0,5);
         if(buyLow.length===0&&sellHigh.length===0)return null;
-        return React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:20,padding:18,marginBottom:20}},
+        return React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:20,padding:18,marginBottom:20}},
           React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:4}},
-            React.createElement("span",{style:{fontSize:20}},"🎯"),
+            React.createElement("span",{style:{fontSize:20}},uiIcon("target")),
             React.createElement("div",{style:{fontWeight:800,fontSize:16}},"Trade Targets")
           ),
           React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:12}},"Dynasty trade targets based on age and value profile. Tap any player to analyze a trade."),
@@ -4926,7 +4934,7 @@ export default function App(){
                 ),
                 React.createElement("div",{style:{textAlign:"right",flexShrink:0}},
                   React.createElement("div",{style:{fontWeight:800,fontSize:12,color:"#818cf8"}},(p.tradeVal||0).toLocaleString()),
-                  React.createElement("div",{style:{fontSize:9,color:"#818cf8"}},"\u26A1 Young Upside")
+                  React.createElement("div",{style:{fontSize:9,color:"#818cf8"}},uiLabel("bolt","Young Upside"))
                 )
               );
             })
@@ -4951,7 +4959,7 @@ export default function App(){
         ];
         var risers=movers.filter(function(m){return m.after>m.before;}).sort(function(a,b){return(b.after-b.before)-(a.after-a.before);});
         var fallers=movers.filter(function(m){return m.after<m.before;}).sort(function(a,b){return(a.after-a.before)-(b.after-b.before);});
-        return React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:16,padding:"16px",marginBottom:16}},
+        return React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:16,padding:"16px",marginBottom:16}},
           React.createElement("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}},
             React.createElement("div",{style:{fontWeight:900,fontSize:15,color:T.text}},"Week 1 Value Movers"),
             React.createElement("div",{style:{fontSize:10,fontWeight:700,color:T.textDim,background:T.bgInput,padding:"4px 10px",borderRadius:8}},"Updated Sep 16")
@@ -5002,15 +5010,15 @@ export default function App(){
       })(),
       // NEWSLETTER SIGNUP
       !user&&React.createElement("div",{style:{background:"linear-gradient(135deg,"+T.purple+"11,"+T.purpleDim+"33)",border:"1px solid "+T.purple+"33",borderRadius:16,padding:"14px 16px",marginBottom:16,textAlign:"center"}},
-        React.createElement("div",{style:{fontWeight:800,fontSize:14,color:T.text,marginBottom:4}},"\uD83D\uDCEC Weekly Dynasty Movers Newsletter"),
+        React.createElement("div",{style:{fontWeight:800,fontSize:14,color:T.text,marginBottom:4}},uiLabel("mail","Weekly Dynasty Movers Newsletter")),
         React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:10}},"Get value changes, trade targets & news every Tuesday. Free."),
         newsletterStatus==="done"?React.createElement("div",{style:{color:T.green,fontWeight:700,fontSize:13}},"\u2713 Subscribed! Check your inbox."):
-        React.createElement("button",{onClick:function(){setAuthModal(true);},style:{padding:"10px 18px",borderRadius:10,border:"none",background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},newsletterStatus==="sending"?"...":"Sign In to Subscribe")
+        React.createElement("button",{onClick:function(){setAuthModal(true);},style:{padding:"10px 18px",borderRadius:10,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},newsletterStatus==="sending"?"...":"Sign In to Subscribe")
       ),
       // ── HOMEPAGE: Trade Analyzer Features ──
-      React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:20,padding:20,marginBottom:20}},
+      React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:20,padding:20,marginBottom:20}},
         React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:12}},
-          React.createElement("span",{style:{fontSize:22}},"\u2696\uFE0F"),
+          React.createElement("span",{style:{fontSize:22}},uiIcon("trade")),
           React.createElement("div",null,
             React.createElement("h2",{style:{fontWeight:900,fontSize:18,margin:0}},"Trade Analyzer"),
             React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Know who wins every trade before you make it")
@@ -5024,24 +5032,24 @@ export default function App(){
         )
       ),
       // ── HOMEPAGE: League-Aware Decision Tools ──
-      React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:20,padding:20,marginBottom:20}},
+      React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:20,padding:20,marginBottom:20}},
         React.createElement("h2",{style:{fontWeight:900,fontSize:18,margin:"0 0 4px"}},"League-Aware Decision Tools"),
         React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:16}},"Import your Sleeper or ESPN league to unlock tools built around your actual roster and league mates."),
         React.createElement("div",{style:{display:"grid",gridTemplateColumns:isDesktop?"1fr 1fr":"1fr",gap:12}},
-          [["Power Rankings","See where every team in your league stacks up based on FDP Values.","\u2197"],["Roster Grades","Positional strength and depth grades for every roster in your league.","\uD83D\uDCCA"],["Positional Strengths","Identify surplus positions to trade from and needs to target.","\uD83C\uDFAF"],["Team Advice","Personalized strategy recommendations based on your roster composition.","\uD83D\uDCA1"]].map(function(f){return React.createElement("div",{key:f[0],style:{background:T.bgInput,borderRadius:12,padding:"14px 16px"}},
+          [["Power Rankings","See where every team in your league stacks up based on FDP Values.","\u2197"],["Roster Grades","Positional strength and depth grades for every roster in your league.","afdp-icon:chart"],["Positional Strengths","Identify surplus positions to trade from and needs to target.","afdp-icon:target"],["Team Advice","Personalized strategy recommendations based on your roster composition.","afdp-icon:bulb"]].map(function(f){return React.createElement("div",{key:f[0],style:{background:T.bgInput,borderRadius:12,padding:"14px 16px"}},
             React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:6}},
-              React.createElement("span",{style:{fontSize:16}},f[2]),
+              React.createElement("span",{style:{fontSize:16}},uiGlyph(f[2])),
               React.createElement("div",{style:{fontWeight:700,fontSize:14,color:T.text}},f[0])
             ),
             React.createElement("div",{style:{fontSize:12,color:T.textSub,lineHeight:1.5}},f[1])
           );})
         ),
         React.createElement("div",{style:{textAlign:"center",marginTop:14}},
-          React.createElement("button",{onClick:function(){if(isPro){setTab("league");setLeagueSubTab("leagimport");}else{setAuthMode("signup");setShowAuth(true);}},style:{padding:"11px 24px",borderRadius:12,border:"none",background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},"Connect Your League")
+          React.createElement("button",{onClick:function(){if(isPro){setTab("league");setLeagueSubTab("leagimport");}else{setAuthMode("signup");setShowAuth(true);}},style:{padding:"11px 24px",borderRadius:12,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},"Connect Your League")
         )
       ),
       // ── HOMEPAGE: FDP Value ──
-      React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:20,padding:20,marginBottom:20}},
+      React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:20,padding:20,marginBottom:20}},
         React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",flexWrap:"wrap",gap:8,marginBottom:12}},
           React.createElement("div",null,
             React.createElement("h2",{style:{fontWeight:900,fontSize:18,margin:"0 0 4px"}},"FDP Value"),
@@ -5058,13 +5066,13 @@ export default function App(){
         React.createElement("div",{style:{fontSize:12,color:T.textSub,lineHeight:1.6}},"FDP estimates range from 0 to 9,999 when evidence is available. Values are format-aware; current season and archival evidence are labeled separately. "+SEASON_VALUE_LABEL+".")
       ),
       // ── HOMEPAGE: Rankings & Player Research ──
-      React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:20,padding:20,marginBottom:20}},
+      React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:20,padding:20,marginBottom:20}},
         React.createElement("h2",{style:{fontWeight:900,fontSize:18,margin:"0 0 4px"}},"Rankings & Player Research"),
         React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:14}},"1,000+ ranked players across QB, RB, WR, TE, and IDP with individual player pages, comparable players, and format-specific values."),
         React.createElement("div",{style:{display:"grid",gridTemplateColumns:isDesktop?"1fr 1fr 1fr":"1fr",gap:10}},
-          [["Player Rankings","Full dynasty and redraft rankings across all positions and scoring formats.","\uD83D\uDCCA"],["Player Pages","Individual pages with FDP Value, projections, comparable players, and trade context.","\uD83D\uDCC4"],["Comparable Players","Find similar players by position, age, and value to identify trade targets.","\uD83D\uDD0D"]].map(function(f){return React.createElement("div",{key:f[0],style:{background:T.bgInput,borderRadius:12,padding:"14px 16px"}},
+          [["Player Rankings","Full dynasty and redraft rankings across all positions and scoring formats.","afdp-icon:chart"],["Player Pages","Individual pages with FDP Value, projections, comparable players, and trade context.","afdp-icon:file"],["Comparable Players","Find similar players by position, age, and value to identify trade targets.","afdp-icon:search"]].map(function(f){return React.createElement("div",{key:f[0],style:{background:T.bgInput,borderRadius:12,padding:"14px 16px"}},
             React.createElement("div",{style:{display:"flex",alignItems:"center",gap:6,marginBottom:6}},
-              React.createElement("span",{style:{fontSize:14}},f[2]),
+              React.createElement("span",{style:{fontSize:14}},uiGlyph(f[2])),
               React.createElement("div",{style:{fontWeight:700,fontSize:13,color:T.text}},f[0])
             ),
             React.createElement("div",{style:{fontSize:12,color:T.textSub,lineHeight:1.5}},f[1])
@@ -5076,7 +5084,7 @@ export default function App(){
       ),
       // ── HOMEPAGE: Trust / Product Facts ──
       !isPro&&React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:28,padding:"0 4px"}},
-        [["1,000+","PLAYERS RANKED"],[String(PRODUCT_STATS.PLATFORM_COUNT),"LEAGUE IMPORTS"],[String(PRODUCT_STATS.SCORING_FORMATS.length),"SCORING FORMATS"],["Regular","VALUE UPDATES"]].map(function(s){return React.createElement("div",{key:s[0],style:{textAlign:"center"}},React.createElement("div",{style:{fontWeight:900,fontSize:26,color:T.purple}},s[0]),React.createElement("div",{style:{fontSize:10,color:T.textSub,letterSpacing:1.5,fontWeight:600}},s[1]));})
+        [["1,000+","PLAYERS RANKED"],[String(PRODUCT_STATS.PLATFORM_COUNT),"LEAGUE IMPORTS"],[String(PRODUCT_STATS.SCORING_FORMATS.length),"SCORING FORMATS"],["Regular","VALUE UPDATES"]].map(function(s){return React.createElement("div",{key:s[0],style:{textAlign:"center"}},React.createElement("div",{style:{fontWeight:900,fontSize:26,color:T.purple}},s[0]),React.createElement("div",{style:{fontSize:10,color:T.textSub,letterSpacing:1.5,fontWeight:600}},uiGlyph(s[1])));})
       ),
       // Pricing
       !isPro&&React.createElement("div",{style:{marginBottom:32}},
@@ -5085,25 +5093,25 @@ export default function App(){
           React.createElement("div",{style:{fontWeight:900,fontSize:26,lineHeight:1.2,marginBottom:6}},"Simple, ",React.createElement("span",{style:{color:T.purple}},"Transparent")," Pricing"),
           React.createElement("div",{style:{fontSize:13,color:T.textSub}},"Start free. Upgrade when you're ready.")
         ),
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:20,padding:20,marginBottom:12}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:20,padding:20,marginBottom:12}},
           React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:16}},React.createElement("div",null,React.createElement("div",{style:{fontWeight:900,fontSize:18,marginBottom:2}},"Free"),React.createElement("div",{style:{fontSize:12,color:T.textSub}},"No account required")),React.createElement("div",{style:{textAlign:"right"}},React.createElement("div",{style:{fontWeight:900,fontSize:28}},"$0"),React.createElement("div",{style:{fontSize:10,color:T.textDim}},"forever"))),
           [["Trade analyzer with 2026 values",true],["FAAB money + draft pick values",true],["Offensive + IDP players",true],["All scoring formats",true],["Top 20 player rankings",true],["Full 600+ rankings",false],["League import",false],["AI trade suggestions",false]].map(function(f){return React.createElement("div",{key:f[0],style:{display:"flex",alignItems:"flex-start",gap:10,marginBottom:7,opacity:f[1]?1:0.38}},React.createElement("span",{style:{color:f[1]?T.green:T.textDim,fontSize:14,flexShrink:0,marginTop:1}},f[1]?"v":"x"),React.createElement("span",{style:{fontSize:13,color:f[1]?T.textSub:T.textDim}},f[0]));}),
           React.createElement("button",{onClick:function(){setAuthMode("signup");setShowAuth(true);},style:{width:"100%",marginTop:14,padding:"12px",borderRadius:12,border:"1px solid "+T.border,background:"transparent",color:T.text,cursor:"pointer",fontWeight:700,fontSize:13}},"Get Started Free")
         ),
-        React.createElement("div",{style:{background:"linear-gradient(135deg,#1e1040,#1a1035)",border:"2px solid "+T.purple,borderRadius:20,padding:20,marginBottom:12,position:"relative",overflow:"hidden"}},
-          React.createElement("div",{style:{position:"absolute",top:0,right:0,background:"linear-gradient(135deg,"+T.purple+",#1e40af)",borderBottomLeftRadius:12,padding:"4px 14px",fontSize:10,fontWeight:800,color:"#fff"}},"MOST POPULAR"),
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient)",border:"2px solid "+T.purple,borderRadius:20,padding:20,marginBottom:12,position:"relative",overflow:"hidden"}},
+          React.createElement("div",{style:{position:"absolute",top:0,right:0,background:"var(--afdp-action-gradient)",borderBottomLeftRadius:12,padding:"4px 14px",fontSize:10,fontWeight:800,color:"#fff"}},"MOST POPULAR"),
           React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:16,marginTop:6}},React.createElement("div",null,React.createElement("div",{style:{fontWeight:900,fontSize:18,color:T.purple,marginBottom:2}},"Pro"),React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Paid subscription")),React.createElement("div",{style:{textAlign:"right"}},React.createElement("div",{style:{fontWeight:900,fontSize:28}},"$2.99",React.createElement("span",{style:{fontSize:14,fontWeight:400,color:T.textSub}},"/mo")),React.createElement("div",{style:{fontSize:10,color:T.textDim}},"cancel anytime"))),
           ["Everything in Free","Full rankings - 600+ players","Sleeper league import","ESPN import + manual roster entry","AI trade suggestions + analysis","Roster grades + team strategy","Power rankings + playoff odds","Market alerts - buy low sell high"].map(function(f){return React.createElement("div",{key:f,style:{display:"flex",alignItems:"flex-start",gap:10,marginBottom:7}},React.createElement("span",{style:{color:T.purple,fontSize:14,flexShrink:0,marginTop:1}},"v"),React.createElement("span",{style:{fontSize:13,color:"#fff",lineHeight:1.4}},f));}),
-          React.createElement("button",{disabled:checkoutLoading,onClick:function(){handleCheckout("pro","monthly");},style:{width:"100%",marginTop:16,padding:"14px",borderRadius:12,border:"none",background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",cursor:checkoutLoading?"wait":"pointer",fontWeight:800,fontSize:14,opacity:checkoutLoading?0.7:1}},checkoutLoading?"Processing...":user?"Upgrade to Pro →":"Subscribe"),
+          React.createElement("button",{disabled:checkoutLoading,onClick:function(){handleCheckout("pro","monthly");},style:{width:"100%",marginTop:16,padding:"14px",borderRadius:12,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",cursor:checkoutLoading?"wait":"pointer",fontWeight:800,fontSize:14,opacity:checkoutLoading?0.7:1}},checkoutLoading?"Processing...":user?"Upgrade to Pro →":"Subscribe"),
           checkoutErr&&React.createElement("div",{style:{marginTop:8,padding:"8px 12px",background:"#ff000020",border:"1px solid #ff000044",borderRadius:8,fontSize:12,color:"#ff6b6b",textAlign:"center"}},checkoutErr),
           React.createElement("div",{style:{textAlign:"center",marginTop:8,fontSize:11,color:T.textDim}},"Cancel anytime")
         ),
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:20,padding:20,marginBottom:16}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:20,padding:20,marginBottom:16}},
           React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:16}},React.createElement("div",null,React.createElement("div",{style:{fontWeight:900,fontSize:18,color:T.purpleLight,marginBottom:2}},"Elite"),React.createElement("div",{style:{fontSize:12,color:T.textSub}},"For serious dynasty managers")),React.createElement("div",{style:{textAlign:"right"}},React.createElement("div",{style:{fontWeight:900,fontSize:28}},"$9.99",React.createElement("span",{style:{fontSize:14,fontWeight:400,color:T.textSub}},"/mo")),React.createElement("div",{style:{fontSize:11,color:T.green,fontWeight:700}},"$99.99/yr — save 17%"))),
           ["Everything in Pro","Vegas lines & game totals","Priority support - 24hr response","Early access to new features","Export rankings to CSV"].map(function(f){return React.createElement("div",{key:f,style:{display:"flex",alignItems:"flex-start",gap:10,marginBottom:7}},React.createElement("span",{style:{color:T.purpleLight,fontSize:14,flexShrink:0,marginTop:1}},"v"),React.createElement("span",{style:{fontSize:13,color:T.textSub}},f));}),
           React.createElement("button",{onClick:function(){handleCheckout("elite","monthly");},style:{width:"100%",marginTop:14,padding:"13px",borderRadius:12,border:"1px solid "+T.borderPurple,background:"transparent",color:T.purpleLight,cursor:"pointer",fontWeight:700,fontSize:13}},user?"Upgrade to Elite →":"Subscribe")
         ),
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,overflow:"hidden"}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,overflow:"hidden"}},
           React.createElement("div",{style:{padding:"14px 16px",borderBottom:"1px solid "+T.border,fontWeight:800,fontSize:14}},"Feature Comparison"),
           React.createElement("div",{style:{overflowX:"auto"}},React.createElement("table",{style:{width:"100%",minWidth:320,borderCollapse:"collapse",fontSize:12}},
             React.createElement("thead",null,React.createElement("tr",{style:{background:T.bgInput}},React.createElement("th",{style:{padding:"10px 14px",textAlign:"left",color:T.textSub,fontWeight:700,fontSize:11}},"Feature"),["Free","Pro","Elite"].map(function(p){return React.createElement("th",{key:p,style:{padding:"10px 8px",textAlign:"center",color:p==="Pro"?T.purple:T.textSub,fontWeight:800,fontSize:11,width:58}},p);}))),
@@ -5116,7 +5124,7 @@ export default function App(){
         React.createElement("div",{style:{textAlign:"center",marginBottom:16}},React.createElement("div",{style:{fontWeight:900,fontSize:22,marginBottom:4}},"Frequently Asked Questions"),React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Everything you need to know")),
         FAQS.map(function(f,i){
           var open=faqOpen===i;
-          return React.createElement("div",{key:i,style:{background:T.bgCard,border:"1px solid "+(open?T.borderPurple:T.border),borderRadius:12,marginBottom:8,overflow:"hidden"}},
+          return React.createElement("div",{key:i,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+(open?T.borderPurple:T.border),borderRadius:12,marginBottom:8,overflow:"hidden"}},
             React.createElement("button",{onClick:function(){setFaqOpen(open?null:i);},style:{width:"100%",display:"flex",justifyContent:"space-between",alignItems:"center",padding:"14px 16px",background:"none",border:"none",cursor:"pointer",textAlign:"left",gap:12}},
               React.createElement("span",{style:{fontWeight:600,fontSize:13,color:open?T.purple:T.text,lineHeight:1.4}},f.q),
               React.createElement("span",{style:{color:T.textDim,fontSize:14,flexShrink:0}},open?"^":"v")
@@ -5132,7 +5140,7 @@ export default function App(){
       React.createElement("header",{className:"afdp-section-header"},React.createElement("h1",null,"League workspace"),React.createElement("p",null,"Your teams, roster decisions and league intelligence.")),
 
       React.createElement("div",{style:{position:"relative",borderBottom:"1px solid "+T.border},className:"afdp-section-navigation"},
-        isDesktop&&React.createElement("button",{onClick:function(){leagueTabsRef.current&&leagueTabsRef.current.scrollBy({left:-200,behavior:"smooth"});},style:{position:"absolute",left:0,top:"50%",transform:"translateY(-50%)",zIndex:2,background:T.bgCard,border:"1px solid "+T.border,borderRadius:"50%",width:28,height:28,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",color:T.text,fontSize:14,padding:0}},"‹"),
+        isDesktop&&React.createElement("button",{onClick:function(){leagueTabsRef.current&&leagueTabsRef.current.scrollBy({left:-200,behavior:"smooth"});},style:{position:"absolute",left:0,top:"50%",transform:"translateY(-50%)",zIndex:2,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:"50%",width:28,height:28,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",color:T.text,fontSize:14,padding:0}},"‹"),
         React.createElement("div",{ref:leagueTabsRef,style:{display:"flex",gap:8,overflowX:"auto",padding:isDesktop?"12px 36px":"12px 16px",scrollbarWidth:"none"},className:"afdp-section-tabs","aria-label":"League workspace tools"},
           [["overview","League Intelligence"],["power","Power Rankings"],["pickpower","Pick Power Rankings"],["playoff","Playoff Odds"],["champ","Championship"],["advice","Team Advice"],["roster","Roster Health"],["waiver","Waiver Wire"],["lineup","Lineup"],["startsit","Start/Sit"],["trades","League Trades"],["auction","Draft Room"],["rivalry","Rivalry"],["recap","Recap"],["chat","Chat"],["alerts","Alerts"],["leagimport","Import"]].map(function(st){
             var active=leagueSubTab===st[0];
@@ -5142,14 +5150,14 @@ export default function App(){
             },"aria-pressed":active,style:{padding:"7px 16px",borderRadius:20,border:"1px solid "+(active?T.purple:T.border),background:active?T.purple:"transparent",color:active?"#fff":T.textSub,fontWeight:700,fontSize:12,cursor:"pointer",whiteSpace:"nowrap",flexShrink:0}},st[1]);
           })
         ),
-        isDesktop&&React.createElement("button",{onClick:function(){leagueTabsRef.current&&leagueTabsRef.current.scrollBy({left:200,behavior:"smooth"});},style:{position:"absolute",right:0,top:"50%",transform:"translateY(-50%)",zIndex:2,background:T.bgCard,border:"1px solid "+T.border,borderRadius:"50%",width:28,height:28,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",color:T.text,fontSize:14,padding:0}},"›")
+        isDesktop&&React.createElement("button",{onClick:function(){leagueTabsRef.current&&leagueTabsRef.current.scrollBy({left:200,behavior:"smooth"});},style:{position:"absolute",right:0,top:"50%",transform:"translateY(-50%)",zIndex:2,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:"50%",width:28,height:28,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",color:T.text,fontSize:14,padding:0}},"›")
       ),
 
       // LEAGUE INTELLIGENCE OVERVIEW
       leagueSubTab==="overview"&&!canAccessLeagueFeatures(user)&&PaywallCard("league_intelligence"),
       leagueSubTab==="overview"&&canAccessLeagueFeatures(user)&&React.createElement("div",{style:{padding:"16px"}},
         !powerRankingTeams&&React.createElement("div",{style:{background:T.bgInput,border:"1px solid "+T.border,borderRadius:14,padding:24,textAlign:"center"}},
-          React.createElement("div",{style:{fontSize:28,marginBottom:8}},"📊"),
+          React.createElement("div",{style:{fontSize:28,marginBottom:8}},uiIcon("chart")),
           React.createElement("div",{style:{fontWeight:800,fontSize:16,marginBottom:6}},"League Intelligence"),
           React.createElement("div",{style:{fontSize:13,color:T.textSub,marginBottom:14}},"Import your Sleeper or ESPN league to unlock personalized roster analysis, position rankings, and actionable advice."),
           React.createElement("button",{onClick:function(){setLeagueSubTab("leagimport");},style:{padding:"10px 24px",borderRadius:10,border:"none",background:T.purple,color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},"Import League")
@@ -5174,7 +5182,7 @@ export default function App(){
           var fmtLabel2=isSleeper?"League Format: "+(isDynasty?"Dynasty":"Redraft")+" · "+(sKey==="PPR"?"PPR":sKey==="Half"?"Half PPR":"Standard")+(sfMode?" · Superflex":"")+(idpMode?" · IDP":"")+(tePremium>0?" · FDP: TE Premium":""):"FDP Context: "+(isDynasty?"Dynasty":"Redraft")+" · "+(sKey==="PPR"?"PPR":sKey==="Half"?"Half PPR":"Standard")+(sfMode?" · Superflex":"")+(tePremium>0?" · TE Premium":"")+(idpMode?" · IDP":"");
           return React.createElement("div",null,
             // League header
-            React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:16,padding:16,marginBottom:14}},
+            React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:16,padding:16,marginBottom:14}},
               React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center"}},
                 React.createElement("div",null,
                   React.createElement("div",{style:{fontWeight:900,fontSize:22,marginBottom:4}},"League Intelligence"),
@@ -5186,7 +5194,7 @@ export default function App(){
               )
             ),
             // Your Team or team selector
-            myData&&myTeam?React.createElement("div",{style:{background:"linear-gradient(135deg,#1a0533,#0f0e17)",border:"1px solid "+T.purple+"55",borderRadius:16,padding:16,marginBottom:14}},
+            myData&&myTeam?React.createElement("div",{style:{background:"linear-gradient(135deg,#1a0533,#0b1018)",border:"1px solid "+T.purple+"55",borderRadius:16,padding:16,marginBottom:14}},
               React.createElement("div",{style:{fontSize:10,fontWeight:800,color:T.purple,letterSpacing:1,marginBottom:6}},"YOUR TEAM"),
               React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}},
                 React.createElement("div",null,
@@ -5225,7 +5233,7 @@ export default function App(){
               React.createElement("div",{style:{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(80px, 1fr))",gap:8}},
                 [["Avg Age",myData.avgAge!=null?myData.avgAge.toFixed(1):"—",T.text],["Pre-Prime",myData.youngCt,T.green],["In Prime",myData.primeCt,"#818cf8"],["Post-Prime",myData.postCt,T.gold]].map(function(c){return React.createElement("div",{key:c[0],style:{textAlign:"center",padding:"6px 0"}},React.createElement("div",{style:{fontWeight:900,fontSize:16,color:c[2]}},c[1]),React.createElement("div",{style:{fontSize:9,color:T.textDim}},c[0]));})
               )
-            ):React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:16,marginBottom:14,textAlign:"center"}},
+            ):React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:16,marginBottom:14,textAlign:"center"}},
               React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:8}},"Select your team to see personalized intelligence"),
               React.createElement("select",{value:myTeamOwnerId||"",onChange:function(e){saveMyTeamOwnerId(e.target.value||null);},style:{background:T.bgInput,color:T.text,border:"1px solid "+T.border,borderRadius:10,padding:"10px 14px",fontSize:13,outline:"none"}},
                 React.createElement("option",{value:""},"Choose your team..."),
@@ -5233,7 +5241,7 @@ export default function App(){
               )
             ),
             // Action Center
-            myData&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:14,padding:16,marginBottom:14}},
+            myData&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:14,padding:16,marginBottom:14}},
               React.createElement("div",{style:{fontWeight:800,fontSize:15,marginBottom:12}},"Action Center"),
               (function(){
                 var items=[];
@@ -5256,7 +5264,7 @@ export default function App(){
               })()
             ),
             // Trade Partner Context
-            myData&&powerRankingTeams.length>1&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:16,marginBottom:14}},
+            myData&&powerRankingTeams.length>1&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:16,marginBottom:14}},
               React.createElement("div",{style:{fontWeight:800,fontSize:15,marginBottom:12}},"Potential Trade Partners"),
               (function(){
                 var myWeakPos=[];var myStrongPos=[];
@@ -5290,7 +5298,7 @@ export default function App(){
               })()
             ),
             // League-wide position comparison table
-            React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:16}},
+            React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:16}},
               React.createElement("div",{style:{fontWeight:800,fontSize:15,marginBottom:12}},"League Position Rankings"),
               React.createElement("div",{style:{overflowX:"auto"}},React.createElement("div",{style:{minWidth:340}},
                 React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr repeat(4, 60px)",gap:4,marginBottom:6}},
@@ -5316,7 +5324,7 @@ export default function App(){
 
       // POWER RANKINGS
       leagueSubTab==="power"&&React.createElement("div",{style:{padding:"16px"}},
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:16,padding:16,marginBottom:16}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:16,padding:16,marginBottom:16}},
           React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center"}},
             React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10}},
               React.createElement("span",{style:{fontSize:20,color:T.green,fontWeight:900}},"↗"),
@@ -5326,7 +5334,7 @@ export default function App(){
               )
             ),
             React.createElement("div",{style:{display:"flex",gap:8}},
-              React.createElement("button",{onClick:function(){if(activeLeague){try{localStorage.removeItem('fdp_sp_v1');}catch(e){}connectLeague(activeLeague);}},disabled:leagueImportStatus==="connecting",style:{padding:"8px 14px",borderRadius:10,border:"1px solid "+T.borderPurple,background:T.purpleDim,color:T.purple,fontWeight:700,fontSize:11,cursor:leagueImportStatus==="connecting"?"wait":"pointer",display:"flex",alignItems:"center",gap:4,opacity:leagueImportStatus==="connecting"?0.6:1}},React.createElement("span",null,leagueImportStatus==="connecting"?"⏳":"↻"),leagueImportStatus==="connecting"?" Syncing...":" Sync FDP Values"),
+              React.createElement("button",{onClick:function(){if(activeLeague){try{localStorage.removeItem('fdp_sp_v1');}catch(e){}connectLeague(activeLeague);}},disabled:leagueImportStatus==="connecting",style:{padding:"8px 14px",borderRadius:10,border:"1px solid "+T.borderPurple,background:T.purpleDim,color:T.purple,fontWeight:700,fontSize:11,cursor:leagueImportStatus==="connecting"?"wait":"pointer",display:"flex",alignItems:"center",gap:4,opacity:leagueImportStatus==="connecting"?0.6:1}},React.createElement("span",null,leagueImportStatus==="connecting"?uiIcon("hourglass"):"↻"),leagueImportStatus==="connecting"?" Syncing...":" Sync FDP Values"),
               React.createElement("button",{onClick:function(){if(activeLeague)connectLeague(activeLeague);},disabled:leagueImportStatus==="connecting",style:{padding:"8px 14px",borderRadius:10,border:"1px solid "+T.border,background:"transparent",color:T.textSub,fontWeight:700,fontSize:11,cursor:leagueImportStatus==="connecting"?"wait":"pointer",opacity:leagueImportStatus==="connecting"?0.6:1}},leagueImportStatus==="connecting"?"Loading...":"Refresh")
             )
           )
@@ -5403,33 +5411,33 @@ export default function App(){
             var youngStars=plrs.filter(function(p){return (p.age||25)<25&&(p.tradeVal||0)>=4000;}).length;
             if(!isTop3&&youngStars>=2)score-=4;
             // Classify
-            if(score<=-12)return {label:"Rebuilding",color:"#60a5fa",icon:"🔨",desc:"Young core, building for the future"};
-            if(score<=-4)return {label:"Rising",color:"#22d3ee",icon:"📈",desc:"Young talent emerging, window opening"};
-            if(score<=4)return {label:"Retooling",color:"#a78bfa",icon:"🔧",desc:"Mix of vets and youth, pivoting"};
-            if(score<=12)return {label:"Contending",color:T.green,icon:"⚡",desc:"Competitive roster, championship window open"};
-            return {label:"Win Now",color:"#f59e0b",icon:"🏆",desc:"All-in roster, maximize this window"};
+            if(score<=-12)return {label:"Rebuilding",color:"#60a5fa",icon:"afdp-icon:tool",desc:"Young core, building for the future"};
+            if(score<=-4)return {label:"Rising",color:"#22d3ee",icon:"afdp-icon:trend",desc:"Young talent emerging, window opening"};
+            if(score<=4)return {label:"Retooling",color:"#a78bfa",icon:"afdp-icon:tool",desc:"Mix of vets and youth, pivoting"};
+            if(score<=12)return {label:"Contending",color:T.green,icon:"afdp-icon:bolt",desc:"Competitive roster, championship window open"};
+            return {label:"Win Now",color:"#f59e0b",icon:"afdp-icon:trophy",desc:"All-in roster, maximize this window"};
           })();
           return React.createElement("div",{key:team.name+i,style:{background:isMyTeam?T.purple+"08":T.bgCard,border:"1px solid "+(isMyTeam?T.purple+"66":i===0?T.borderPurple:T.border),borderRadius:14,padding:16,marginBottom:10}},
             isMyTeam&&React.createElement("div",{style:{fontSize:9,fontWeight:800,color:T.purple,letterSpacing:1,marginBottom:6}},"YOUR TEAM"),
             React.createElement("div",{style:{display:"flex",alignItems:"flex-start",gap:12,marginBottom:12}},
               React.createElement("div",{style:{background:badgeBg,borderRadius:20,padding:"5px 12px",display:"inline-flex",alignItems:"center",gap:4,flexShrink:0}},
-                React.createElement("span",{style:{fontSize:12}},"\uD83C\uDFC6"),
+                React.createElement("span",{style:{fontSize:12}},uiIcon("trophy")),
                 React.createElement("span",{style:{fontWeight:900,fontSize:13,color:badgeText}},ord)
               ),
               React.createElement("div",{style:{flex:1}},
                 React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:4}},
                   React.createElement("span",{style:{fontWeight:800,fontSize:15}},team.name),
-                  dWin&&React.createElement("span",{title:dWin.desc,style:{fontSize:9,fontWeight:800,color:dWin.color,background:dWin.color+"18",border:"1px solid "+dWin.color+"33",borderRadius:12,padding:"2px 8px",cursor:"help"}},dWin.icon+" "+dWin.label)
+                  dWin&&React.createElement("span",{title:dWin.desc,style:{fontSize:9,fontWeight:800,color:dWin.color,background:dWin.color+"18",border:"1px solid "+dWin.color+"33",borderRadius:12,padding:"2px 8px",cursor:"help"}},uiGlyph(dWin.icon)," ",dWin.label)
                 ),
                 powerRankingTeams&&team.owner&&React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:2}},team.owner),
                 React.createElement("div",{style:{fontSize:11,color:T.textSub,display:"flex",gap:8,alignItems:"center"}},
-                  React.createElement("span",null,"\uD83D\uDC65 "+record),
+                  React.createElement("span",null,uiIcon("users")," ",record),
                   powerRankingTeams&&React.createElement("span",{style:{color:T.purpleLight,fontWeight:700}},"Value: "+(team.totalVal||0).toLocaleString())
                 )
               )
             ),
             React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:8}},
-              [["Players",playerCount],["Draft Picks",team.picks]].map(function(s){return React.createElement("div",{key:s[0],style:{background:T.bgInput,borderRadius:8,padding:"10px 12px"}},React.createElement("div",{style:{fontSize:10,color:T.textSub,marginBottom:2}},s[0]),React.createElement("div",{style:{fontWeight:800,fontSize:18}},s[1]));})
+              [["Players",playerCount],["Draft Picks",team.picks]].map(function(s){return React.createElement("div",{key:s[0],style:{background:T.bgInput,borderRadius:8,padding:"10px 12px"}},React.createElement("div",{style:{fontSize:10,color:T.textSub,marginBottom:2}},s[0]),React.createElement("div",{style:{fontWeight:800,fontSize:18}},uiGlyph(s[1])));})
             ),
             powerRankingTeams&&team.players&&team.players.length>0&&(function(){
               var posVals={QB:0,RB:0,WR:0,TE:0};
@@ -5472,7 +5480,7 @@ export default function App(){
             React.createElement("div",{style:{display:"flex",gap:8,marginTop:team.faab!=null?0:12}},
               React.createElement("button",{onClick:function(){setRosterViewTeam(i);},style:{flex:1,padding:"11px",borderRadius:10,border:"1px solid "+T.border,background:"transparent",color:T.purple,fontWeight:700,fontSize:13,cursor:"pointer"}},"View Roster"),
               powerRankingTeams&&React.createElement("button",{onClick:function(){setTradeRosterTeam(i);setTradeRosterSide("B");setTab("trade");},title:"Start trade with this team",style:{padding:"11px 14px",borderRadius:10,border:"1px solid "+T.purple+"44",background:T.purple+"18",color:T.purpleLight,fontWeight:700,fontSize:13,cursor:"pointer"}},"Trade ⇄"),
-              powerRankingTeams&&React.createElement("button",{onClick:function(){downloadGradeCard(team);},title:"Download Roster Grade Card",style:{padding:"11px 14px",borderRadius:10,border:"1px solid "+T.border,background:T.bgInput,color:T.textSub,fontWeight:700,fontSize:13,cursor:"pointer"}},"⬇ Grade")
+              powerRankingTeams&&React.createElement("button",{onClick:function(){downloadGradeCard(team);},title:"Download Roster Grade Card",style:{padding:"11px 14px",borderRadius:10,border:"1px solid "+T.border,background:T.bgInput,color:T.textSub,fontWeight:700,fontSize:13,cursor:"pointer"}},uiLabel("download","Grade"))
             )
           );
         })
@@ -5480,9 +5488,9 @@ export default function App(){
 
       // PICK POWER RANKINGS
       leagueSubTab==="pickpower"&&React.createElement("div",{style:{padding:"16px"}},
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:16,padding:16,marginBottom:16}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:16,padding:16,marginBottom:16}},
           React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:4}},
-            React.createElement("span",{style:{fontSize:22,color:T.gold}},"🏆"),
+            React.createElement("span",{style:{fontSize:22,color:T.gold}},uiIcon("trophy")),
             React.createElement("div",null,
               React.createElement("div",{style:{fontWeight:900,fontSize:22}},"Pick Power Rankings"),
               React.createElement("div",{style:{fontSize:12,color:T.textSub,marginTop:2}},"Dynasty value = player value + estimated pick value")
@@ -5520,7 +5528,7 @@ export default function App(){
               isMyTeamPP&&React.createElement("div",{style:{fontSize:9,fontWeight:800,color:T.purple,letterSpacing:1,marginBottom:6}},"YOUR TEAM"),
               React.createElement("div",{style:{display:"flex",alignItems:"flex-start",gap:12,marginBottom:10}},
                 React.createElement("div",{style:{background:badgeBg,borderRadius:20,padding:"5px 12px",display:"inline-flex",alignItems:"center",gap:4,flexShrink:0}},
-                  React.createElement("span",{style:{fontSize:12}},"🏆"),
+                  React.createElement("span",{style:{fontSize:12}},uiIcon("trophy")),
                   React.createElement("span",{style:{fontWeight:900,fontSize:13,color:badgeText}},ord)
                 ),
                 React.createElement("div",{style:{flex:1}},
@@ -5553,7 +5561,7 @@ export default function App(){
 
       // PLAYOFF ODDS
       leagueSubTab==="playoff"&&React.createElement("div",{style:{padding:"16px"}},
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:16,padding:16,marginBottom:16}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:16,padding:16,marginBottom:16}},
           React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:16}},
             React.createElement("div",null,
               React.createElement("div",{style:{fontWeight:900,fontSize:22,lineHeight:1.1}},"Playoff Odds"),
@@ -5570,9 +5578,9 @@ export default function App(){
               ["100","500","1,000 (Recommended)","5,000","10,000"].map(function(v){return React.createElement("option",{key:v},v);})
             )
           ),
-          React.createElement("button",{onClick:function(){setSimRunning(true);setSimRan(false);setTimeout(function(){setSimRunning(false);setSimRan(true);},1800);},style:{width:"100%",padding:"13px",borderRadius:12,border:"none",background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",fontWeight:800,fontSize:14,cursor:"pointer"}},simRunning?"Running simulation...":"Run Simulation")
+          React.createElement("button",{onClick:function(){setSimRunning(true);setSimRan(false);setTimeout(function(){setSimRunning(false);setSimRan(true);},1800);},style:{width:"100%",padding:"13px",borderRadius:12,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:800,fontSize:14,cursor:"pointer"}},simRunning?"Running simulation...":"Run Simulation")
         ),
-        simRan&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:16,padding:16,marginBottom:16}},
+        simRan&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:16,padding:16,marginBottom:16}},
           React.createElement("div",{style:{fontSize:12,fontWeight:600,marginBottom:10,color:T.textSub}},"Save Results"),
           React.createElement("div",{style:{display:"flex",gap:8}},
             React.createElement("input",{placeholder:"Add notes (optional)",value:simNotes,onChange:function(e){setSimNotes(e.target.value);},style:{flex:1,background:T.bgInput,color:T.text,border:"1px solid "+T.border,borderRadius:10,padding:"10px 14px",fontSize:12,outline:"none"}}),
@@ -5613,7 +5621,7 @@ export default function App(){
             ),
             simTeams.map(function(team,i){
               var collapsed=expandedTeam===team.name;
-              return React.createElement("div",{key:team.name+i,style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:16,marginBottom:10}},
+              return React.createElement("div",{key:team.name+i,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:16,marginBottom:10}},
                 React.createElement("div",{style:{display:"flex",alignItems:"flex-start",gap:12}},
                   React.createElement("div",{style:{width:40,height:40,borderRadius:"50%",background:i===0?T.purple:T.bgInput,border:"2px solid "+(i===0?T.purple:T.border),display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}},
                     React.createElement("span",{style:{fontWeight:900,fontSize:12,color:i===0?"#fff":T.textSub}},"#"+(i+1))
@@ -5670,7 +5678,7 @@ export default function App(){
             },1);
             return {pos:pos,val:val,pct:Math.min(100,Math.round(val/maxVal*100)),top:(grp[0]&&grp[0].name)||"—"};
           });
-          return React.createElement("div",{key:team.name+i,style:{background:T.bgCard,border:"1px solid "+(i===0?T.gold+"66":T.border),borderRadius:14,padding:16,marginBottom:10}},
+          return React.createElement("div",{key:team.name+i,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+(i===0?T.gold+"66":T.border),borderRadius:14,padding:16,marginBottom:10}},
             React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:14}},
               React.createElement("span",{style:{fontWeight:900,fontSize:16,color:T.textDim}},"#"+(i+1)),
               React.createElement("div",{style:{flex:1}},
@@ -5778,7 +5786,7 @@ export default function App(){
               var wtdAge=totalW>0?totalAge/totalW:25;
               var windowYrs=wtdAge<24?"5+":wtdAge<26?"3-4":wtdAge<28?"2-3":wtdAge<30?"1-2":"<1";
               var windowColor=wtdAge<26?T.green:wtdAge<28?T.gold:T.red;
-              return React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+windowColor+"44",borderRadius:14,padding:16,marginBottom:14,display:"flex",alignItems:"center",gap:14}},
+              return React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+windowColor+"44",borderRadius:14,padding:16,marginBottom:14,display:"flex",alignItems:"center",gap:14}},
                 React.createElement("div",{style:{width:56,height:56,borderRadius:"50%",border:"3px solid "+windowColor,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}},
                   React.createElement("div",{style:{textAlign:"center"}},
                     React.createElement("div",{style:{fontWeight:900,fontSize:18,color:windowColor,lineHeight:1}},windowYrs),
@@ -5792,7 +5800,7 @@ export default function App(){
               );
             })(),
             [["▦","League Rank",leaguePercentile+(leaguePercentile%100>=11&&leaguePercentile%100<=13?"th":leaguePercentile%10===1?"st":leaguePercentile%10===2?"nd":leaguePercentile%10===3?"rd":"th"),"percentile","#818cf8"]].concat(starterVal!=null?[["◎","Optimal Lineup",starterVal.toLocaleString(),"slot-aware FDP value","#818cf8"]]:[]).concat([["↗","Future Value",futureVal.toLocaleString(),"youth (≤24)",T.green],["◷","Aging Risk",agingRisk,"post-prime players","#f97316"]]).map(function(card){
-              return React.createElement("div",{key:card[1],style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:16,marginBottom:10}},
+              return React.createElement("div",{key:card[1],style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:16,marginBottom:10}},
                 React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:6}},
                   React.createElement("span",{style:{fontSize:16,color:card[4]}},card[0]),
                   React.createElement("span",{style:{fontSize:12,color:T.textSub,fontWeight:600}},card[1])
@@ -5814,7 +5822,7 @@ export default function App(){
               // Hold — prime-age stars on roster
               var holdCands=myPlrs.filter(function(p){var lo=PRIME[p.pos]?PRIME[p.pos][0]:25;var hi=PRIME[p.pos]?PRIME[p.pos][1]:30;return (p.age||25)>=lo&&(p.age||25)<=hi&&(p.tradeVal||0)>=3000;}).sort(function(a,b){return (b.tradeVal||0)-(a.tradeVal||0);}).slice(0,3);
               if(holdCands.length>0) tips.push({type:"Hold",color:"#818cf8",icon:"●",players:holdCands,reason:"In their prime — don't sell unless overpaid"});
-              return React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:14,padding:16,marginTop:4}},
+              return React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:14,padding:16,marginTop:4}},
                 React.createElement("div",{style:{fontWeight:800,fontSize:15,marginBottom:12}},"Actionable Advice"),
                 tips.map(function(tip){
                   return React.createElement("div",{key:tip.type,style:{marginBottom:14}},
@@ -5839,10 +5847,10 @@ export default function App(){
               );
             })(),
             // League Trade Finder (compact preview using connected-league engine)
-            tfCandidates.length>0&&myTeamIdx!=null&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:14,padding:16,marginTop:14}},
+            tfCandidates.length>0&&myTeamIdx!=null&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:14,padding:16,marginTop:14}},
               React.createElement("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}},
                 React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8}},
-                  React.createElement("span",{style:{fontSize:18}},"🔍"),
+                  React.createElement("span",{style:{fontSize:18}},uiIcon("search")),
                   React.createElement("div",null,
                     React.createElement("div",{style:{fontWeight:800,fontSize:15}},"Trade Finder"),
                     React.createElement("div",{style:{fontSize:10,color:T.textSub}},"Top trades based on league-wide team needs")
@@ -5884,7 +5892,7 @@ export default function App(){
       // ROSTER HEALTH
       leagueSubTab==="roster"&&React.createElement("div",{style:{padding:"16px"}},
         React.createElement("div",{style:{display:"flex",alignItems:"center",gap:12,marginBottom:12}},
-          React.createElement("span",{style:{fontSize:28,color:"#60a5fa",fontWeight:900}},"\u2665"),
+          React.createElement("span",{style:{fontSize:28,color:"#60a5fa",fontWeight:900}},uiIcon("heart")),
           React.createElement("div",{style:{fontWeight:900,fontSize:28,lineHeight:1.1}},"Roster Health Dashboard")
         ),
         activeTeams.length>0&&React.createElement("select",{value:rosterTeamIdx,onChange:function(e){setRosterTeamIdx(Number(e.target.value));},style:{width:"100%",background:T.bgInput,color:T.text,border:"1px solid "+T.borderPurple,borderRadius:12,padding:"12px 14px",fontSize:14,fontWeight:700,outline:"none",marginBottom:16,cursor:"pointer"}},
@@ -5905,19 +5913,19 @@ export default function App(){
                 React.createElement("div",{style:{fontWeight:900,fontSize:28,color:T.green}},healthy)
               ),
               React.createElement("div",{style:{background:"linear-gradient(135deg,#2d0707,#3b0f0f)",border:"1px solid "+T.red+"33",borderRadius:14,padding:16}},
-                React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:6}},React.createElement("span",{style:{fontSize:18,color:T.red}},"⚠"),React.createElement("span",{style:{fontSize:13,color:"#fca5a5"}},"Injured")),
+                React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:6}},React.createElement("span",{style:{fontSize:18,color:T.red}},uiIcon("warning")),React.createElement("span",{style:{fontSize:13,color:"#fca5a5"}},"Injured")),
                 React.createElement("div",{style:{fontWeight:900,fontSize:28,color:T.red}},injured)
               ),
-              React.createElement("div",{style:{background:T.bgCard,border:"1px solid #3b82f633",borderRadius:14,padding:16}},
+              React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid #3b82f633",borderRadius:14,padding:16}},
                 React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:6}},React.createElement("span",{style:{fontSize:18,color:"#60a5fa"}},"▦"),React.createElement("span",{style:{fontSize:13,color:"#93c5fd"}},"On Bye (Week "+byeWeek+")")),
                 React.createElement("div",{style:{fontWeight:900,fontSize:28,color:"#60a5fa"}},onBye)
               ),
-              React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:16}},
+              React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:16}},
                 React.createElement("div",{style:{fontSize:13,color:T.textSub,marginBottom:6}},"Roster Size"),
                 React.createElement("div",{style:{fontWeight:900,fontSize:28,color:T.text}},myPlayers.length)
               )
             ),
-            React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:14,padding:16,marginBottom:16}},
+            React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:14,padding:16,marginBottom:16}},
               React.createElement("div",{style:{fontWeight:700,fontSize:14,marginBottom:14}},"Position Breakdown"),
               React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}},
                 [["WR",posCounts["WR"]||0],["RB",posCounts["RB"]||0],["TE",posCounts["TE"]||0],["QB",posCounts["QB"]||0]].map(function(pc){
@@ -5947,7 +5955,7 @@ export default function App(){
                 return {pos:pos,grade:grade,gc:gc,val:posVal,best:best,count:posPlrs.length};
               });
               return React.createElement("div",null,
-                React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:14,padding:16,marginBottom:16}},
+                React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:14,padding:16,marginBottom:16}},
                   React.createElement("div",{style:{fontWeight:700,fontSize:14,marginBottom:12}},"Dynasty Window"),
                   React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10,marginBottom:12}},
                     React.createElement("div",{style:{textAlign:"center"}},
@@ -5971,7 +5979,7 @@ export default function App(){
                     React.createElement("div",{style:{fontWeight:900,fontSize:20,color:windowColor}},totalVal>=120000?"A+":totalVal>=100000?"A":totalVal>=85000?"A-":totalVal>=70000?"B+":totalVal>=58000?"B":totalVal>=47000?"B-":"C")
                   )
                 ),
-                React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:14,padding:16,marginBottom:16}},
+                React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:14,padding:16,marginBottom:16}},
                   React.createElement("div",{style:{fontWeight:700,fontSize:14,marginBottom:12}},"Positional Strength"),
                   posGrades.map(function(pg){
                     return React.createElement("div",{key:pg.pos,style:{display:"flex",alignItems:"center",gap:10,marginBottom:10,paddingBottom:10,borderBottom:"1px solid "+T.border}},
@@ -5995,17 +6003,17 @@ export default function App(){
               var isInj=p.note&&(/IR|out for season|ACL|torn|surgery|injured reserve/i).test(p.note);
               var statusColor=isInj?T.red:isBye?"#60a5fa":T.green;
               var statusBg=isInj?T.red:isBye?"#60a5fa":T.green;
-              var statusIcon=isInj?"⚠":isBye?"▦":"✓";
+              var statusIcon=isInj?"afdp-icon:warning":isBye?"▦":"✓";
               var statusText=isInj?"Injured":isBye?"Bye Week "+byeWeek:"Healthy";
-              return React.createElement("div",{key:p.name,style:{background:T.bgCard,border:"1px solid "+(isInj?T.red+"33":isBye?"#60a5fa33":T.border),borderRadius:14,padding:16,marginBottom:10,display:"flex",alignItems:"center",gap:14,opacity:isInj?0.7:1}},
+              return React.createElement("div",{key:p.name,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+(isInj?T.red+"33":isBye?"#60a5fa33":T.border),borderRadius:14,padding:16,marginBottom:10,display:"flex",alignItems:"center",gap:14,opacity:isInj?0.7:1}},
                 React.createElement("div",{style:{position:"relative",flexShrink:0}},
                   React.createElement(Avatar,{name:p.name,pos:p.pos,size:52}),
-                  React.createElement("div",{style:{position:"absolute",bottom:-2,right:-2,background:"#1a1a2e",borderRadius:6,padding:"1px 5px",fontSize:9,fontWeight:700,color:T.textSub,border:"1px solid "+T.border}},p.team)
+                  React.createElement("div",{style:{position:"absolute",bottom:-2,right:-2,background:"#142133",borderRadius:6,padding:"1px 5px",fontSize:9,fontWeight:700,color:T.textSub,border:"1px solid "+T.border}},p.team)
                 ),
                 React.createElement("div",{style:{flex:1}},
                   React.createElement("div",{style:{fontWeight:700,fontSize:14,marginBottom:6}},p.name),
                   React.createElement("div",{style:{display:"inline-flex",alignItems:"center",gap:4,background:statusBg+"18",border:"1px solid "+statusBg+"33",borderRadius:20,padding:"3px 10px"}},
-                    React.createElement("span",{style:{color:statusColor,fontSize:11}},statusIcon),
+                    React.createElement("span",{style:{color:statusColor,fontSize:11}},uiGlyph(statusIcon)),
                     React.createElement("span",{style:{color:statusColor,fontWeight:700,fontSize:11}},statusText)
                   )
                 )
@@ -6034,7 +6042,7 @@ export default function App(){
               React.createElement("div",{style:{fontSize:12,color:T.textSub}},hasRealRosters?availablePlayers.length+" players available in your league":"Showing unrostered players by value")
             )
           ),
-          React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:16,marginBottom:12}},
+          React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:16,marginBottom:12}},
             React.createElement("div",{style:{display:"flex",gap:8,marginBottom:10}},
               React.createElement("input",{value:waiverSearch,onChange:function(e){setWaiverSearch(e.target.value);},placeholder:"Search players...",style:Object.assign({},inpS,{flex:1,margin:0})}),
               React.createElement("button",{onClick:function(){if(activeLeague){connectLeague(activeLeague);}else{setWaiverSearch(" ");setTimeout(function(){setWaiverSearch("");},50);}},style:{padding:"10px 14px",borderRadius:10,border:"none",background:"#2563eb",color:"#fff",fontWeight:700,fontSize:12,cursor:"pointer",whiteSpace:"nowrap"}},"↻ Refresh")
@@ -6054,8 +6062,8 @@ export default function App(){
           (function(){
             var gems=availablePlayers.filter(function(p){return (p.age||25)<=25&&(p.tradeVal||0)>=800&&(p.pts||0)>=80&&["QB","RB","WR","TE"].indexOf(p.pos)>=0;}).slice(0,4);
             if(gems.length===0)return null;
-            return React.createElement("div",{style:{background:"linear-gradient(135deg,#1e1040,#0f172a)",border:"1px solid "+T.borderPurple,borderRadius:14,padding:"14px 16px",marginBottom:14}},
-              React.createElement("div",{style:{fontSize:10,fontWeight:800,color:T.gold,letterSpacing:1,marginBottom:10}},"💎 HIDDEN GEMS — YOUNG UPSIDE"),
+            return React.createElement("div",{style:{background:"linear-gradient(135deg,#1b2e48,#0f172a)",border:"1px solid "+T.borderPurple,borderRadius:14,padding:"14px 16px",marginBottom:14}},
+              React.createElement("div",{style:{fontSize:10,fontWeight:800,color:T.gold,letterSpacing:1,marginBottom:10}},uiLabel("diamond","HIDDEN GEMS — YOUNG UPSIDE")),
               React.createElement("div",{style:{display:"flex",flexDirection:"column",gap:8}},
                 gems.map(function(p){
                   var gAg=ageGrade(p.pos,p.age);
@@ -6075,7 +6083,7 @@ export default function App(){
             var wAg=ageGrade(p.pos,p.age);var wAb=dynastyBonus(p.pos,p.age);
             var wCurve=wAb>1?"Rising":wAb>=0.95?"Peak":"Declining";
             var wCurveC=wAb>1?T.green:wAb>=0.95?"#60a5fa":T.red;
-            return React.createElement("div",{key:p.name,style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"12px 14px",marginBottom:8,display:"flex",alignItems:"center",gap:10}},
+            return React.createElement("div",{key:p.name,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12,padding:"12px 14px",marginBottom:8,display:"flex",alignItems:"center",gap:10}},
               React.createElement(Avatar,{name:p.name,pos:p.pos,size:40}),
               React.createElement("div",{style:{flex:1,minWidth:0}},
                 React.createElement("div",{style:{fontWeight:700,fontSize:13}},p.name,p.evidenceKind==="archived projection"&&React.createElement("span",{title:playerEvidenceLabel(p),style:{fontSize:9,fontWeight:600,color:T.textSub,marginLeft:6}},"Archived")),
@@ -6105,13 +6113,13 @@ export default function App(){
           React.createElement("span",{style:{fontSize:28,color:T.purple}},"◎"),
           React.createElement("div",{style:{fontWeight:900,fontSize:30}},"Lineup Optimizer")
         ),
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:16,marginBottom:14}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:16,marginBottom:14}},
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:8,fontWeight:600}},"Select Team"),
           React.createElement("div",{style:{display:"flex",gap:8}},
             React.createElement("select",{value:lineupTeam,onChange:function(e){setLineupTeam(Number(e.target.value));setLineupOptimized(false);},style:{flex:1,background:T.bgInput,color:T.text,border:"1px solid "+T.border,borderRadius:10,padding:"10px 14px",fontSize:13,outline:"none"}},
               activeTeams.map(function(t,i){return React.createElement("option",{key:i,value:i},t.name);})
             ),
-            React.createElement("button",{onClick:function(){setLineupOptimized(true);},style:{padding:"10px 18px",borderRadius:10,border:"none",background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer",display:"flex",alignItems:"center",gap:6}},React.createElement("span",null,"↻")," Optimize")
+            React.createElement("button",{onClick:function(){setLineupOptimized(true);},style:{padding:"10px 18px",borderRadius:10,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer",display:"flex",alignItems:"center",gap:6}},React.createElement("span",null,"↻")," Optimize")
           )
         ),
         lineupOptimized&&(function(){
@@ -6139,7 +6147,7 @@ export default function App(){
           return React.createElement("div",null,
             React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr",gap:10,marginBottom:16}},
               [["Current Value",curVal.toLocaleString(),curPts.toFixed(1)+" pts",T.text,T.border],["Optimal Value",optVal.toLocaleString(),optPts.toFixed(1)+" pts",T.green,T.green+"33"],["Value Gain","+"+(optVal-curVal).toLocaleString(),"+"+(optPts-curPts).toFixed(1)+" pts",T.green,T.green+"33"]].map(function(card){
-                return React.createElement("div",{key:card[0],style:{background:T.bgCard,border:"1px solid "+card[4],borderRadius:14,padding:16}},
+                return React.createElement("div",{key:card[0],style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+card[4],borderRadius:14,padding:16}},
                   React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:4}},card[0]),
                   React.createElement("div",{style:{fontWeight:900,fontSize:28,color:card[3]}},card[1]),
                   React.createElement("div",{style:{fontSize:11,color:T.textSub}},card[2])
@@ -6157,10 +6165,10 @@ export default function App(){
             curSlots.map(function(slot,si){
               var p=slot[1];
               if(!p) return null;
-              return React.createElement("div",{key:si,style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"14px",marginBottom:8,display:"flex",alignItems:"center",gap:12}},
+              return React.createElement("div",{key:si,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12,padding:"14px",marginBottom:8,display:"flex",alignItems:"center",gap:12}},
                 React.createElement("div",{style:{position:"relative",flexShrink:0}},
                   React.createElement(Avatar,{name:p.name,pos:p.pos,size:48}),
-                  React.createElement("div",{style:{position:"absolute",bottom:-2,right:-2,background:"#1a1a2e",borderRadius:4,padding:"1px 4px",fontSize:8,fontWeight:700,color:T.textSub,border:"1px solid "+T.border}},p.team)
+                  React.createElement("div",{style:{position:"absolute",bottom:-2,right:-2,background:"#142133",borderRadius:4,padding:"1px 4px",fontSize:8,fontWeight:700,color:T.textSub,border:"1px solid "+T.border}},p.team)
                 ),
                 React.createElement("div",{style:{flex:1}},
                   React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:2,fontWeight:600}},slot[0]),
@@ -6181,10 +6189,10 @@ export default function App(){
               var p=slot[1];
               var isBetter=curSlots[si]&&p&&curSlots[si][1]&&p.name!==curSlots[si][1].name;
               if(!p) return null;
-              return React.createElement("div",{key:si,style:{background:T.bgCard,border:"1px solid "+(isBetter?T.borderPurple:T.border),borderRadius:12,padding:"14px",marginBottom:8,display:"flex",alignItems:"center",gap:12}},
+              return React.createElement("div",{key:si,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+(isBetter?T.borderPurple:T.border),borderRadius:12,padding:"14px",marginBottom:8,display:"flex",alignItems:"center",gap:12}},
                 React.createElement("div",{style:{position:"relative",flexShrink:0}},
                   React.createElement(Avatar,{name:p.name,pos:p.pos,size:48}),
-                  React.createElement("div",{style:{position:"absolute",bottom:-2,right:-2,background:"#1a1a2e",borderRadius:4,padding:"1px 4px",fontSize:8,fontWeight:700,color:T.textSub,border:"1px solid "+T.border}},p.team)
+                  React.createElement("div",{style:{position:"absolute",bottom:-2,right:-2,background:"#142133",borderRadius:4,padding:"1px 4px",fontSize:8,fontWeight:700,color:T.textSub,border:"1px solid "+T.border}},p.team)
                 ),
                 React.createElement("div",{style:{flex:1}},
                   React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:2}},
@@ -6206,7 +6214,7 @@ export default function App(){
             ),
             bench.map(function(p){
               var bAg=ageGrade(p.pos,p.age);
-              return React.createElement("div",{key:p.name,style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"12px 14px",marginBottom:6,display:"flex",alignItems:"center",gap:10}},
+              return React.createElement("div",{key:p.name,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12,padding:"12px 14px",marginBottom:6,display:"flex",alignItems:"center",gap:10}},
                 React.createElement(Avatar,{name:p.name,pos:p.pos,size:36}),
                 React.createElement("div",{style:{flex:1,minWidth:0}},
                   React.createElement("div",{style:{fontWeight:700,fontSize:13,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},p.name),
@@ -6231,14 +6239,14 @@ export default function App(){
       leagueSubTab==="startsit"&&React.createElement("div",{style:{padding:"16px"}},
         React.createElement("div",{style:{display:"flex",alignItems:"center",gap:12,marginBottom:20}},
           React.createElement("div",{style:{width:44,height:44,borderRadius:12,background:T.purple,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}},
-            React.createElement("span",{style:{fontSize:22,color:"#fff"}},"⚡")
+            React.createElement("span",{style:{fontSize:22,color:"#fff"}},uiIcon("bolt"))
           ),
           React.createElement("div",null,
             React.createElement("div",{style:{fontWeight:900,fontSize:24,color:T.text}},"Start / Sit"),
             React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Weekly lineup decision tool")
           )
         ),
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:16,marginBottom:14}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:16,marginBottom:14}},
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:8,fontWeight:600}},"Scoring Format"),
           React.createElement("div",{style:{display:"flex",gap:8}},
             ["PPR","Half","Standard"].map(function(f){
@@ -6247,11 +6255,11 @@ export default function App(){
           )
         ),
         React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr 40px 1fr",gap:8,alignItems:"start",marginBottom:16}},
-          React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:14}},
+          React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:14}},
             React.createElement("div",{style:{fontSize:11,fontWeight:800,color:T.textSub,letterSpacing:1,marginBottom:10}},"PLAYER 1"),
             React.createElement("div",{style:{position:"relative",marginBottom:sitP1?12:0}},
               React.createElement("input",{value:sitS1,onChange:function(e){setSitS1(e.target.value);setSitP1(null);},placeholder:"Search player...",style:{width:"100%",boxSizing:"border-box",background:T.bgInput,color:T.text,border:"1px solid "+T.border,borderRadius:10,padding:"10px 12px",fontSize:13,outline:"none"}}),
-              sitS1&&!sitP1&&React.createElement("div",{style:{position:"absolute",top:"calc(100% + 4px)",left:0,right:0,zIndex:200,background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:10,overflow:"hidden",boxShadow:"0 8px 24px #0008"}},
+              sitS1&&!sitP1&&React.createElement("div",{style:{position:"absolute",top:"calc(100% + 4px)",left:0,right:0,zIndex:200,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:10,overflow:"hidden",boxShadow:"0 8px 24px #0008"}},
                 rankedPlayers.filter(function(p){return p.name.toLowerCase().includes(sitS1.toLowerCase());}).slice(0,5).map(function(p){
                   return React.createElement("button",{key:p.name,onClick:function(){setSitP1(p);setSitS1(p.name);},style:{display:"flex",alignItems:"center",gap:8,width:"100%",background:"none",border:"none",borderBottom:"1px solid "+T.border,padding:"8px 12px",cursor:"pointer",textAlign:"left"}},
                     React.createElement(Avatar,{name:p.name,pos:p.pos,size:22}),
@@ -6278,11 +6286,11 @@ export default function App(){
           React.createElement("div",{style:{display:"flex",alignItems:"center",justifyContent:"center",height:40,marginTop:40}},
             React.createElement("div",{style:{fontWeight:900,fontSize:13,color:T.textSub}},"VS")
           ),
-          React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:14}},
+          React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:14}},
             React.createElement("div",{style:{fontSize:11,fontWeight:800,color:T.textSub,letterSpacing:1,marginBottom:10}},"PLAYER 2"),
             React.createElement("div",{style:{position:"relative",marginBottom:sitP2?12:0}},
               React.createElement("input",{value:sitS2,onChange:function(e){setSitS2(e.target.value);setSitP2(null);},placeholder:"Search player...",style:{width:"100%",boxSizing:"border-box",background:T.bgInput,color:T.text,border:"1px solid "+T.border,borderRadius:10,padding:"10px 12px",fontSize:13,outline:"none"}}),
-              sitS2&&!sitP2&&React.createElement("div",{style:{position:"absolute",top:"calc(100% + 4px)",left:0,right:0,zIndex:200,background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:10,overflow:"hidden",boxShadow:"0 8px 24px #0008"}},
+              sitS2&&!sitP2&&React.createElement("div",{style:{position:"absolute",top:"calc(100% + 4px)",left:0,right:0,zIndex:200,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:10,overflow:"hidden",boxShadow:"0 8px 24px #0008"}},
                 rankedPlayers.filter(function(p){return p.name.toLowerCase().includes(sitS2.toLowerCase());}).slice(0,5).map(function(p){
                   return React.createElement("button",{key:p.name,onClick:function(){setSitP2(p);setSitS2(p.name);},style:{display:"flex",alignItems:"center",gap:8,width:"100%",background:"none",border:"none",borderBottom:"1px solid "+T.border,padding:"8px 12px",cursor:"pointer",textAlign:"left"}},
                     React.createElement(Avatar,{name:p.name,pos:p.pos,size:22}),
@@ -6363,7 +6371,7 @@ export default function App(){
                 );})
               )
             ),
-            React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:16,marginBottom:14}},
+            React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:16,marginBottom:14}},
               React.createElement("div",{style:{fontWeight:700,fontSize:15,color:T.text,marginBottom:12}},"Comparison"),
               rows.map(function(row){
                 var v1=typeof row[1]==="string"?parseFloat(row[1])||0:Number(row[1]);
@@ -6456,7 +6464,7 @@ export default function App(){
           var t2=activeTeams.find(function(t){return t.name===rivalryTeam2;})||activeTeams[1];
           var winner=t1.totalVal>t2.totalVal?t1:t2;
           return React.createElement("div",null,
-            React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:14,padding:16}},
+            React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:14,padding:16}},
               React.createElement("div",{style:{fontWeight:800,fontSize:16,color:T.purple,marginBottom:10}},"Matchup Analysis"),
               [["Total Value",(t1.totalVal||0).toLocaleString(),(t2.totalVal||0).toLocaleString()],["Playoff Odds",(t1.playoffOdds!=null?t1.playoffOdds+"%":"—"),(t2.playoffOdds!=null?t2.playoffOdds+"%":"—")],["Champ Odds",(t1.champOdds!=null?t1.champOdds+"%":"—"),(t2.champOdds!=null?t2.champOdds+"%":"—")],["Roster Size",(Array.isArray(t1.players)?t1.players.length:t1.players||0),(Array.isArray(t2.players)?t2.players.length:t2.players||0)]].map(function(row){
                 return React.createElement("div",{key:row[0],style:{display:"grid",gridTemplateColumns:"1fr auto 1fr",gap:8,alignItems:"center",marginBottom:8}},
@@ -6470,7 +6478,7 @@ export default function App(){
                 React.createElement("div",{style:{fontWeight:900,fontSize:16,color:T.purple}},winner.name)
               )
             ),
-            (Array.isArray(t1.players)&&Array.isArray(t2.players))&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:16,marginTop:10}},
+            (Array.isArray(t1.players)&&Array.isArray(t2.players))&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:16,marginTop:10}},
               React.createElement("div",{style:{fontWeight:800,fontSize:14,marginBottom:10,color:T.purple}},"Position Breakdown"),
               ["QB","RB","WR","TE"].map(function(pos){
                 var v1=t1.players.filter(function(p){return p.pos===pos;}).reduce(function(s,p){return s+(p.tradeVal||0);},0);
@@ -6502,8 +6510,8 @@ export default function App(){
       leagueSubTab==="recap"&&React.createElement("div",{style:{padding:"16px"}},
         React.createElement("div",{style:{fontWeight:900,fontSize:22,marginBottom:4}},"Weekly Recap"),
         React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:20}},"AI-generated league recap and storylines"),
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"40px 20px",textAlign:"center"}},
-          React.createElement("div",{style:{fontSize:40,marginBottom:12}},"📋"),
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"40px 20px",textAlign:"center"}},
+          React.createElement("div",{style:{fontSize:40,marginBottom:12}},uiIcon("clipboard")),
           React.createElement("div",{style:{fontWeight:800,fontSize:18,color:T.text,marginBottom:8}},"Coming Soon"),
           React.createElement("div",{style:{fontSize:13,color:T.textSub,lineHeight:1.6,maxWidth:300,margin:"0 auto"}},"Weekly recap summaries require matchup scores. This feature will be available during the 2026 regular season.")
         )
@@ -6513,8 +6521,8 @@ export default function App(){
       leagueSubTab==="chat"&&React.createElement("div",{style:{padding:"16px"}},
         React.createElement("div",{style:{fontWeight:900,fontSize:22,marginBottom:4}},"League Chat"),
         React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:20}},"Chat with your leaguemates"),
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"40px 20px",textAlign:"center"}},
-          React.createElement("div",{style:{fontSize:40,marginBottom:12}},"💬"),
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"40px 20px",textAlign:"center"}},
+          React.createElement("div",{style:{fontSize:40,marginBottom:12}},uiIcon("chat")),
           React.createElement("div",{style:{fontWeight:800,fontSize:18,color:T.text,marginBottom:8}},"Coming Soon"),
           React.createElement("div",{style:{fontSize:13,color:T.textSub,lineHeight:1.6,maxWidth:300,margin:"0 auto"}},"In-app league chat is in development. For now, coordinate with your leaguemates directly on Sleeper, Discord, or GroupMe.")
         )
@@ -6545,7 +6553,7 @@ export default function App(){
             ),
             section[1].map(function(p){
               var ag=ageGrade(p.pos,p.age);
-              return React.createElement("div",{key:p.name,onClick:function(){addToTrade(p);},style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"12px 14px",marginBottom:8,display:"flex",alignItems:"center",gap:10,cursor:"pointer"}},
+              return React.createElement("div",{key:p.name,onClick:function(){addToTrade(p);},style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12,padding:"12px 14px",marginBottom:8,display:"flex",alignItems:"center",gap:10,cursor:"pointer"}},
                 React.createElement(Avatar,{name:p.name,pos:p.pos,size:32}),
                 React.createElement(PBadge,{pos:p.pos,rank:p.posRank}),
                 React.createElement("div",{style:{flex:1}},
@@ -6576,23 +6584,23 @@ export default function App(){
           ),
           React.createElement("button",{onClick:loadLeagueTrades,style:{padding:"9px 18px",borderRadius:10,border:"none",background:T.purple,color:"#fff",fontWeight:700,fontSize:12,cursor:"pointer"}},"Load Trades")
         ),
-        !activeLeague&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"40px 20px",textAlign:"center"}},
-          React.createElement("div",{style:{fontSize:36,marginBottom:10}},"🔗"),
+        !activeLeague&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"40px 20px",textAlign:"center"}},
+          React.createElement("div",{style:{fontSize:36,marginBottom:10}},uiIcon("link")),
           React.createElement("div",{style:{fontWeight:700,fontSize:16,marginBottom:6}},"No League Connected"),
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:16}},"Import your Sleeper league to see trade history"),
           React.createElement("button",{onClick:function(){setLeagueSubTab("leagimport");},style:{padding:"10px 20px",borderRadius:10,border:"none",background:T.purple,color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},"Import League")
         ),
-        activeLeague&&activeLeague.league_id.startsWith("espn_")&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"32px 20px",textAlign:"center"}},
+        activeLeague&&activeLeague.league_id.startsWith("espn_")&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"32px 20px",textAlign:"center"}},
           React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Trade history is only available for Sleeper leagues.")
         ),
         activeLeague&&!activeLeague.league_id.startsWith("espn_")&&activeLeague.league_id!=="manual"&&React.createElement("div",null,
           leagueTradesLoading&&React.createElement("div",{style:{textAlign:"center",padding:"32px",color:T.textSub}},"Loading trades..."),
-          !leagueTradesLoading&&leagueTrades===null&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"40px 20px",textAlign:"center"}},
-            React.createElement("div",{style:{fontSize:36,marginBottom:10}},"📋"),
+          !leagueTradesLoading&&leagueTrades===null&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"40px 20px",textAlign:"center"}},
+            React.createElement("div",{style:{fontSize:36,marginBottom:10}},uiIcon("clipboard")),
             React.createElement("div",{style:{fontSize:13,color:T.textSub}},"Press \"Load Trades\" to fetch this season's trade log")
           ),
-          !leagueTradesLoading&&leagueTrades!==null&&leagueTrades.length===0&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"40px 20px",textAlign:"center"}},
-            React.createElement("div",{style:{fontSize:36,marginBottom:10}},"🤝"),
+          !leagueTradesLoading&&leagueTrades!==null&&leagueTrades.length===0&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"40px 20px",textAlign:"center"}},
+            React.createElement("div",{style:{fontSize:36,marginBottom:10}},uiIcon("users")),
             React.createElement("div",{style:{fontWeight:700,fontSize:15,marginBottom:6}},"No Trades Yet"),
             React.createElement("div",{style:{fontSize:12,color:T.textSub}},"No completed trades found for this league")
           ),
@@ -6619,7 +6627,7 @@ export default function App(){
               var tvPct=Math.abs(tvDiff)/tvMax*100;
               var tvBadge=tvPct<8?"Fair":tvDiff>0?(teamName(rosterIds[1])+" wins"):(teamName(rosterIds[0])+" wins");
               var tvColor=tvPct<8?T.green:tvDiff>0?T.gold:T.purpleLight;
-              return React.createElement("div",{key:tx.transaction_id||idx,style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"14px",marginBottom:10}},
+              return React.createElement("div",{key:tx.transaction_id||idx,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12,padding:"14px",marginBottom:10}},
                 React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}},
                   React.createElement("div",{style:{fontWeight:700,fontSize:12,color:T.purple}},"Trade #"+(leagueTrades.length-idx)),
                   React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8}},
@@ -6688,21 +6696,21 @@ export default function App(){
                 var text=rankedPlayers.filter(function(p){return ["QB","RB","WR","TE"].indexOf(p.pos)>=0;}).slice(0,100).concat(rankedPlayers.filter(function(p){return ["QB","RB","WR","TE"].indexOf(p.pos)>=0;}).slice(0,100)).map(function(p,i){return (i+1)+","+p.name+","+p.pos+","+p.team+","+(p.tradeVal||0)+","+(p.auction||1);}).join("\n");
                 var blob=new Blob(["Rank,Name,Pos,Team,Value,AuctionVal\n"+text],{type:"text/csv"});
                 var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="fdp-draft-values.csv";a.click();
-              },style:{padding:"6px 12px",borderRadius:8,border:"1px solid "+T.border,background:T.bgCard,color:T.text,fontWeight:700,fontSize:11,cursor:"pointer"}},"CSV"),
+              },style:{padding:"6px 12px",borderRadius:8,border:"1px solid "+T.border,background:"var(--afdp-card-gradient, "+T.bgCard+")",color:T.text,fontWeight:700,fontSize:11,cursor:"pointer"}},"CSV"),
               React.createElement("button",{onClick:function(){if(window.confirm("Reset all draft data?"))setAuctionNoms([]);},style:{fontSize:11,color:T.red,background:"none",border:"none",cursor:"pointer",fontWeight:700}},"Reset")
             )
           ),
           // Settings row
           React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:12}},
-            React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:10,padding:"10px 12px"}},
+            React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:10,padding:"10px 12px"}},
               React.createElement("div",{style:{fontSize:9,color:T.textSub,fontWeight:700,marginBottom:4}},"BUDGET ($)"),
               React.createElement("input",{type:"number",value:auctionBudget===""?"":auctionBudget,min:1,onChange:function(e){setAuctionBudget(e.target.value===""?"":+e.target.value);},onBlur:function(){setAuctionBudget(function(v){return Math.max(1,+v||1);});},style:{background:"transparent",color:T.text,border:"none",fontSize:20,fontWeight:900,width:"100%",outline:"none"}})
             ),
-            React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:10,padding:"10px 12px"}},
+            React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:10,padding:"10px 12px"}},
               React.createElement("div",{style:{fontSize:9,color:T.textSub,fontWeight:700,marginBottom:4}},"ROSTER SLOTS"),
               React.createElement("input",{type:"number",value:auctionTeams===""?"":auctionTeams,min:1,onChange:function(e){setAuctionTeams(e.target.value===""?"":+e.target.value);},onBlur:function(){setAuctionTeams(function(v){return Math.max(1,+v||1);});},style:{background:"transparent",color:T.text,border:"none",fontSize:20,fontWeight:900,width:"100%",outline:"none"}})
             ),
-            React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:10,padding:"10px 12px"}},
+            React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:10,padding:"10px 12px"}},
               React.createElement("div",{style:{fontSize:9,color:T.textSub,fontWeight:700,marginBottom:4}},"LEAGUE TEAMS"),
               React.createElement("input",{type:"number",value:draftLeagueSize===""?"":draftLeagueSize,min:1,max:32,onChange:function(e){setDraftLeagueSize(e.target.value===""?"":+e.target.value);},onBlur:function(){setDraftLeagueSize(function(v){return Math.max(1,Math.min(32,+v||1));});},style:{background:"transparent",color:T.text,border:"none",fontSize:20,fontWeight:900,width:"100%",outline:"none"}})
             )
@@ -6720,7 +6728,7 @@ export default function App(){
               [["Spent","$"+spent,T.red],["Left","$"+remaining,remaining<20?T.red:T.green],["Max Bid","$"+Math.max(1,maxBid),T.gold],["Slots Left",slotsLeft+"/"+rosterSize,T.textSub]].map(function(s){
                 return React.createElement("div",{key:s[0],style:{textAlign:"center"}},
                   React.createElement("div",{style:{fontSize:8,color:T.textDim,fontWeight:700,letterSpacing:0.5,marginBottom:2}},s[0]),
-                  React.createElement("div",{style:{fontWeight:900,fontSize:16,color:s[2]}},s[1])
+                  React.createElement("div",{style:{fontWeight:900,fontSize:16,color:s[2]}},uiGlyph(s[1]))
                 );
               })
             )
@@ -6734,7 +6742,7 @@ export default function App(){
             React.createElement("div",{style:{fontSize:11,fontWeight:800,color:T.purple}},auctionNoms.length+" picks")
           ),
           // Best Available quick-pick bar
-          React.createElement("div",{style:{background:"linear-gradient(135deg,#1e1040,#0f172a)",border:"1px solid "+T.borderPurple,borderRadius:14,padding:"12px 14px",marginBottom:12}},
+          React.createElement("div",{style:{background:"linear-gradient(135deg,#1b2e48,#0f172a)",border:"1px solid "+T.borderPurple,borderRadius:14,padding:"12px 14px",marginBottom:12}},
             React.createElement("div",{style:{fontSize:10,fontWeight:800,color:T.purpleLight,letterSpacing:1,marginBottom:8}},"BEST AVAILABLE"),
             React.createElement("div",{style:{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(70px, 1fr))",gap:6}},
               ["QB","RB","WR","TE"].map(function(pos){
@@ -6751,9 +6759,9 @@ export default function App(){
             )
           ),
           // Draft Advisor
-          myNoms.length>0&&needs.length>0&&slotsLeft>0&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:14,padding:"12px 14px",marginBottom:12}},
+          myNoms.length>0&&needs.length>0&&slotsLeft>0&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:14,padding:"12px 14px",marginBottom:12}},
             React.createElement("div",{style:{display:"flex",alignItems:"center",gap:6,marginBottom:8}},
-              React.createElement("span",{style:{fontSize:16}},"\uD83C\uDFAF"),
+              React.createElement("span",{style:{fontSize:16}},uiIcon("target")),
               React.createElement("div",null,
                 React.createElement("div",{style:{fontSize:11,fontWeight:800,color:T.purpleLight,letterSpacing:0.5}},"DRAFT ADVISOR"),
                 React.createElement("div",{style:{fontSize:9,color:T.textDim}},"$"+remaining+" left \u00B7 "+slotsLeft+" slots \u00B7 ~$"+avgPerSlot+"/pick")
@@ -6816,11 +6824,11 @@ export default function App(){
             React.createElement("div",{style:{fontSize:11,color:T.textSub,marginTop:4}},"You drafted "+mySlots+" players for $"+spent)
           ),
           // Add nomination
-          React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:12,padding:"14px",marginBottom:12}},
+          React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:12,padding:"14px",marginBottom:12}},
             React.createElement("div",{style:{fontWeight:700,fontSize:13,marginBottom:8}},"Log Winning Bid"),
             React.createElement("div",{style:{position:"relative",marginBottom:8}},
               React.createElement("input",{value:auctionSearch,onChange:function(e){setAuctionSearch(e.target.value);setAuctionBidPlayer(null);},placeholder:"Search player...",style:Object.assign({},inpS)}),
-              auctionSearch&&!auctionBidPlayer&&React.createElement("div",{style:{position:"absolute",top:"100%",left:0,right:0,background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:10,zIndex:50,maxHeight:200,overflowY:"auto",marginTop:2}},
+              auctionSearch&&!auctionBidPlayer&&React.createElement("div",{style:{position:"absolute",top:"100%",left:0,right:0,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:10,zIndex:50,maxHeight:200,overflowY:"auto",marginTop:2}},
                 rankedPlayers.filter(function(p){return p.name.toLowerCase().includes(auctionSearch.toLowerCase())&&!soldNames.has(p.name);}).slice(0,8).map(function(p){
                   return React.createElement("div",{key:p.name,onClick:function(){setAuctionBidPlayer(p);setAuctionSearch(p.name);},style:{padding:"9px 12px",cursor:"pointer",borderBottom:"1px solid "+T.border,display:"flex",alignItems:"center",gap:8}},
                     React.createElement(PBadge,{pos:p.pos}),
@@ -6872,7 +6880,7 @@ export default function App(){
               bestAvail.length===0?React.createElement("div",{style:{textAlign:"center",padding:"20px",color:T.textSub,fontSize:13}},"All players rostered"):
               bestAvail.map(function(p,i){
                 var fdpVal=p.auction||1;
-                return React.createElement("div",{key:p.name,style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:10,padding:"9px 12px",marginBottom:5,display:"flex",alignItems:"center",gap:10,cursor:"pointer"},onClick:function(){setAuctionBidPlayer(p);setAuctionSearch(p.name);setAuctionView("board");}},
+                return React.createElement("div",{key:p.name,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:10,padding:"9px 12px",marginBottom:5,display:"flex",alignItems:"center",gap:10,cursor:"pointer"},onClick:function(){setAuctionBidPlayer(p);setAuctionSearch(p.name);setAuctionView("board");}},
                   React.createElement("div",{style:{fontSize:11,color:T.textDim,fontWeight:700,width:20,textAlign:"right"}},i+1),
                   React.createElement(Avatar,{name:p.name,pos:p.pos,size:32}),
                   React.createElement("div",{style:{flex:1}},
@@ -6914,7 +6922,7 @@ export default function App(){
                     }
                     var body=lines.join("\n");
                     window.location.href="mailto:?subject="+encodeURIComponent("Auction Draft Results — Fantasy Draft Pros")+"&body="+encodeURIComponent(body);
-                  },style:{padding:"6px 12px",borderRadius:8,border:"1px solid "+T.border,background:T.bgCard,color:T.text,fontWeight:700,fontSize:11,cursor:"pointer"}},"✉ Email"),
+                  },style:{padding:"6px 12px",borderRadius:8,border:"1px solid "+T.border,background:"var(--afdp-card-gradient, "+T.bgCard+")",color:T.text,fontWeight:700,fontSize:11,cursor:"pointer"}},uiLabel("mail","Email")),
                   React.createElement("button",{onClick:function(){
                     var myTeam=auctionNoms.filter(function(n){return n.mine;});
                     var others=auctionNoms.filter(function(n){return !n.mine;});
@@ -6930,13 +6938,13 @@ export default function App(){
                     }
                     others.slice().sort(function(a,b){return b.price-a.price;}).forEach(function(n){lines.push(n.pos+" "+n.name+" $"+n.price);});
                     navigator.clipboard&&navigator.clipboard.writeText(lines.join("\n"));
-                  },style:{padding:"6px 12px",borderRadius:8,border:"1px solid "+T.border,background:T.bgCard,color:T.text,fontWeight:700,fontSize:11,cursor:"pointer"}},"Copy")
+                  },style:{padding:"6px 12px",borderRadius:8,border:"1px solid "+T.border,background:"var(--afdp-card-gradient, "+T.bgCard+")",color:T.text,fontWeight:700,fontSize:11,cursor:"pointer"}},"Copy")
                 )
               ),
               auctionNoms.map(function(nom){
                 var diff=nom.fdpVal?nom.price-nom.fdpVal:null;
                 var badge=diff===null?null:diff<=-5?["STEAL",T.green]:diff>=5?["OVERPAY",T.red]:["FAIR",T.gold];
-                return React.createElement("div",{key:nom.id,style:{background:T.bgCard,border:"1px solid "+(nom.mine?T.borderPurple:T.border),borderRadius:10,padding:"9px 12px",marginBottom:5,display:"flex",alignItems:"center",gap:8}},
+                return React.createElement("div",{key:nom.id,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+(nom.mine?T.borderPurple:T.border),borderRadius:10,padding:"9px 12px",marginBottom:5,display:"flex",alignItems:"center",gap:8}},
                   React.createElement(PBadge,{pos:nom.pos}),
                   React.createElement("div",{style:{flex:1}},
                     React.createElement("div",{style:{fontWeight:700,fontSize:13,display:"flex",alignItems:"center",gap:6}},
@@ -6951,16 +6959,16 @@ export default function App(){
                 );
               })
             ),
-            auctionNoms.length===0&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"32px 20px",textAlign:"center"}},
-              React.createElement("div",{style:{fontSize:32,marginBottom:8}},"🏷"),
+            auctionNoms.length===0&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12,padding:"32px 20px",textAlign:"center"}},
+              React.createElement("div",{style:{fontSize:32,marginBottom:8}},uiIcon("tag")),
               React.createElement("div",{style:{fontWeight:700,fontSize:14,marginBottom:4}},"No bids logged yet"),
               React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Search a player, enter final price, and tap Add")
             )
           ),
           // MY ROSTER VIEW
           auctionView==="myroster"&&React.createElement("div",null,
-            myNoms.length===0?React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"32px 20px",textAlign:"center"}},
-              React.createElement("div",{style:{fontSize:32,marginBottom:8}},"👤"),
+            myNoms.length===0?React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12,padding:"32px 20px",textAlign:"center"}},
+              React.createElement("div",{style:{fontSize:32,marginBottom:8}},uiIcon("user")),
               React.createElement("div",{style:{fontWeight:700,fontSize:14,marginBottom:4}},"Your roster is empty"),
               React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Check \"Mine\" when adding bids to track your roster")
             ):React.createElement("div",null,
@@ -6968,14 +6976,14 @@ export default function App(){
                 [["Players",myNoms.length],["Spent","$"+spent],["Avg/Player","$"+Math.round(spent/(myNoms.length||1))]].map(function(s){
                   return React.createElement("div",{key:s[0],style:{textAlign:"center"}},
                     React.createElement("div",{style:{fontSize:9,color:T.textDim,fontWeight:700,marginBottom:2}},s[0]),
-                    React.createElement("div",{style:{fontWeight:900,fontSize:16,color:T.purple}},s[1])
+                    React.createElement("div",{style:{fontWeight:900,fontSize:16,color:T.purple}},uiGlyph(s[1]))
                   );
                 })
               ),
               myNoms.slice().sort(function(a,b){return (b.fdpVal||0)-(a.fdpVal||0);}).map(function(nom){
                 var diff=nom.fdpVal?nom.price-nom.fdpVal:null;
                 var badge=diff===null?null:diff<=-5?["STEAL",T.green]:diff>=5?["OVERPAY",T.red]:["FAIR",T.gold];
-                return React.createElement("div",{key:nom.id,style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:10,padding:"10px 12px",marginBottom:6,display:"flex",alignItems:"center",gap:10}},
+                return React.createElement("div",{key:nom.id,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:10,padding:"10px 12px",marginBottom:6,display:"flex",alignItems:"center",gap:10}},
                   React.createElement(Avatar,{name:nom.name,pos:nom.pos,size:36}),
                   React.createElement("div",{style:{flex:1}},
                     React.createElement("div",{style:{fontWeight:700,fontSize:13}},nom.name),
@@ -7008,7 +7016,7 @@ export default function App(){
           })
         ),
         // SLEEPER
-        importPlatform==="sleeper"&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:16,padding:20}},
+        importPlatform==="sleeper"&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:16,padding:20}},
           React.createElement("div",{style:{display:"flex",gap:8,marginBottom:12}},
             React.createElement("input",{value:leagueImportUser,onChange:function(e){setLeagueImportUser(e.target.value);},placeholder:"Sleeper username, league ID or URL",style:Object.assign({},inpS,{flex:1})}),
             React.createElement("button",{onClick:doLeagueImport,style:{padding:"10px 18px",borderRadius:12,border:"none",background:T.purple,color:"#fff",fontWeight:700,fontSize:12,cursor:"pointer"}},"Search")
@@ -7039,7 +7047,7 @@ export default function App(){
           )
         ),
         // ESPN
-        importPlatform==="espn"&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:16,padding:20}},
+        importPlatform==="espn"&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:16,padding:20}},
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:12}},"Enter your ESPN Fantasy league ID (found in the URL: /leagues/{id})"),
           React.createElement("div",{style:{display:"flex",gap:8,marginBottom:12}},
             React.createElement("input",{value:espnLeagueId,onChange:function(e){setEspnLeagueId(e.target.value);},placeholder:"League ID",style:Object.assign({},inpS,{flex:1})}),
@@ -7061,9 +7069,9 @@ export default function App(){
           )
         ),
         // Yahoo import
-        importPlatform==="yahoo"&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:20}},
+        importPlatform==="yahoo"&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,padding:20}},
           React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:12}},
-            React.createElement("span",{style:{fontSize:24}},"🏈"),
+            React.createElement("span",{style:{fontSize:24}},uiIcon("football")),
             React.createElement("div",{style:{fontWeight:800,fontSize:16}},"Yahoo Fantasy Import")
           ),
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:12,lineHeight:1.6}},"Yahoo requires sign-in through their app. Follow these steps to copy your roster:"),
@@ -7081,14 +7089,14 @@ export default function App(){
           React.createElement("button",{onClick:function(){doManualImport("My Yahoo League",manualRosterText);},style:{width:"100%",padding:"11px",borderRadius:12,border:"none",background:"#6001D2",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},"Import Yahoo Roster")
         ),
         // NFL.com / Fleaflicker / MFL — Coming Soon
-        (importPlatform==="nfl"||importPlatform==="fleaflicker"||importPlatform==="mfl")&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:24,textAlign:"center"}},
-          React.createElement("div",{style:{fontSize:28,marginBottom:8}},"🔜"),
+        (importPlatform==="nfl"||importPlatform==="fleaflicker"||importPlatform==="mfl")&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,padding:24,textAlign:"center"}},
+          React.createElement("div",{style:{fontSize:28,marginBottom:8}},uiIcon("forward")),
           React.createElement("div",{style:{fontWeight:800,fontSize:16,marginBottom:6}},{nfl:"NFL.com Fantasy",fleaflicker:"Fleaflicker",mfl:"MyFantasyLeague"}[importPlatform as string]+" — Coming Soon"),
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:14,lineHeight:1.6}},"This platform requires OAuth authentication. Full integration is in development."),
           React.createElement("button",{onClick:function(){setImportPlatform("manual");},style:{padding:"10px 20px",borderRadius:12,border:"none",background:T.purple,color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},"Use Manual Import Instead")
         ),
         // Manual
-        importPlatform==="manual"&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:16,padding:20}},
+        importPlatform==="manual"&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:16,padding:20}},
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:12,lineHeight:1.6}},"Paste your roster below. Use '## Team Name' to separate multiple teams, then one player per line."),
           React.createElement("div",{style:{background:T.bgInput,borderRadius:10,padding:"10px 12px",marginBottom:8,fontSize:11,color:T.textSub,fontFamily:"monospace",lineHeight:1.7}},"## My Team",React.createElement("br",null),"Patrick Mahomes",React.createElement("br",null),"Ja'Marr Chase",React.createElement("br",null),"## Opponent",React.createElement("br",null),"Josh Allen"),
           React.createElement("textarea",{value:manualRosterText,onChange:function(e){setManualRosterText(e.target.value);},placeholder:"## Team Name\nPlayer Name\nPlayer Name\n\n## Team 2\nPlayer Name",rows:10,style:Object.assign({},inpS,{fontFamily:"monospace",fontSize:12,lineHeight:1.6,resize:"vertical",marginBottom:8})}),
@@ -7109,14 +7117,14 @@ export default function App(){
       React.createElement("header",{className:"afdp-section-header"},React.createElement("h1",null,"Player research"),React.createElement("p",null,"Rankings, player values, market insights and football news.")),
 
       React.createElement("div",{style:{position:"relative",borderBottom:"1px solid "+T.border},className:"afdp-section-navigation"},
-        isDesktop&&React.createElement("button",{onClick:function(){rankingTabsRef.current&&rankingTabsRef.current.scrollBy({left:-200,behavior:"smooth"});},style:{position:"absolute",left:0,top:"50%",transform:"translateY(-50%)",zIndex:2,background:T.bgCard,border:"1px solid "+T.border,borderRadius:"50%",width:28,height:28,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",color:T.text,fontSize:14,padding:0}},"‹"),
+        isDesktop&&React.createElement("button",{onClick:function(){rankingTabsRef.current&&rankingTabsRef.current.scrollBy({left:-200,behavior:"smooth"});},style:{position:"absolute",left:0,top:"50%",transform:"translateY(-50%)",zIndex:2,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:"50%",width:28,height:28,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",color:T.text,fontSize:14,padding:0}},"‹"),
         React.createElement("div",{ref:rankingTabsRef,style:{display:"flex",gap:6,overflowX:"auto",padding:isDesktop?"10px 36px":"10px 12px",scrollbarWidth:"none",WebkitOverflowScrolling:"touch"},className:"afdp-section-tabs","aria-label":"Player research tools"},
-          [["news","📰 Dynasty News"],["playervalues","$ Player Values"],["allrankings","All Rankings"],["qbs","QBs"],["rbs","RBs"],["wrs","WRs"],["tes","TEs"],["idp","IDP"],["rookie","Rookie Picks"],["mockdraft","Mock Draft"],["startup","Startup Draft"],["rosterbuilder","Roster Builder"],["h2h","H2H Matchup"],["tradefinder","Trade Finder"],["vegas","Vegas Lines"],["trending","Trending"],["market","Market"],["valuetrends","Value Trends"],["pickcalc","Pick Calculator"],["watchlist","Watchlist"],["keeper","Keeper Calc"],["compare","Compare"],["history","Trade History"]].map(function(st){
+          [["news","Dynasty News"],["playervalues","$ Player Values"],["allrankings","All Rankings"],["qbs","QBs"],["rbs","RBs"],["wrs","WRs"],["tes","TEs"],["idp","IDP"],["rookie","Rookie Picks"],["mockdraft","Mock Draft"],["startup","Startup Draft"],["rosterbuilder","Roster Builder"],["h2h","H2H Matchup"],["tradefinder","Trade Finder"],["vegas","Vegas Lines"],["trending","Trending"],["market","Market"],["valuetrends","Value Trends"],["pickcalc","Pick Calculator"],["watchlist","Watchlist"],["keeper","Keeper Calc"],["compare","Compare"],["history","Trade History"]].map(function(st){
             var active=rankSubTab===st[0];
             return React.createElement("button",{key:st[0],onClick:function(){setRankSubTab(st[0]);},"aria-pressed":active,style:{padding:"7px 14px",borderRadius:20,border:"1px solid "+(active?T.purple:T.border),background:active?T.purple:"transparent",color:active?"#fff":T.textSub,fontWeight:700,fontSize:12,cursor:"pointer",whiteSpace:"nowrap",flexShrink:0}},st[1]);
           })
         ),
-        isDesktop&&React.createElement("button",{onClick:function(){rankingTabsRef.current&&rankingTabsRef.current.scrollBy({left:200,behavior:"smooth"});},style:{position:"absolute",right:0,top:"50%",transform:"translateY(-50%)",zIndex:2,background:T.bgCard,border:"1px solid "+T.border,borderRadius:"50%",width:28,height:28,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",color:T.text,fontSize:14,padding:0}},"›")
+        isDesktop&&React.createElement("button",{onClick:function(){rankingTabsRef.current&&rankingTabsRef.current.scrollBy({left:200,behavior:"smooth"});},style:{position:"absolute",right:0,top:"50%",transform:"translateY(-50%)",zIndex:2,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:"50%",width:28,height:28,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",color:T.text,fontSize:14,padding:0}},"›")
       ),
       // PLAYER VALUES — FDP Value table
       rankSubTab==="playervalues"&&React.createElement("div",{style:{paddingBottom:16}},
@@ -7138,7 +7146,7 @@ export default function App(){
           ),
           React.createElement("input",{value:pvSearch,onChange:function(e){setPvSearch(e.target.value);},placeholder:"Search players...",style:Object.assign({},inpS,{marginTop:8})})
         ),
-        pvPos==="All"&&!pvSearch&&React.createElement("div",{style:{margin:"12px 16px 0",background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:12,padding:"12px 14px"}},
+        pvPos==="All"&&!pvSearch&&React.createElement("div",{style:{margin:"12px 16px 0",background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:12,padding:"12px 14px"}},
           React.createElement("div",{style:{fontSize:10,fontWeight:800,color:T.textSub,letterSpacing:1,marginBottom:8}},"POSITIONAL SCARCITY — VALUE DROPOFF"),
           React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr 1fr",gap:6}},
             ["QB","RB","WR","TE"].map(function(pos){
@@ -7181,7 +7189,7 @@ export default function App(){
             return React.createElement("div",{key:p.name,onClick:function(){addToTrade(p);},style:{display:"grid",gridTemplateColumns:"44px 1fr 96px",padding:"10px 16px",borderBottom:"1px solid "+T.border,alignItems:"center",gap:4,cursor:"pointer"}},
               React.createElement("div",{style:{position:"relative"}},
                 React.createElement(Avatar,{name:p.name,pos:p.pos,size:34}),
-                React.createElement("div",{style:{position:"absolute",top:-3,left:-3,background:T.bgCard,border:"1px solid "+T.border,borderRadius:4,padding:"0 3px",fontSize:8,fontWeight:800,color:T.textDim}},idx+1)
+                React.createElement("div",{style:{position:"absolute",top:-3,left:-3,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:4,padding:"0 3px",fontSize:8,fontWeight:800,color:T.textDim}},idx+1)
               ),
               React.createElement("div",null,
                 React.createElement("a",{href:"/players/"+playerSlug(p.name)+"/",onClick:function(e:any){e.preventDefault();e.stopPropagation();var fp=findPlayerBySlug(playerSlug(p.name));if(fp){setPlayerPage(fp);window.history.pushState({},"","/players/"+playerSlug(p.name)+"/");document.title=fp.name+" Dynasty Value | Fantasy Draft Pros";window.scrollTo(0,0);}},style:{fontWeight:700,fontSize:14,color:T.text,marginBottom:3,textDecoration:"none",display:"block"}},p.name),
@@ -7207,7 +7215,7 @@ export default function App(){
         !isPro&&React.createElement("div",{style:{background:T.purpleDim,border:"1px solid "+T.purple+"44",borderRadius:14,padding:"16px",textAlign:"center",margin:"16px"}},
           React.createElement("div",{style:{fontWeight:700,fontSize:14,color:T.purpleLight,marginBottom:6}},"Unlock Full Rankings"),
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:12}},"See all 600+ players with Pro"),
-          React.createElement("button",{onClick:function(){handleCheckout("pro","monthly");},style:{padding:"10px 24px",borderRadius:12,border:"none",background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},user?"Upgrade to Pro →":"Start Free Trial")
+          React.createElement("button",{onClick:function(){handleCheckout("pro","monthly");},style:{padding:"10px 24px",borderRadius:12,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},user?"Upgrade to Pro →":"Start Free Trial")
         )
       ),
 
@@ -7286,7 +7294,7 @@ export default function App(){
               ),
               React.createElement("div",{style:{display:"flex",gap:4,alignItems:"center"}},
                 React.createElement("button",{onClick:function(e){e.stopPropagation();var pName=p.name;var pVal=p.tradeVal;setWatchlist(function(w){var has=w.indexOf(pName)!==-1;var n=has?w.filter(function(x){return x!==pName;}):w.concat([pName]);try{localStorage.setItem('fdp_wl_v1',JSON.stringify(n));}catch(e){}return n;});if(!isWatched){setWatchlistSnapshots(function(s){var n=Object.assign({},s);if(!(pName in n)){n[pName]=pVal;try{localStorage.setItem('fdp_wls_v1',JSON.stringify(n));}catch(e){}}return n;});}},style:{background:"none",border:"none",cursor:"pointer",color:isWatched?T.gold:T.textDim,fontSize:16,padding:0,lineHeight:1}},isWatched?"★":"☆"),
-                React.createElement("button",{onClick:function(e){e.stopPropagation();var pName=p.name;setTradeBlock(function(tb){var has=tb.indexOf(pName)!==-1;var n=has?tb.filter(function(x){return x!==pName;}):tb.concat([pName]);try{localStorage.setItem('fdp_tb_v1',JSON.stringify(n));}catch(e){}return n;});},style:{background:"none",border:"none",cursor:"pointer",color:isOnBlock?"#f97316":T.textDim,fontSize:13,padding:0,lineHeight:1}},isOnBlock?"🔄":"↔")
+                React.createElement("button",{onClick:function(e){e.stopPropagation();var pName=p.name;setTradeBlock(function(tb){var has=tb.indexOf(pName)!==-1;var n=has?tb.filter(function(x){return x!==pName;}):tb.concat([pName]);try{localStorage.setItem('fdp_tb_v1',JSON.stringify(n));}catch(e){}return n;});},style:{background:"none",border:"none",cursor:"pointer",color:isOnBlock?"#f97316":T.textDim,fontSize:13,padding:0,lineHeight:1}},isOnBlock?uiIcon("refresh"):"↔")
               )
             );
           });
@@ -7295,7 +7303,7 @@ export default function App(){
         !isPro&&React.createElement("div",{style:{background:T.purpleDim,border:"1px solid "+T.purple+"44",borderRadius:14,padding:"16px",textAlign:"center",margin:"16px"}},
           React.createElement("div",{style:{fontWeight:700,fontSize:14,color:T.purpleLight,marginBottom:6}},"Unlock Full Rankings"),
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:12}},"See all 600+ players with Pro"),
-          React.createElement("button",{onClick:function(){handleCheckout("pro","monthly");},style:{padding:"10px 24px",borderRadius:12,border:"none",background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},user?"Upgrade to Pro →":"Start Free Trial")
+          React.createElement("button",{onClick:function(){handleCheckout("pro","monthly");},style:{padding:"10px 24px",borderRadius:12,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},user?"Upgrade to Pro →":"Start Free Trial")
         )
       ),
 
@@ -7309,7 +7317,7 @@ export default function App(){
         rankedPlayers.filter(function(p){return p.pos===rankIdpPos;}).map(function(p,i){
           var idpAg=ageGrade(p.pos,p.age);
           var idpTier=tierLabel(p.posRank||99,p.pos);
-          return React.createElement("div",{key:p.name,onClick:function(){addToTrade(p);},style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"12px 14px",marginBottom:6,display:"flex",alignItems:"center",gap:10,cursor:"pointer"}},
+          return React.createElement("div",{key:p.name,onClick:function(){addToTrade(p);},style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12,padding:"12px 14px",marginBottom:6,display:"flex",alignItems:"center",gap:10,cursor:"pointer"}},
             React.createElement("div",{style:{fontWeight:800,fontSize:12,color:p.posRank<=3?(POS_COLORS[rankIdpPos]||T.gold):T.textDim,width:24,flexShrink:0,textAlign:"center"}},p.posRank),
             React.createElement(Avatar,{name:p.name,pos:p.pos,size:36}),
             React.createElement("div",{style:{flex:1,minWidth:0}},
@@ -7394,7 +7402,7 @@ export default function App(){
               ),
               React.createElement("div",{style:{display:"flex",gap:8,flexWrap:"wrap"}},
                 ["QB","RB","WR","TE"].filter(function(pos){return posBrkdn[pos];}).map(function(pos){
-                  return React.createElement("div",{key:pos,style:{background:T.bgCard,borderRadius:8,padding:"4px 10px",display:"flex",alignItems:"center",gap:6}},
+                  return React.createElement("div",{key:pos,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",borderRadius:8,padding:"4px 10px",display:"flex",alignItems:"center",gap:6}},
                     React.createElement(PBadge,{pos:pos}),
                     React.createElement("span",{style:{fontWeight:800,fontSize:12,color:T.text}},posBrkdn[pos]),
                     React.createElement("span",{style:{fontSize:9,color:T.textDim}},(posValBrkdn[pos]||0).toLocaleString())
@@ -7412,7 +7420,7 @@ export default function App(){
                 React.createElement("div",{style:{fontSize:11,fontWeight:800,color:tierC,letterSpacing:1,marginBottom:8,paddingBottom:6,borderBottom:"1px solid "+tierC+"33"}},rd.toUpperCase()+" ("+rounds[rd].length+" players)"),
                 rounds[rd].map(function(p,i){
                   var ag=ageGrade(p.pos,p.age);
-                  return React.createElement("div",{key:p.name,onClick:function(){addToTrade(p);},style:{background:T.bgCard,border:"1px solid "+(i===0&&rd==="1st Round"?tierC+"66":T.border),borderRadius:12,padding:"12px 14px",marginBottom:6,display:"flex",alignItems:"center",gap:10,cursor:"pointer"}},
+                  return React.createElement("div",{key:p.name,onClick:function(){addToTrade(p);},style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+(i===0&&rd==="1st Round"?tierC+"66":T.border),borderRadius:12,padding:"12px 14px",marginBottom:6,display:"flex",alignItems:"center",gap:10,cursor:"pointer"}},
                     React.createElement("div",{style:{width:32,textAlign:"center",flexShrink:0}},
                       p._pickLabel?React.createElement("div",{style:{fontWeight:900,fontSize:11,color:tierC,lineHeight:1.2}},p._pickLabel):React.createElement("div",{style:{fontWeight:800,fontSize:11,color:T.textDim}},i+1)
                     ),
@@ -7434,8 +7442,8 @@ export default function App(){
                 })
               );
             }),
-            rookies.length===0&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"32px 20px",textAlign:"center"}},
-              React.createElement("div",{style:{fontSize:32,marginBottom:8}},"📋"),
+            rookies.length===0&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"32px 20px",textAlign:"center"}},
+              React.createElement("div",{style:{fontSize:32,marginBottom:8}},uiIcon("clipboard")),
               React.createElement("div",{style:{fontWeight:700,fontSize:14}},"No "+yr+" rookies found"),
               React.createElement("div",{style:{fontSize:12,color:T.textSub,marginTop:4}},"Rookie data will be added as picks are announced")
             )
@@ -7446,7 +7454,7 @@ export default function App(){
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:14}},"Use these for the trade analyzer — add picks to either side"),
           DRAFT_PICKS.map(function(pk){
             var tierC=pk.round===1?"#f1c40f":pk.round===2?"#818cf8":"#4b5563";
-            return React.createElement("div",{key:pk.id,style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"13px 16px",marginBottom:8,display:"flex",alignItems:"center",gap:12}},
+            return React.createElement("div",{key:pk.id,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12,padding:"13px 16px",marginBottom:8,display:"flex",alignItems:"center",gap:12}},
               React.createElement("div",{style:{width:40,height:40,borderRadius:10,background:tierC+"22",border:"1px solid "+tierC+"44",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:900,fontSize:11,color:tierC,flexShrink:0,textAlign:"center"}},"R"+pk.round),
               React.createElement("div",{style:{flex:1}},
                 React.createElement("div",{style:{fontWeight:700,fontSize:14}},pk.name),
@@ -7506,13 +7514,13 @@ export default function App(){
         if(mockStarted&&!isMyPick&&!draftDone&&pool.length>0){setTimeout(runAiPicks,400);}
         return React.createElement("div",{style:{padding:"16px"}},
           React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:16}},
-            React.createElement("span",{style:{fontSize:28}},"🏈"),
+            React.createElement("span",{style:{fontSize:28}},uiIcon("football")),
             React.createElement("div",null,
               React.createElement("div",{style:{fontWeight:900,fontSize:22}},"Mock Draft Simulator"),
               React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Simulate a rookie draft against AI opponents")
             )
           ),
-          !mockStarted&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:16,padding:20,marginBottom:16}},
+          !mockStarted&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:16,padding:20,marginBottom:16}},
             React.createElement("div",{style:{fontWeight:700,fontSize:14,marginBottom:14}},"Draft Settings"),
             React.createElement("div",{style:{display:"flex",gap:10,marginBottom:12}},
               React.createElement("div",{style:{flex:1}},
@@ -7547,18 +7555,18 @@ export default function App(){
               React.createElement("button",{onClick:function(){setTePremium(function(v){return v?0:1;});},style:{flex:1,padding:"8px 4px",borderRadius:8,border:"1px solid "+(tePremium?"#f59e0b":T.border),background:tePremium?"#f59e0b22":"transparent",color:tePremium?"#f59e0b":T.textSub,fontWeight:700,fontSize:11,cursor:"pointer"}},tePremium?"✓ TE Premium":"TE Premium"),
               React.createElement("button",{onClick:function(){setIdpMode(function(v){return !v;});},style:{flex:1,padding:"8px 4px",borderRadius:8,border:"1px solid "+(idpMode?"#f59e0b":T.border),background:idpMode?"#f59e0b22":"transparent",color:idpMode?"#f59e0b":T.textSub,fontWeight:700,fontSize:11,cursor:"pointer"}},idpMode?"✓ IDP":"IDP")
             ),
-            React.createElement("button",{onClick:function(){setMockStarted(true);setMockPosFilter("ALL");setMockAvailable(rookiePlayers.slice());setMockRoster([]);setMockLog([]);setMockPick(1);setMockRound(1);},style:{width:"100%",padding:"14px",borderRadius:12,border:"none",background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",fontWeight:800,fontSize:14,cursor:"pointer"}},"Start Draft")
+            React.createElement("button",{onClick:function(){setMockStarted(true);setMockPosFilter("ALL");setMockAvailable(rookiePlayers.slice());setMockRoster([]);setMockLog([]);setMockPick(1);setMockRound(1);},style:{width:"100%",padding:"14px",borderRadius:12,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:800,fontSize:14,cursor:"pointer"}},"Start Draft")
           ),
           mockStarted&&React.createElement(React.Fragment,null,
             React.createElement("div",{style:{display:"flex",gap:6,marginBottom:8,flexWrap:"wrap"}},
               [format,leagueType,sfMode?"Superflex":"1QB",tePremium?"TEP":"Standard TE"].concat(idpMode?["IDP"]:[]).map(function(tag){return React.createElement("span",{key:tag,style:{fontSize:10,fontWeight:700,padding:"3px 8px",borderRadius:6,background:T.purple+"22",color:T.purpleLight,border:"1px solid "+T.purple+"44"}},tag);})
             ),
             React.createElement("div",{style:{display:"flex",gap:8,marginBottom:12}},
-              React.createElement("div",{style:{flex:1,background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"10px 14px",textAlign:"center"}},
+              React.createElement("div",{style:{flex:1,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12,padding:"10px 14px",textAlign:"center"}},
                 React.createElement("div",{style:{fontSize:9,color:T.textSub,fontWeight:700,letterSpacing:1}},"ROUND"),
                 React.createElement("div",{style:{fontWeight:900,fontSize:22,color:T.purple}},currentRound)
               ),
-              React.createElement("div",{style:{flex:1,background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"10px 14px",textAlign:"center"}},
+              React.createElement("div",{style:{flex:1,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12,padding:"10px 14px",textAlign:"center"}},
                 React.createElement("div",{style:{fontSize:9,color:T.textSub,fontWeight:700,letterSpacing:1}},"PICK"),
                 React.createElement("div",{style:{fontWeight:900,fontSize:22,color:T.text}},mockPick+"/"+totalPicks)
               ),
@@ -7568,7 +7576,7 @@ export default function App(){
               )
             ),
             draftDone&&React.createElement("div",{style:{background:"linear-gradient(135deg,#052e16,#064e3b)",border:"1px solid "+T.green+"44",borderRadius:16,padding:20,marginBottom:16,textAlign:"center"}},
-              React.createElement("div",{style:{fontSize:36,marginBottom:8}},"🏆"),
+              React.createElement("div",{style:{fontSize:36,marginBottom:8}},uiIcon("trophy")),
               React.createElement("div",{style:{fontWeight:900,fontSize:20,color:T.green,marginBottom:4}},"Draft Complete!"),
               React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:12}},"You drafted "+mockRoster.length+" players"),
               React.createElement("button",{onClick:function(){setMockStarted(false);setMockAvailable(null);setMockRoster([]);setMockLog([]);setMockPick(1);},style:{padding:"12px 24px",borderRadius:12,border:"1px solid "+T.green,background:T.green+"22",color:T.green,fontWeight:700,fontSize:13,cursor:"pointer"}},"Draft Again")
@@ -7582,7 +7590,7 @@ export default function App(){
                 })
               ),
               filteredPool.slice(0,12).map(function(p){
-                return React.createElement("div",{key:p.name,onClick:function(){userPick(p);},style:{display:"flex",alignItems:"center",gap:8,padding:"10px 12px",background:T.bgCard,border:"1px solid "+T.border,borderRadius:10,marginBottom:4,cursor:"pointer"}},
+                return React.createElement("div",{key:p.name,onClick:function(){userPick(p);},style:{display:"flex",alignItems:"center",gap:8,padding:"10px 12px",background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:10,marginBottom:4,cursor:"pointer"}},
                   React.createElement(Avatar,{name:p.name,pos:p.pos,size:28}),
                   React.createElement("div",{style:{flex:1,minWidth:0}},
                     React.createElement("div",{style:{fontWeight:700,fontSize:12,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},p.name),
@@ -7595,7 +7603,7 @@ export default function App(){
                 );
               })
             ),
-            mockRoster.length>0&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:14,padding:14,marginBottom:12}},
+            mockRoster.length>0&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:14,padding:14,marginBottom:12}},
               React.createElement("div",{style:{fontWeight:800,fontSize:13,marginBottom:8}},"Your Roster ("+mockRoster.length+")"),
               mockRoster.map(function(p,i){
                 return React.createElement("div",{key:p.name,style:{display:"flex",alignItems:"center",gap:6,marginBottom:4}},
@@ -7607,7 +7615,7 @@ export default function App(){
                 );
               })
             ),
-            mockLog.length>0&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:14}},
+            mockLog.length>0&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:14}},
               React.createElement("div",{style:{fontWeight:800,fontSize:13,marginBottom:8}},"Draft Log"),
               mockLog.slice().reverse().slice(0,20).map(function(entry,i){
                 return React.createElement("div",{key:i,style:{display:"flex",alignItems:"center",gap:6,marginBottom:4,opacity:entry.isUser?1:0.7}},
@@ -7663,13 +7671,13 @@ export default function App(){
         var totalRosterVal=startupRoster.reduce(function(s,p){return s+(p.tradeVal||0);},0);
         return React.createElement("div",{style:{padding:"16px"}},
           React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:16}},
-            React.createElement("span",{style:{fontSize:28}},"🏟️"),
+            React.createElement("span",{style:{fontSize:28}},uiIcon("building")),
             React.createElement("div",null,
               React.createElement("div",{style:{fontWeight:900,fontSize:22}},"Startup Draft Simulator"),
               React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Build your dynasty team from scratch against AI")
             )
           ),
-          !startupStarted&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:16,padding:20,marginBottom:16}},
+          !startupStarted&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:16,padding:20,marginBottom:16}},
             React.createElement("div",{style:{fontWeight:700,fontSize:14,marginBottom:14}},"Startup Settings"),
             React.createElement("div",{style:{display:"flex",gap:10,marginBottom:12}},
               React.createElement("div",{style:{flex:1}},
@@ -7710,18 +7718,18 @@ export default function App(){
               React.createElement("button",{onClick:function(){setTePremium(function(v){return v?0:1;});},style:{flex:1,padding:"8px 4px",borderRadius:8,border:"1px solid "+(tePremium?"#f59e0b":T.border),background:tePremium?"#f59e0b22":"transparent",color:tePremium?"#f59e0b":T.textSub,fontWeight:700,fontSize:11,cursor:"pointer"}},tePremium?"✓ TE Premium":"TE Premium"),
               React.createElement("button",{onClick:function(){setIdpMode(function(v){return !v;});},style:{flex:1,padding:"8px 4px",borderRadius:8,border:"1px solid "+(idpMode?"#f59e0b":T.border),background:idpMode?"#f59e0b22":"transparent",color:idpMode?"#f59e0b":T.textSub,fontWeight:700,fontSize:11,cursor:"pointer"}},idpMode?"✓ IDP":"IDP")
             ),
-            React.createElement("button",{onClick:function(){setStartupStarted(true);setStartupPosFilter("ALL");setStartupAvailable(allPlayers.slice());setStartupRoster([]);setStartupLog([]);setStartupPick(1);},style:{width:"100%",padding:"14px",borderRadius:12,border:"none",background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",fontWeight:800,fontSize:14,cursor:"pointer"}},"Start Startup Draft")
+            React.createElement("button",{onClick:function(){setStartupStarted(true);setStartupPosFilter("ALL");setStartupAvailable(allPlayers.slice());setStartupRoster([]);setStartupLog([]);setStartupPick(1);},style:{width:"100%",padding:"14px",borderRadius:12,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:800,fontSize:14,cursor:"pointer"}},"Start Startup Draft")
           ),
           startupStarted&&React.createElement(React.Fragment,null,
             React.createElement("div",{style:{display:"flex",gap:6,marginBottom:8,flexWrap:"wrap"}},
               [format,leagueType,sfMode?"Superflex":"1QB",tePremium?"TEP":"Standard TE"].concat(idpMode?["IDP"]:[]).map(function(tag){return React.createElement("span",{key:tag,style:{fontSize:10,fontWeight:700,padding:"3px 8px",borderRadius:6,background:T.purple+"22",color:T.purpleLight,border:"1px solid "+T.purple+"44"}},tag);})
             ),
             React.createElement("div",{style:{display:"flex",gap:6,marginBottom:12}},
-              React.createElement("div",{style:{flex:1,background:T.bgCard,border:"1px solid "+T.border,borderRadius:10,padding:"8px 12px",textAlign:"center"}},
+              React.createElement("div",{style:{flex:1,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:10,padding:"8px 12px",textAlign:"center"}},
                 React.createElement("div",{style:{fontSize:8,color:T.textSub,fontWeight:700,letterSpacing:1}},"ROUND"),
                 React.createElement("div",{style:{fontWeight:900,fontSize:20,color:T.purple}},currentRound+"/"+startupRounds)
               ),
-              React.createElement("div",{style:{flex:1,background:T.bgCard,border:"1px solid "+T.border,borderRadius:10,padding:"8px 12px",textAlign:"center"}},
+              React.createElement("div",{style:{flex:1,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:10,padding:"8px 12px",textAlign:"center"}},
                 React.createElement("div",{style:{fontSize:8,color:T.textSub,fontWeight:700,letterSpacing:1}},"PICK"),
                 React.createElement("div",{style:{fontWeight:900,fontSize:20,color:T.text}},startupPick+"/"+totalPicks)
               ),
@@ -7729,13 +7737,13 @@ export default function App(){
                 React.createElement("div",{style:{fontSize:8,color:isMyPick?T.green:T.textSub,fontWeight:700,letterSpacing:1}},isMyPick?"ON THE CLOCK":"WAITING"),
                 React.createElement("div",{style:{fontWeight:900,fontSize:14,color:isMyPick?T.green:T.textDim}},isMyPick?"Pick now!":"AI...")
               ),
-              React.createElement("div",{style:{flex:1,background:T.bgCard,border:"1px solid "+T.border,borderRadius:10,padding:"8px 12px",textAlign:"center"}},
+              React.createElement("div",{style:{flex:1,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:10,padding:"8px 12px",textAlign:"center"}},
                 React.createElement("div",{style:{fontSize:8,color:T.textSub,fontWeight:700,letterSpacing:1}},"VALUE"),
                 React.createElement("div",{style:{fontWeight:900,fontSize:14,color:T.purpleLight}},totalRosterVal.toLocaleString())
               )
             ),
             draftDone&&React.createElement("div",{style:{background:"linear-gradient(135deg,#052e16,#064e3b)",border:"1px solid "+T.green+"44",borderRadius:16,padding:20,marginBottom:16,textAlign:"center"}},
-              React.createElement("div",{style:{fontSize:36,marginBottom:8}},"🏆"),
+              React.createElement("div",{style:{fontSize:36,marginBottom:8}},uiIcon("trophy")),
               React.createElement("div",{style:{fontWeight:900,fontSize:20,color:T.green,marginBottom:4}},"Startup Draft Complete!"),
               React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:4}},startupRoster.length+" players · "+totalRosterVal.toLocaleString()+" total value"),
               React.createElement("div",{style:{display:"flex",justifyContent:"center",gap:12,marginBottom:12}},
@@ -7755,7 +7763,7 @@ export default function App(){
               ),
               filteredPool.slice(0,15).map(function(p){
                 var ag=ageGrade(p.pos,p.age||0);
-                return React.createElement("div",{key:p.name,onClick:function(){userStartupPick(p);},style:{display:"flex",alignItems:"center",gap:8,padding:"8px 10px",background:T.bgCard,border:"1px solid "+T.border,borderRadius:10,marginBottom:4,cursor:"pointer"}},
+                return React.createElement("div",{key:p.name,onClick:function(){userStartupPick(p);},style:{display:"flex",alignItems:"center",gap:8,padding:"8px 10px",background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:10,marginBottom:4,cursor:"pointer"}},
                   React.createElement(Avatar,{name:p.name,pos:p.pos,size:28}),
                   React.createElement("div",{style:{flex:1,minWidth:0}},
                     React.createElement("div",{style:{fontWeight:700,fontSize:12,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},p.name),
@@ -7768,7 +7776,7 @@ export default function App(){
                 );
               })
             ),
-            startupRoster.length>0&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:14,padding:14,marginBottom:12}},
+            startupRoster.length>0&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:14,padding:14,marginBottom:12}},
               React.createElement("div",{style:{fontWeight:800,fontSize:13,marginBottom:8}},"Your Roster ("+startupRoster.length+")"),
               React.createElement("div",{style:{display:"flex",gap:8,marginBottom:10}},
                 Object.keys(rosterByPos).map(function(pos){return React.createElement("div",{key:pos,style:{background:POS_COLORS[pos]+"22",borderRadius:8,padding:"4px 10px",fontSize:10,fontWeight:700,color:POS_COLORS[pos]}},pos+" "+rosterByPos[pos]);})
@@ -7783,7 +7791,7 @@ export default function App(){
                 );
               })
             ),
-            startupLog.length>0&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:14}},
+            startupLog.length>0&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:14}},
               React.createElement("div",{style:{fontWeight:800,fontSize:13,marginBottom:8}},"Draft Log (last 20)"),
               startupLog.slice().reverse().slice(0,20).map(function(entry,i){
                 return React.createElement("div",{key:i,style:{display:"flex",alignItems:"center",gap:6,marginBottom:3,opacity:entry.isUser?1:0.6}},
@@ -7802,7 +7810,7 @@ export default function App(){
       // ROSTER BUILDER
       rankSubTab==="rosterbuilder"&&React.createElement("div",{style:{padding:"16px"}},
         React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:16}},
-          React.createElement("span",{style:{fontSize:28}},"🏗️"),
+          React.createElement("span",{style:{fontSize:28}},uiIcon("building")),
           React.createElement("div",null,
             React.createElement("div",{style:{fontWeight:900,fontSize:22}},"Roster Builder"),
             React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Build a roster from scratch and get a dynasty grade")
@@ -7810,7 +7818,7 @@ export default function App(){
         ),
         React.createElement("div",{style:{position:"relative",marginBottom:12}},
           React.createElement("input",{value:rbSearch,onChange:function(e){setRbSearch(e.target.value);},placeholder:"Search players to add...",style:{width:"100%",background:T.bgInput,color:T.text,border:"1px solid "+T.border,borderRadius:12,padding:"12px 14px",fontSize:13,outline:"none",boxSizing:"border-box"}}),
-          rbSearch.length>=2&&React.createElement("div",{style:{position:"absolute",top:"calc(100% + 4px)",left:0,right:0,zIndex:200,background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:10,overflow:"hidden",boxShadow:"0 8px 24px #0008",maxHeight:240,overflowY:"auto"}},
+          rbSearch.length>=2&&React.createElement("div",{style:{position:"absolute",top:"calc(100% + 4px)",left:0,right:0,zIndex:200,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:10,overflow:"hidden",boxShadow:"0 8px 24px #0008",maxHeight:240,overflowY:"auto"}},
             rankedPlayers.filter(function(p){return p.name.toLowerCase().includes(rbSearch.toLowerCase())&&!rbTeamA.find(function(x){return x.name===p.name;});}).slice(0,8).map(function(p){
               return React.createElement("div",{key:p.name,onClick:function(){setRbTeamA(function(prev){return prev.concat([p]);});setRbSearch("");setRbGrade(null);},style:{display:"flex",alignItems:"center",gap:8,padding:"8px 12px",cursor:"pointer",borderBottom:"1px solid "+T.border}},
                 React.createElement(Avatar,{name:p.name,pos:p.pos,size:24}),
@@ -7827,7 +7835,7 @@ export default function App(){
           })
         ),
         rbTeamA.map(function(p,i){
-          return React.createElement("div",{key:p.name,style:{display:"flex",alignItems:"center",gap:8,padding:"8px 10px",background:T.bgCard,border:"1px solid "+T.border,borderRadius:10,marginBottom:4}},
+          return React.createElement("div",{key:p.name,style:{display:"flex",alignItems:"center",gap:8,padding:"8px 10px",background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:10,marginBottom:4}},
             React.createElement(Avatar,{name:p.name,pos:p.pos,size:26}),
             React.createElement("div",{style:{flex:1,minWidth:0}},
               React.createElement("div",{style:{fontWeight:700,fontSize:12,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},p.name),
@@ -7851,8 +7859,8 @@ export default function App(){
           if(avgAge<26)strengths.push("Young roster ("+avgAge.toFixed(1)+" avg)");else if(avgAge>29)weaknesses.push("Aging roster ("+avgAge.toFixed(1)+" avg)");
           var windowYrs=avgAge<24?"5+":avgAge<26?"3-4":avgAge<28?"2-3":avgAge<30?"1-2":"<1";
           setRbGrade({grade:grade,color:gradeColor,total:total,avgAge:avgAge,window:windowYrs,strengths:strengths,weaknesses:weaknesses,posCts:posCts});
-        },style:{width:"100%",padding:"14px",borderRadius:12,border:"none",background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",fontWeight:800,fontSize:14,cursor:"pointer",marginTop:8,marginBottom:12}},"Grade My Roster"),
-        rbGrade&&React.createElement("div",{style:{background:T.bgCard,border:"2px solid "+rbGrade.color,borderRadius:16,padding:20,marginBottom:16}},
+        },style:{width:"100%",padding:"14px",borderRadius:12,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:800,fontSize:14,cursor:"pointer",marginTop:8,marginBottom:12}},"Grade My Roster"),
+        rbGrade&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"2px solid "+rbGrade.color,borderRadius:16,padding:20,marginBottom:16}},
           React.createElement("div",{style:{display:"flex",alignItems:"center",gap:16,marginBottom:16}},
             React.createElement("div",{style:{width:72,height:72,borderRadius:"50%",border:"4px solid "+rbGrade.color,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}},
               React.createElement("div",{style:{fontWeight:900,fontSize:32,color:rbGrade.color}},rbGrade.grade)
@@ -7881,8 +7889,8 @@ export default function App(){
           )
         ),
         rbTeamA.length>0&&React.createElement("button",{onClick:function(){setRbTeamA([]);setRbGrade(null);},style:{width:"100%",padding:"10px",borderRadius:10,border:"1px solid "+T.border,background:"transparent",color:T.textDim,fontWeight:600,fontSize:12,cursor:"pointer"}},"Clear Roster"),
-        rbTeamA.length===0&&React.createElement("div",{style:{background:T.bgCard,border:"1px dashed "+T.border,borderRadius:14,padding:"32px 20px",textAlign:"center"}},
-          React.createElement("div",{style:{fontSize:32,marginBottom:8}},"🏗️"),
+        rbTeamA.length===0&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px dashed "+T.border,borderRadius:14,padding:"32px 20px",textAlign:"center"}},
+          React.createElement("div",{style:{fontSize:32,marginBottom:8}},uiIcon("building")),
           React.createElement("div",{style:{fontSize:13,color:T.textSub,fontWeight:600}},"Search for players above to build your roster"),
           React.createElement("div",{style:{fontSize:11,color:T.textDim,marginTop:4}},"Add at least 3 players to get a dynasty grade")
         )
@@ -7891,7 +7899,7 @@ export default function App(){
       // HEAD-TO-HEAD MATCHUP PREDICTOR
       rankSubTab==="h2h"&&React.createElement("div",{style:{padding:"16px"}},
         React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:16}},
-          React.createElement("span",{style:{fontSize:28}},"⚔️"),
+          React.createElement("span",{style:{fontSize:28}},uiIcon("matchup")),
           React.createElement("div",null,
             React.createElement("div",{style:{fontWeight:900,fontSize:22}},"H2H Matchup Predictor"),
             React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Compare two rosters and predict weekly matchup outcomes")
@@ -7902,7 +7910,7 @@ export default function App(){
             React.createElement("div",{style:{fontSize:10,fontWeight:800,color:T.purple,letterSpacing:1,marginBottom:6}},"TEAM A"),
             React.createElement("div",{style:{position:"relative",marginBottom:8}},
               React.createElement("input",{value:h2hSearchA,onChange:function(e){setH2hSearchA(e.target.value);},placeholder:"Add player...",style:{width:"100%",background:T.bgInput,color:T.text,border:"1px solid "+T.border,borderRadius:8,padding:"8px 10px",fontSize:11,outline:"none",boxSizing:"border-box"}}),
-              h2hSearchA.length>=2&&React.createElement("div",{style:{position:"absolute",top:"calc(100% + 2px)",left:0,right:0,zIndex:200,background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:8,overflow:"hidden",boxShadow:"0 8px 24px #0008",maxHeight:180,overflowY:"auto"}},
+              h2hSearchA.length>=2&&React.createElement("div",{style:{position:"absolute",top:"calc(100% + 2px)",left:0,right:0,zIndex:200,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:8,overflow:"hidden",boxShadow:"0 8px 24px #0008",maxHeight:180,overflowY:"auto"}},
                 rankedPlayers.filter(function(p){return p.name.toLowerCase().includes(h2hSearchA.toLowerCase())&&!h2hTeamA.find(function(x){return x.name===p.name;})&&!h2hTeamB.find(function(x){return x.name===p.name;});}).slice(0,6).map(function(p){
                   return React.createElement("div",{key:p.name,onClick:function(){setH2hTeamA(function(prev){return prev.concat([p]);});setH2hSearchA("");setH2hResult(null);},style:{display:"flex",alignItems:"center",gap:6,padding:"6px 10px",cursor:"pointer",borderBottom:"1px solid "+T.border,fontSize:11}},
                     React.createElement(PBadge,{pos:p.pos}),
@@ -7922,7 +7930,7 @@ export default function App(){
             React.createElement("div",{style:{fontSize:10,fontWeight:800,color:T.gold,letterSpacing:1,marginBottom:6}},"TEAM B"),
             React.createElement("div",{style:{position:"relative",marginBottom:8}},
               React.createElement("input",{value:h2hSearchB,onChange:function(e){setH2hSearchB(e.target.value);},placeholder:"Add player...",style:{width:"100%",background:T.bgInput,color:T.text,border:"1px solid "+T.border,borderRadius:8,padding:"8px 10px",fontSize:11,outline:"none",boxSizing:"border-box"}}),
-              h2hSearchB.length>=2&&React.createElement("div",{style:{position:"absolute",top:"calc(100% + 2px)",left:0,right:0,zIndex:200,background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:8,overflow:"hidden",boxShadow:"0 8px 24px #0008",maxHeight:180,overflowY:"auto"}},
+              h2hSearchB.length>=2&&React.createElement("div",{style:{position:"absolute",top:"calc(100% + 2px)",left:0,right:0,zIndex:200,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:8,overflow:"hidden",boxShadow:"0 8px 24px #0008",maxHeight:180,overflowY:"auto"}},
                 rankedPlayers.filter(function(p){return p.name.toLowerCase().includes(h2hSearchB.toLowerCase())&&!h2hTeamA.find(function(x){return x.name===p.name;})&&!h2hTeamB.find(function(x){return x.name===p.name;});}).slice(0,6).map(function(p){
                   return React.createElement("div",{key:p.name,onClick:function(){setH2hTeamB(function(prev){return prev.concat([p]);});setH2hSearchB("");setH2hResult(null);},style:{display:"flex",alignItems:"center",gap:6,padding:"6px 10px",cursor:"pointer",borderBottom:"1px solid "+T.border,fontSize:11}},
                     React.createElement(PBadge,{pos:p.pos}),
@@ -7948,10 +7956,10 @@ export default function App(){
           var valA=h2hTeamA.reduce(function(sum,p){return sum+(p.tradeVal||0);},0);
           var valB=h2hTeamB.reduce(function(sum,p){return sum+(p.tradeVal||0);},0);
           setH2hResult(Object.assign({},result,{valA:valA,valB:valB,source:inputs.source}));
-        },style:{width:"100%",padding:"14px",borderRadius:12,border:"none",background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",fontWeight:800,fontSize:14,cursor:"pointer",marginBottom:12}},"Predict Matchup"),
+        },style:{width:"100%",padding:"14px",borderRadius:12,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:800,fontSize:14,cursor:"pointer",marginBottom:12}},"Predict Matchup"),
         React.createElement("button",{disabled:liveProjLoading,onClick:loadLiveProj,style:{marginBottom:12,padding:"8px 12px",background:T.bgInput,color:T.text,border:"1px solid "+T.border,borderRadius:8,cursor:"pointer"}},liveProjLoading?"Loading weekly projections...":liveProj?"Refresh weekly projections":"Load weekly projections"),
         h2hError&&React.createElement("div",{role:"alert",style:{color:T.red,marginBottom:12}},h2hError),
-        h2hResult&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:16,padding:20}},
+        h2hResult&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:16,padding:20}},
           React.createElement("div",{style:{textAlign:"center",marginBottom:16}},
             React.createElement("div",{style:{fontWeight:900,fontSize:20,color:h2hResult.winPctA>h2hResult.winPctB?T.purple:T.gold}},h2hResult.winPctA===h2hResult.winPctB?"Even Matchup":h2hResult.winPctA>h2hResult.winPctB?"Team A Favored":"Team B Favored"),
             React.createElement("div",{style:{fontSize:12,color:T.textSub,marginTop:4}},"Based on 1,000 illustrative simulated matchups · "+h2hResult.source)
@@ -7988,8 +7996,8 @@ export default function App(){
             "Spread: ",React.createElement("span",{style:{fontWeight:900,color:h2hResult.spread>0?T.purple:T.gold}},h2hResult.spread>0?"Team A +"+(h2hResult.spread.toFixed(1)):h2hResult.spread<0?"Team B +"+Math.abs(h2hResult.spread).toFixed(1):"Even")
           )
         ),
-        h2hTeamA.length===0&&h2hTeamB.length===0&&React.createElement("div",{style:{background:T.bgCard,border:"1px dashed "+T.border,borderRadius:14,padding:"32px 20px",textAlign:"center"}},
-          React.createElement("div",{style:{fontSize:32,marginBottom:8}},"⚔️"),
+        h2hTeamA.length===0&&h2hTeamB.length===0&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px dashed "+T.border,borderRadius:14,padding:"32px 20px",textAlign:"center"}},
+          React.createElement("div",{style:{fontSize:32,marginBottom:8}},uiIcon("matchup")),
           React.createElement("div",{style:{fontSize:13,color:T.textSub,fontWeight:600}},"Add players to each team to predict a matchup"),
           React.createElement("div",{style:{fontSize:11,color:T.textDim,marginTop:4}},"Uses loaded weekly projections or a clearly labeled season-average estimate; simulation is illustrative.")
         )
@@ -7999,22 +8007,22 @@ export default function App(){
       rankSubTab==="tradefinder"&&!canAccessLeagueFeatures(user)&&PaywallCard("trade_finder"),
       rankSubTab==="tradefinder"&&canAccessLeagueFeatures(user)&&React.createElement("div",{style:{padding:"16px"}},
         React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:16}},
-          React.createElement("span",{style:{fontSize:28}},"🔍"),
+          React.createElement("span",{style:{fontSize:28}},uiIcon("search")),
           React.createElement("div",null,
             React.createElement("div",{style:{fontWeight:900,fontSize:22}},"Trade Finder"),
             React.createElement("div",{style:{fontSize:12,color:T.textSub}},powerRankingTeams&&myTeamIdx!=null?"Finding optimal trades for your team":"Connect your Sleeper league to unlock Trade Finder")
           )
         ),
         // No league connected
-        !powerRankingTeams||powerRankingTeams.length<2?React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:16,padding:24,textAlign:"center"}},
-          React.createElement("div",{style:{fontSize:48,marginBottom:12}},"🏈"),
+        !powerRankingTeams||powerRankingTeams.length<2?React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:16,padding:24,textAlign:"center"}},
+          React.createElement("div",{style:{fontSize:48,marginBottom:12}},uiIcon("football")),
           React.createElement("div",{style:{fontWeight:800,fontSize:16,marginBottom:8}},"Connect Your League"),
           React.createElement("div",{style:{fontSize:13,color:T.textSub,marginBottom:16}},"Import your Sleeper league to get trade suggestions based on real team needs."),
-          React.createElement("button",{onClick:function(){if(isPro){setTab("league");setLeagueSubTab("leagimport");}else{setAuthMode("signup");setShowAuth(true);}},style:{padding:"12px 28px",borderRadius:12,border:"none",background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",fontWeight:700,fontSize:14,cursor:"pointer"}},isPro?"Go to League Hub":"Sign Up to Connect")
+          React.createElement("button",{onClick:function(){if(isPro){setTab("league");setLeagueSubTab("leagimport");}else{setAuthMode("signup");setShowAuth(true);}},style:{padding:"12px 28px",borderRadius:12,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:700,fontSize:14,cursor:"pointer"}},isPro?"Go to League Hub":"Sign Up to Connect")
         ):
         // League connected but no user team identified
-        myTeamIdx==null?React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:16,padding:24,textAlign:"center"}},
-          React.createElement("div",{style:{fontSize:48,marginBottom:12}},"👤"),
+        myTeamIdx==null?React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:16,padding:24,textAlign:"center"}},
+          React.createElement("div",{style:{fontSize:48,marginBottom:12}},uiIcon("user")),
           React.createElement("div",{style:{fontWeight:800,fontSize:16,marginBottom:8}},"Identify Your Team"),
           React.createElement("div",{style:{fontSize:13,color:T.textSub,marginBottom:16}},"We couldn't detect which team is yours. Make sure your Sleeper username is linked.")
         ):
@@ -8028,7 +8036,7 @@ export default function App(){
               var isNeed=rank>Math.ceil(n2*0.5);
               var isSurplus=rank<=Math.max(1,Math.ceil(n2*0.33));
               var pc=POS_COLORS[pos]||T.purple;
-              return React.createElement("div",{key:pos,style:{background:T.bgCard,border:"1px solid "+(isNeed?T.red:isSurplus?T.green:T.border),borderRadius:12,padding:"10px 8px",textAlign:"center"}},
+              return React.createElement("div",{key:pos,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+(isNeed?T.red:isSurplus?T.green:T.border),borderRadius:12,padding:"10px 8px",textAlign:"center"}},
                 React.createElement("div",{style:{fontSize:10,fontWeight:800,color:pc,letterSpacing:1}},pos),
                 React.createElement("div",{style:{fontWeight:900,fontSize:18,color:T.text}},"#"+rank),
                 React.createElement("div",{style:{fontSize:9,color:isNeed?T.red:isSurplus?T.green:T.textDim,fontWeight:700}},isNeed?"NEED":isSurplus?"Surplus":"OK")
@@ -8050,13 +8058,13 @@ export default function App(){
             React.createElement("input",{type:"text",placeholder:"Search player...",value:tfTargetSearch,onChange:function(e){setTfTargetSearch(e.target.value);},style:{padding:"5px 10px",borderRadius:10,border:"1px solid "+T.border,background:T.bgInput,color:T.text,fontSize:11,fontWeight:600,width:130}})
           ),
           // Candidate cards
-          tfCandidates.length===0&&React.createElement("div",{style:{background:T.bgCard,borderRadius:12,padding:24,textAlign:"center",color:T.textSub,fontSize:13}},
+          tfCandidates.length===0&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",borderRadius:12,padding:24,textAlign:"center",color:T.textSub,fontSize:13}},
             tfTargetSearch.trim().length>=3?"No trades found for \""+tfTargetSearch.trim()+"\". Try a different player.":"No matching trades found. Try adjusting filters or your roster may be well-balanced."
           ),
           tfCandidates.map(function(c,ci){
             var fitColor=c.fitLabel==="Strong Fit"?T.green:c.fitLabel==="Good Fit"?"#818cf8":T.textSub;
             var fairColor=c.fairnessLabel==="Fair"?T.green:c.fairnessLabel==="Value favors you"?"#818cf8":T.gold;
-            return React.createElement("div",{key:c.key,style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:14,marginBottom:10}},
+            return React.createElement("div",{key:c.key,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:14,marginBottom:10}},
               // Header: partner name + fit label + fairness
               React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}},
                 React.createElement("span",{style:{fontSize:12,fontWeight:700,color:T.text}},c.partnerName),
@@ -8120,10 +8128,10 @@ export default function App(){
         var hasData=games.length>0;
         var TEAM_FULL:{[k:string]:string}={"ARI":"Cardinals","ATL":"Falcons","BAL":"Ravens","BUF":"Bills","CAR":"Panthers","CHI":"Bears","CIN":"Bengals","CLE":"Browns","DAL":"Cowboys","DEN":"Broncos","DET":"Lions","GB":"Packers","HOU":"Texans","IND":"Colts","JAX":"Jaguars","KC":"Chiefs","LAC":"Chargers","LAR":"Rams","LV":"Raiders","MIA":"Dolphins","MIN":"Vikings","NE":"Patriots","NO":"Saints","NYG":"Giants","NYJ":"Jets","PHI":"Eagles","PIT":"Steelers","SF":"49ers","SEA":"Seahawks","TB":"Buccaneers","TEN":"Titans","WAS":"Commanders"};
         var sbTier=function(i:number){return i<4?"#22c55e":i<10?"#4ade80":i<17?"#94a3b8":i<24?"#fb923c":"#f87171";};
-        var tabIcon:{[k:string]:string}={"lines":"\uD83C\uDFC8","futures":"\uD83C\uDFC6","wintotals":"\uD83D\uDCCA","awards":"\u2B50","props":"\uD83C\uDFAF","divisions":"\uD83D\uDDFA\uFE0F","history":"\uD83D\uDCC5"};
+        var tabIcon:{[k:string]:string}={"lines":"afdp-icon:football","futures":"afdp-icon:trophy","wintotals":"afdp-icon:chart","awards":"afdp-icon:star","props":"afdp-icon:target","divisions":"afdp-icon:map","history":"afdp-icon:calendar"};
         return React.createElement("div",{style:{padding:"16px"}},
           // Header with gradient
-          React.createElement("div",{style:{background:"linear-gradient(135deg,#065f46,#047857,#059669)",borderRadius:16,padding:"20px 18px",marginBottom:16,position:"relative",overflow:"hidden"},className:"afdp-odds-feature"},
+          React.createElement("div",{style:{background:"var(--afdp-action-gradient)",borderRadius:16,padding:"20px 18px",marginBottom:16,position:"relative",overflow:"hidden"},className:"afdp-odds-feature"},
             React.createElement("div",{style:{position:"absolute",right:-20,top:-20,width:100,height:100,borderRadius:"50%",background:"rgba(255,255,255,0.06)"}}),
             React.createElement("div",{style:{position:"absolute",right:30,bottom:-30,width:80,height:80,borderRadius:"50%",background:"rgba(255,255,255,0.04)"}}),
             React.createElement("div",{style:{position:"relative",display:"flex",alignItems:"center",gap:14}},
@@ -8141,16 +8149,16 @@ export default function App(){
             ["lines","futures","divisions","wintotals","awards","props","history"].map(function(tab){
               var labels:{[k:string]:string}={"lines":"Game Lines","futures":"Super Bowl","wintotals":"Win Totals","awards":"Awards","props":"Player Props","divisions":"Divisions","history":"Prior Weeks"};
               var active=vegasSubTab===tab;
-              return React.createElement("button",{key:tab,onClick:function(){setVegasSubTab(tab);},style:{padding:"8px 14px",borderRadius:22,border:"1px solid "+(active?"#059669":T.border),background:active?"linear-gradient(135deg,#059669,#047857)":"transparent",color:active?"#fff":T.textSub,fontWeight:700,fontSize:11,cursor:"pointer",display:"flex",alignItems:"center",gap:5,transition:"all 0.2s"}},
-                React.createElement("span",{style:{fontSize:12}},tabIcon[tab]||""),labels[tab]);
+              return React.createElement("button",{key:tab,onClick:function(){setVegasSubTab(tab);},style:{padding:"8px 14px",borderRadius:22,border:"1px solid "+(active?T.purple:T.border),background:active?"var(--afdp-action-gradient)":"transparent",color:active?"#fff":T.textSub,fontWeight:700,fontSize:11,cursor:"pointer",display:"flex",alignItems:"center",gap:5,transition:"all 0.2s"}},
+                React.createElement("span",{style:{fontSize:12}},uiGlyph(tabIcon[tab]||"")),labels[tab]);
             })
           ),
           vegasSubTab==="lines"&&React.createElement(VegasLive,{key:"lines",mode:"lines",token:user?.token,edgeUrl:EDGE_URL,theme:T,Avatar:Avatar}),
           vegasSubTab==="lines"&&React.createElement("div",null,
             // Game Script Guide
-            React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:16}},
+            React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,padding:16}},
               React.createElement("div",{style:{fontWeight:800,fontSize:13,color:T.text,marginBottom:10,display:"flex",alignItems:"center",gap:6}},
-                React.createElement("span",{style:{fontSize:14}},"\uD83D\uDCD6"),"Game Script Guide"
+                React.createElement("span",{style:{fontSize:14}},uiIcon("book")),"Game Script Guide"
               ),
               [["Positive Script","Favored by 7+ pts — run-heavy, clock control. Boost RBs.","#22c55e"],["Slight Fav","Favored by 3–6 pts — balanced attack expected.","#4ade80"],["Neutral","Pick'em or within 2 pts — no clear script edge.","#94a3b8"],["Slight Dog","Underdog by 3–6 pts — pass volume increases.","#fb923c"],["Negative Script","Underdog by 7+ pts — pass-heavy game script. Boost WRs/TEs.","#f87171"]].map(function(row){
                 return React.createElement("div",{key:row[0],style:{display:"flex",alignItems:"center",gap:10,marginBottom:8}},
@@ -8169,7 +8177,7 @@ export default function App(){
 
       // TRENDING (image 3)
       rankSubTab==="trending"&&React.createElement("div",{style:{padding:"16px"}},
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:20}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,padding:20}},
           React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:16}},
             React.createElement("div",null,
               React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:4}},
@@ -8247,7 +8255,7 @@ export default function App(){
 
       // MARKET — Dynasty Market Trends
       rankSubTab==="market"&&React.createElement("div",{style:{paddingBottom:16}},
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,margin:"16px",marginBottom:12,padding:20}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,margin:"16px",marginBottom:12,padding:20}},
           React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}},
             React.createElement("div",{style:{flex:1,marginRight:16}},
               React.createElement("div",{style:{fontWeight:900,fontSize:26,lineHeight:1.15,marginBottom:8,color:T.text}},"Dynasty Market",React.createElement("br",null),"Trends"),
@@ -8257,9 +8265,9 @@ export default function App(){
             React.createElement("button",{onClick:function(){var cur=marketFilter;setMarketFilter("");setTimeout(function(){setMarketFilter(cur);},50);},style:{padding:"10px 14px",borderRadius:10,border:"none",background:"#2563eb",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer",display:"flex",alignItems:"center",gap:6,flexShrink:0,whiteSpace:"nowrap"}},"↻ Refresh")
           )
         ),
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,margin:"0 16px 12px",overflow:"hidden"}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,margin:"0 16px 12px",overflow:"hidden"}},
           React.createElement("div",{style:{display:"grid",gridTemplateColumns:isDesktop?"1fr 1fr 1fr 1fr":"1fr 1fr"}},
-            [["buylow","Buy Low","Veteran discount candidates (short-term value)","#22c55e"],["sellhigh","Sell High","High-value players with a youth or prime premium","#818cf8"],["rising","Rising","Young players approaching their prime","#60a5fa"],["falling","Falling","Players past their prime window","#9b96b8"]].map(function(cat){
+            [["buylow","Buy Low","Veteran discount candidates (short-term value)","#22c55e"],["sellhigh","Sell High","High-value players with a youth or prime premium","#818cf8"],["rising","Rising","Young players approaching their prime","#60a5fa"],["falling","Falling","Players past their prime window","#a5b4c8"]].map(function(cat){
               var active=marketFilter===cat[0];
               return React.createElement("div",{key:cat[0],onClick:function(){setMarketFilter(cat[0]);},style:{padding:"14px 10px",cursor:"pointer",borderLeft:"3px solid "+(active?cat[3]:"transparent"),background:active?cat[3]+"11":"transparent",borderBottom:"1px solid "+T.border}},
                 React.createElement("div",{style:{fontWeight:800,fontSize:12,color:active?cat[3]:T.textSub,marginBottom:4,lineHeight:1.2}},cat[1]),
@@ -8268,7 +8276,7 @@ export default function App(){
             })
           )
         ),
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,margin:"0 16px 12px",padding:"12px 14px",display:"flex",alignItems:"center",gap:8}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,margin:"0 16px 12px",padding:"12px 14px",display:"flex",alignItems:"center",gap:8}},
           React.createElement("span",{style:{color:T.textDim,fontSize:14}},"V"),
           React.createElement("select",{value:marketPos,onChange:function(e){setMarketPos(e.target.value);},style:{background:T.bgInput,color:T.text,border:"1px solid "+T.border,borderRadius:8,padding:"8px 12px",fontSize:13,outline:"none",flex:1,cursor:"pointer"}},
             ["All Positions","QB","RB","WR","TE","DL","LB","DB"].map(function(p){return React.createElement("option",{key:p},p);})
@@ -8306,7 +8314,7 @@ export default function App(){
             return ab<0.85||p.age>hi+3;
           }).slice(0,8).map(function(p){
             var pAb=dynastyBonus(p.pos,p.age);var pAg=ageGrade(p.pos,p.age);var pTier=tierLabel(p.posRank,p.pos);
-            return React.createElement("div",{key:p.name,style:{background:T.bgCard,border:"2px solid "+catColor+"33",borderRadius:16,padding:16,margin:"0 16px 10px"}},
+            return React.createElement("div",{key:p.name,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"2px solid "+catColor+"33",borderRadius:16,padding:16,margin:"0 16px 10px"}},
               React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:6}},
                 React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10}},
                   React.createElement(Avatar,{name:p.name,pos:p.pos,size:40}),
@@ -8354,7 +8362,7 @@ export default function App(){
           React.createElement("div",{style:{fontWeight:900,fontSize:26,color:T.text}},"Player Value Browser")
         ),
         React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:16}},"Current FDP Values · "+SEASON_VALUE_LABEL),
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:16,marginBottom:12}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:16,marginBottom:12}},
           React.createElement("div",{style:{position:"relative",marginBottom:10}},
             React.createElement("span",{style:{position:"absolute",left:14,top:"50%",transform:"translateY(-50%)",color:T.textDim,fontSize:13}},"Q"),
             React.createElement("input",{value:valueTrendSearch,onChange:function(e){setValueTrendSearch(e.target.value);},placeholder:"Search tracked players...",style:Object.assign({},inpS,{paddingLeft:38})})
@@ -8370,7 +8378,7 @@ export default function App(){
             display.map(function(p){
               var vtAg=ageGrade(p.pos,p.age);var vtTier=tierLabel(p.posRank,p.pos);
               var valPct=Math.min(100,Math.max(2,(p.tradeVal||0)/9999*100));
-              return React.createElement("div",{key:p.name,style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"12px 14px",marginBottom:8}},
+              return React.createElement("div",{key:p.name,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12,padding:"12px 14px",marginBottom:8}},
                 React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:8}},
                   React.createElement(Avatar,{name:p.name,pos:p.pos,size:36}),
                   React.createElement("div",{style:{flex:1}},
@@ -8400,11 +8408,11 @@ export default function App(){
       rankSubTab==="pickcalc"&&React.createElement("div",{style:{padding:"16px"}},
         React.createElement("div",{style:{fontWeight:900,fontSize:22,marginBottom:4}},"Pick Value Calculator"),
         React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:16}},"Compare draft picks to player values to find fair trades"),
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:14,padding:"14px",marginBottom:14}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:14,padding:"14px",marginBottom:14}},
           React.createElement("div",{style:{fontWeight:700,fontSize:13,marginBottom:8}},"Search a Player"),
           React.createElement("div",{style:{position:"relative"}},
             React.createElement("input",{value:pickCalcSearch,onChange:function(e){setPickCalcSearch(e.target.value);if(!e.target.value)setPickCalcPlayer(null);},placeholder:"e.g. Ja'Marr Chase...",style:Object.assign({},inpS)}),
-            pickCalcSearch&&!pickCalcPlayer&&React.createElement("div",{style:{position:"absolute",top:"calc(100%+4px)",left:0,right:0,background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:10,zIndex:50,maxHeight:200,overflowY:"auto",marginTop:4}},
+            pickCalcSearch&&!pickCalcPlayer&&React.createElement("div",{style:{position:"absolute",top:"calc(100%+4px)",left:0,right:0,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:10,zIndex:50,maxHeight:200,overflowY:"auto",marginTop:4}},
               rankedPlayers.filter(function(p){return p.name.toLowerCase().includes(pickCalcSearch.toLowerCase());}).slice(0,8).map(function(p){
                 return React.createElement("div",{key:p.name,onClick:function(){setPickCalcPlayer(p);setPickCalcSearch(p.name);},style:{padding:"10px 14px",cursor:"pointer",borderBottom:"1px solid "+T.border,display:"flex",alignItems:"center",gap:8}},
                   React.createElement(PBadge,{pos:p.pos}),
@@ -8416,7 +8424,7 @@ export default function App(){
           )
         ),
         pickCalcPlayer&&React.createElement("div",null,
-          React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:14,padding:"16px",marginBottom:14}},
+          React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:14,padding:"16px",marginBottom:14}},
             React.createElement("div",{style:{display:"flex",alignItems:"center",gap:12,marginBottom:14}},
               React.createElement(Avatar,{name:pickCalcPlayer.name,pos:pickCalcPlayer.pos,size:52}),
               React.createElement("div",{style:{flex:1}},
@@ -8453,7 +8461,7 @@ export default function App(){
           rankedPlayers.filter(function(p){
             return p.name!==pickCalcPlayer.name&&Math.abs(p.tradeVal-pickCalcPlayer.tradeVal)<pickCalcPlayer.tradeVal*0.15;
           }).slice(0,8).map(function(p){
-            return React.createElement("div",{key:p.name,style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:10,padding:"10px 14px",marginBottom:6,display:"flex",alignItems:"center",gap:10}},
+            return React.createElement("div",{key:p.name,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:10,padding:"10px 14px",marginBottom:6,display:"flex",alignItems:"center",gap:10}},
               React.createElement(Avatar,{name:p.name,pos:p.pos,size:32}),
               React.createElement(PBadge,{pos:p.pos,rank:p.posRank}),
               React.createElement("div",{style:{flex:1}},
@@ -8464,8 +8472,8 @@ export default function App(){
             );
           })
         ),
-        !pickCalcPlayer&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"40px 20px",textAlign:"center"}},
-          React.createElement("div",{style:{fontSize:36,marginBottom:10}},"🏈"),
+        !pickCalcPlayer&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"40px 20px",textAlign:"center"}},
+          React.createElement("div",{style:{fontSize:36,marginBottom:10}},uiIcon("football")),
           React.createElement("div",{style:{fontWeight:700,fontSize:16,marginBottom:6}},"Search Any Player"),
           React.createElement("div",{style:{fontSize:12,color:T.textSub}},"See which picks match their dynasty value and find comparable players")
         )
@@ -8474,10 +8482,10 @@ export default function App(){
       // DYNASTY NEWS
       rankSubTab==="news"&&React.createElement("div",{style:{padding:"16px",paddingBottom:32},className:"afdp-news-desk"},
         React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:16},className:"afdp-feature-heading"},
-          React.createElement("span",{style:{fontSize:24}},"📰"),
+          React.createElement("span",{style:{fontSize:24}},uiIcon("news")),
           React.createElement("div",null,
             React.createElement("div",{style:{fontWeight:900,fontSize:22}},"Dynasty News"),
-            React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Provider injury status and archived dynasty analysis")
+            React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Current player updates, fantasy headlines and dynasty analysis archive")
           )
         ),
         React.createElement("div",{style:{display:"flex",gap:8,marginBottom:16,flexWrap:"wrap"}},
@@ -8486,7 +8494,8 @@ export default function App(){
             return React.createElement("button",{key:pos,onClick:function(){setNewsPos(pos);},style:{padding:"6px 14px",borderRadius:20,border:"1px solid "+(active?pc:T.border),background:active?pc+"22":"transparent",color:active?pc:T.textSub,fontWeight:700,fontSize:12,cursor:"pointer"}},pos);
           })
         ),
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:14,marginBottom:16},className:"afdp-injury-panel"},
+        paidAccess&&React.createElement(NewsDesk,{edgeUrl:EDGE_URL,apiKey:SUPA_KEY,token:user?.token,position:newsPos,players:rankedPlayers}),
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:14,marginBottom:16},className:"afdp-injury-panel"},
           React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap"}},
             React.createElement("div",{style:{fontWeight:800,fontSize:15,color:T.text}},"Provider injury report"),
             React.createElement("button",{disabled:injuryReportLoading,onClick:()=>void refreshInjuryReport(true),style:{border:"1px solid "+T.border,background:T.bgInput,color:T.text,padding:"8px 12px",borderRadius:8,cursor:"pointer"}},injuryReportLoading?"Checking…":"Refresh")
@@ -8500,14 +8509,14 @@ export default function App(){
           ))),
           injuryReport&&!injuryReport.rows.some(row=>newsPos==="All"||row.pos===newsPos)&&React.createElement("div",{style:{fontSize:12,color:T.textSub}},"No injury status rows returned for this filter. This does not establish that all players are healthy.")
         ),
-        React.createElement("h2",{style:{fontWeight:800,fontSize:15,color:T.text,margin:"12px 0"}},"Archived dynasty news"),
+        React.createElement("details",{className:"afdp-news-archive"},React.createElement("summary",null,"Archived dynasty news"),
         React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:10}},"Historical editorial entries, not verified as current."),
         React.createElement("div",{className:"afdp-news-grid"},DYNASTY_NEWS.filter(function(n){return newsPos==="All"||n.pos===newsPos;}).map(function(item){
           var tagColor=item.tag==="INJURY"?T.red:item.tag==="TRADE"?T.purple:item.tag==="DRAFT"?T.green:T.gold;
           // Extract first player name from body (format: "Name (value)")
           var nameMatch=item.body.match(/^([A-Z][a-z'-]+(?:\s+[A-Z][a-z'-]+)+)\s*\(/);
           var mainPlayer=nameMatch?rankedPlayers.find(function(p){return p.name===nameMatch[1];}):null;
-          return React.createElement("article",{key:item.id,style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"14px",marginBottom:10},className:"afdp-news-card"},
+          return React.createElement("article",{key:item.id,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12,padding:"14px",marginBottom:10},className:"afdp-news-card"},
             React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}},
               React.createElement("div",{style:{display:"flex",gap:8,alignItems:"center"}},
                 React.createElement("span",{style:{background:tagColor+"22",border:"1px solid "+tagColor+"44",borderRadius:20,padding:"2px 10px",fontSize:9,fontWeight:800,color:tagColor,letterSpacing:1}},item.tag),
@@ -8522,17 +8531,18 @@ export default function App(){
               "Analyze "+mainPlayer.name+" Trade →"
             )
           );
-        })),
+        }))),
+        trendingError&&React.createElement("p",{role:"status",style:{color:T.textSub}},trendingError),
         sleeperTrending&&sleeperTrending.adds&&sleeperTrending.adds.length>0&&React.createElement("div",{style:{marginTop:16}},
           React.createElement("div",{style:{fontWeight:800,fontSize:15,marginBottom:10,display:"flex",alignItems:"center",gap:8}},
-            React.createElement("span",{style:{color:T.green}},"🔥"),
+            React.createElement("span",{style:{color:T.green}},uiIcon("flame")),
             "Trending on Sleeper"
           ),
           sleeperTrending.adds.slice(0,8).map(function(item,idx){
             var p=sleeperIdToPlayer[item.player_id]||null;
             var name=p?p.name:("Player "+item.player_id);
             var ag=p?ageGrade(p.pos,p.age||0):{g:"?",c:T.textDim};
-            return React.createElement("div",{key:item.player_id,style:{background:T.bgCard,border:"1px solid "+(idx===0?T.green+"44":T.border),borderRadius:10,padding:"10px 14px",marginBottom:6,display:"flex",alignItems:"center",gap:10}},
+            return React.createElement("div",{key:item.player_id,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+(idx===0?T.green+"44":T.border),borderRadius:10,padding:"10px 14px",marginBottom:6,display:"flex",alignItems:"center",gap:10}},
               React.createElement("div",{style:{fontWeight:900,fontSize:12,color:idx<3?T.green:T.textDim,width:18,textAlign:"center",flexShrink:0}},idx+1),
               p?React.createElement(Avatar,{name:p.name,pos:p.pos,size:32}):React.createElement("div",{style:{width:32,height:32,borderRadius:"50%",background:T.bgInput,flexShrink:0}}),
               React.createElement("div",{style:{flex:1,minWidth:0}},
@@ -8552,7 +8562,7 @@ export default function App(){
           })
         ),
         !sleeperTrending&&React.createElement("div",{style:{marginTop:16,textAlign:"center"}},
-          React.createElement("button",{onClick:loadSleeperTrending,style:{padding:"10px 20px",borderRadius:10,border:"1px solid "+T.border,background:T.bgCard,color:T.textSub,fontWeight:700,fontSize:12,cursor:"pointer"}},"Load Sleeper Trending")
+          React.createElement("button",{onClick:()=>loadSleeperTrending(true),style:{padding:"10px 20px",borderRadius:10,border:"1px solid "+T.border,background:"var(--afdp-card-gradient, "+T.bgCard+")",color:T.textSub,fontWeight:700,fontSize:12,cursor:"pointer"}},"Load Sleeper Trending")
         )
       ),
 
@@ -8564,8 +8574,8 @@ export default function App(){
               React.createElement("div",{style:{fontWeight:900,fontSize:22,color:T.text,marginBottom:10}},"Your Watchlist is Empty"),
               React.createElement("div",{style:{fontSize:14,color:T.textSub,lineHeight:1.6,marginBottom:20,maxWidth:280,margin:"0 auto 20px"}},"Track players to monitor their value changes"),
               React.createElement("div",{style:{position:"relative",width:"100%",maxWidth:320,margin:"0 auto"}},
-                React.createElement("input",{value:watchlistSearch,onChange:function(e){setWatchlistSearch(e.target.value);},placeholder:"Search players to watch...",style:Object.assign({},inpS,{background:T.bgCard,borderRadius:12,border:"1px solid "+T.border})}),
-                watchlistSearch&&React.createElement("div",{style:{position:"absolute",top:"calc(100%+4px)",left:0,right:0,background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:10,zIndex:50,marginTop:4}},
+                React.createElement("input",{value:watchlistSearch,onChange:function(e){setWatchlistSearch(e.target.value);},placeholder:"Search players to watch...",style:Object.assign({},inpS,{background:"var(--afdp-card-gradient, "+T.bgCard+")",borderRadius:12,border:"1px solid "+T.border})}),
+                watchlistSearch&&React.createElement("div",{style:{position:"absolute",top:"calc(100%+4px)",left:0,right:0,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:10,zIndex:50,marginTop:4}},
                   rankedPlayers.filter(function(p){return p.name.toLowerCase().includes(watchlistSearch.toLowerCase())&&watchlist.indexOf(p.name)===-1;}).slice(0,6).map(function(p){
                     return React.createElement("div",{key:p.name,onClick:function(){setWatchlist(function(w){var n=w.concat([p.name]);try{localStorage.setItem('fdp_wl_v1',JSON.stringify(n));}catch(e){}return n;});setWatchlistSnapshots(function(s){var n=Object.assign({},s);if(!(p.name in n)){n[p.name]=p.tradeVal;try{localStorage.setItem('fdp_wls_v1',JSON.stringify(n));}catch(e){}}return n;});setWatchlistSearch("");},style:{padding:"10px 14px",cursor:"pointer",borderBottom:"1px solid "+T.border,display:"flex",alignItems:"center",gap:8}},
                       React.createElement(PBadge,{pos:p.pos}),
@@ -8577,7 +8587,7 @@ export default function App(){
               )
             )
           :React.createElement("div",{style:{padding:"16px"}},
-              (function(){var wlPlayers=rankedPlayers.filter(function(p){return watchlist.indexOf(p.name)!==-1;});var wlTotal=wlPlayers.reduce(function(s,p){return s+(p.tradeVal||0);},0);var wlChange=wlPlayers.reduce(function(s,p){var snap=watchlistSnapshots[p.name];return snap!=null?s+((p.tradeVal||0)-snap):s;},0);return React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:14,padding:"12px 16px",marginBottom:12,display:"flex",justifyContent:"space-between",alignItems:"center"}},
+              (function(){var wlPlayers=rankedPlayers.filter(function(p){return watchlist.indexOf(p.name)!==-1;});var wlTotal=wlPlayers.reduce(function(s,p){return s+(p.tradeVal||0);},0);var wlChange=wlPlayers.reduce(function(s,p){var snap=watchlistSnapshots[p.name];return snap!=null?s+((p.tradeVal||0)-snap):s;},0);return React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:14,padding:"12px 16px",marginBottom:12,display:"flex",justifyContent:"space-between",alignItems:"center"}},
                 React.createElement("div",null,
                   React.createElement("div",{style:{fontSize:10,color:T.textSub,fontWeight:700}},"WATCHLIST VALUE"),
                   React.createElement("div",{style:{fontWeight:900,fontSize:20,color:T.purpleLight}},wlTotal.toLocaleString())
@@ -8593,7 +8603,7 @@ export default function App(){
               );})(),
               React.createElement("div",{style:{position:"relative",marginBottom:12}},
                 React.createElement("input",{value:watchlistSearch,onChange:function(e){setWatchlistSearch(e.target.value);},placeholder:"Add player to watchlist...",style:Object.assign({},inpS)}),
-                watchlistSearch&&React.createElement("div",{style:{position:"absolute",top:"calc(100% + 4px)",left:0,right:0,background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:10,zIndex:50}},
+                watchlistSearch&&React.createElement("div",{style:{position:"absolute",top:"calc(100% + 4px)",left:0,right:0,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:10,zIndex:50}},
                   rankedPlayers.filter(function(p){return p.name.toLowerCase().includes(watchlistSearch.toLowerCase())&&watchlist.indexOf(p.name)===-1;}).slice(0,5).map(function(p){
                     return React.createElement("div",{key:p.name,onClick:function(){setWatchlist(function(w){var n=w.concat([p.name]);try{localStorage.setItem('fdp_wl_v1',JSON.stringify(n));}catch(e){}return n;});setWatchlistSnapshots(function(s){var n=Object.assign({},s);if(!(p.name in n)){n[p.name]=p.tradeVal;try{localStorage.setItem('fdp_wls_v1',JSON.stringify(n));}catch(e){}}return n;});setWatchlistSearch("");},style:{padding:"10px 14px",cursor:"pointer",borderBottom:"1px solid "+T.border,display:"flex",alignItems:"center",gap:8}},
                       React.createElement(PBadge,{pos:p.pos}),
@@ -8604,7 +8614,7 @@ export default function App(){
                 )
               ),
               rankedPlayers.filter(function(p){return watchlist.indexOf(p.name)!==-1;}).map(function(p){
-                return React.createElement("div",{key:p.name,style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:12,padding:"10px 14px",marginBottom:8,display:"flex",alignItems:"center",gap:10}},
+                return React.createElement("div",{key:p.name,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:12,padding:"10px 14px",marginBottom:8,display:"flex",alignItems:"center",gap:10}},
                   React.createElement(Avatar,{name:p.name,pos:p.pos,size:32}),
                   React.createElement(PBadge,{pos:p.pos,rank:p.posRank}),
                   React.createElement("div",{style:{flex:1}},
@@ -8632,7 +8642,7 @@ export default function App(){
             React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Find the best keepers for your dynasty league")
           )
         ),
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:16,marginBottom:14}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:16,marginBottom:14}},
           React.createElement("div",{style:{display:"flex",gap:8,marginBottom:12}},
             React.createElement("select",{value:keeperTeam,onChange:function(e){setKeeperTeam(Number(e.target.value));setKeeperCalced(false);},style:{flex:1,background:T.bgInput,color:T.text,border:"1px solid "+T.border,borderRadius:10,padding:"10px 14px",fontSize:13,outline:"none"}},
               activeTeams.map(function(t,i){return React.createElement("option",{key:i,value:i},t.name);})
@@ -8665,7 +8675,7 @@ export default function App(){
           React.createElement("div",{style:{fontWeight:700,fontSize:16,marginBottom:12,color:T.purpleLight}},keeperSummary.rows.length?keeperSummary.rows.length+" Recommended Keepers":"No positive-value keepers at this cost"),
           keeperSummary.rows.map(function(row,i){
             var p=row.player;var savings=row.net;
-            return React.createElement("div",{key:p.name,style:{background:T.bgCard,border:"1px solid "+(savings>20?T.green+"44":T.border),borderRadius:12,padding:"14px 16px",marginBottom:10}},
+            return React.createElement("div",{key:p.name,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+(savings>20?T.green+"44":T.border),borderRadius:12,padding:"14px 16px",marginBottom:10}},
               React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:8}},
                 React.createElement("div",{style:{width:28,height:28,borderRadius:"50%",background:T.purple,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:900,fontSize:12,color:"#fff",flexShrink:0}},i+1),
                 React.createElement(Avatar,{name:p.name,pos:p.pos,size:36}),
@@ -8699,7 +8709,7 @@ export default function App(){
             React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Dynasty value head-to-head")
           )
         ),
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:20,marginBottom:16,position:"relative"}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,padding:20,marginBottom:16,position:"relative"}},
           React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr 1px 1fr",gap:0,marginBottom:16}},
             React.createElement("div",{style:{paddingRight:16}},
               React.createElement("div",{style:{display:"flex",alignItems:"center",gap:6,marginBottom:12}},
@@ -8709,7 +8719,7 @@ export default function App(){
               React.createElement("div",{style:{position:"relative"}},
                 React.createElement("span",{style:{position:"absolute",left:10,top:"50%",transform:"translateY(-50%)",color:T.textDim,fontSize:12}},"Q"),
                 React.createElement("input",{value:compareS1,onChange:function(e){setCompareS1(e.target.value);setCompareP1(null);},placeholder:"Search playe...",style:Object.assign({},inpS,{paddingLeft:28,fontSize:13})}),
-                compareS1&&!compareP1&&React.createElement("div",{style:{position:"absolute",top:"calc(100% + 4px)",left:0,right:0,zIndex:200,background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:10,overflow:"hidden",boxShadow:"0 8px 24px #0008"}},
+                compareS1&&!compareP1&&React.createElement("div",{style:{position:"absolute",top:"calc(100% + 4px)",left:0,right:0,zIndex:200,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:10,overflow:"hidden",boxShadow:"0 8px 24px #0008"}},
                   rankedPlayers.filter(function(p){return p.name.toLowerCase().includes(compareS1.toLowerCase());}).slice(0,4).map(function(p){
                     return React.createElement("button",{key:p.name,onClick:function(){setCompareP1(p);setCompareS1(p.name);},style:{display:"flex",alignItems:"center",gap:8,width:"100%",background:"none",border:"none",borderBottom:"1px solid "+T.border,padding:"8px 12px",cursor:"pointer",textAlign:"left"}},
                       React.createElement(Avatar,{name:p.name,pos:p.pos,size:22}),
@@ -8733,7 +8743,7 @@ export default function App(){
               React.createElement("div",{style:{position:"relative"}},
                 React.createElement("span",{style:{position:"absolute",left:10,top:"50%",transform:"translateY(-50%)",color:T.textDim,fontSize:12}},"Q"),
                 React.createElement("input",{value:compareS2,onChange:function(e){setCompareS2(e.target.value);setCompareP2(null);},placeholder:"Search playe...",style:Object.assign({},inpS,{paddingLeft:28,fontSize:13})}),
-                compareS2&&!compareP2&&React.createElement("div",{style:{position:"absolute",top:"calc(100% + 4px)",left:0,right:0,zIndex:200,background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:10,overflow:"hidden",boxShadow:"0 8px 24px #0008"}},
+                compareS2&&!compareP2&&React.createElement("div",{style:{position:"absolute",top:"calc(100% + 4px)",left:0,right:0,zIndex:200,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:10,overflow:"hidden",boxShadow:"0 8px 24px #0008"}},
                   rankedPlayers.filter(function(p){return p.name.toLowerCase().includes(compareS2.toLowerCase());}).slice(0,4).map(function(p){
                     return React.createElement("button",{key:p.name,onClick:function(){setCompareP2(p);setCompareS2(p.name);},style:{display:"flex",alignItems:"center",gap:8,width:"100%",background:"none",border:"none",borderBottom:"1px solid "+T.border,padding:"8px 12px",cursor:"pointer",textAlign:"left"}},
                       React.createElement(Avatar,{name:p.name,pos:p.pos,size:22}),
@@ -8775,7 +8785,7 @@ export default function App(){
             ["Scarcity",sc1.l,sc2.l,["Elite","Scarce","Available","Deep"].indexOf(sc1.l),["Elite","Scarce","Available","Deep"].indexOf(sc2.l),true]
           ];
           return React.createElement("div",null,
-            React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:14,padding:16,marginBottom:12}},
+            React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:14,padding:16,marginBottom:12}},
               rows.map(function(row,ri){
                 var winner=row[5]?(row[3]<row[4]?0:row[3]>row[4]?1:-1):(row[3]>row[4]?0:row[3]<row[4]?1:-1);
                 return React.createElement("div",{key:row[0],style:{display:"grid",gridTemplateColumns:"1fr auto 1fr",gap:8,alignItems:"center",marginBottom:ri<rows.length-1?"10px":"0",paddingBottom:ri<rows.length-1?"10px":"0",borderBottom:ri<rows.length-1?"1px solid "+T.border:"none"}},
@@ -8795,7 +8805,7 @@ export default function App(){
                 {label:"Age Curve",v1:ab1*100,v2:ab2*100,max:Math.max(ab1,ab2,1)*100,fmt:function(v){return v>=100?"+"+Math.round(v-100)+"%":"-"+Math.round(100-v)+"%";}},
                 {label:"Pos Rank",v1:Math.max(1,50-(compareP1.posRank||50)),v2:Math.max(1,50-(compareP2.posRank||50)),max:49,fmt:function(v){return "#"+Math.max(1,50-Math.round(v));}}
               ];
-              return React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"14px 16px",marginBottom:12}},
+              return React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"14px 16px",marginBottom:12}},
                 React.createElement("div",{style:{fontSize:10,fontWeight:800,color:T.textDim,letterSpacing:1,marginBottom:10}},"HEAD-TO-HEAD"),
                 bars.map(function(b){
                   var pct1=b.max>0?Math.round(b.v1/b.max*100):0;
@@ -8842,7 +8852,7 @@ export default function App(){
               if(Math.abs(ageScore)>5)reasons.push((ageScore>0?p1.name:p2.name)+" is younger (better long-term)");
               if(Math.abs(curveScore)>5)reasons.push((curveScore>0?p1.name:p2.name)+" has a better dynasty curve");
               if(Math.abs(rankScore)>5)reasons.push((rankScore>0?p1.name:p2.name)+" has a higher position rank");
-              return React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+confColor+"44",borderRadius:12,padding:"14px 16px",marginBottom:10}},
+              return React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+confColor+"44",borderRadius:12,padding:"14px 16px",marginBottom:10}},
                 React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:8}},
                   React.createElement(Avatar,{name:pick.name,pos:pick.pos,size:32}),
                   React.createElement("div",null,
@@ -8878,8 +8888,8 @@ export default function App(){
         tradeHistory.length>2&&React.createElement("div",{style:{marginBottom:12}},
           React.createElement("input",{value:histSearch,onChange:function(e){setHistSearch(e.target.value);},placeholder:"Search trades by player name...",style:Object.assign({},inpS)})
         ),
-        tradeHistory.length===0&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"48px 20px",textAlign:"center"}},
-          React.createElement("div",{style:{fontSize:44,marginBottom:12}},"📋"),
+        tradeHistory.length===0&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"48px 20px",textAlign:"center"}},
+          React.createElement("div",{style:{fontSize:44,marginBottom:12}},uiIcon("clipboard")),
           React.createElement("div",{style:{fontWeight:700,fontSize:17,marginBottom:6}},"No Saved Trades"),
           React.createElement("div",{style:{fontSize:13,color:T.textSub,lineHeight:1.6}},"Analyze a trade and hit \"Save Trade\" to build your history")
         ),
@@ -8897,7 +8907,7 @@ export default function App(){
           var valShift=curB-curA-(entry.tvB-entry.tvA);
           var shiftLabel=!comparable?"Current values are not directly comparable":valShift>200?"Trade improved":valShift<-200?"Trade worsened":"Holding steady";
           var shiftColor=!comparable?T.textSub:valShift>200?T.green:valShift<-200?T.red:T.textSub;
-          return React.createElement("div",{key:entry.id,style:{background:T.bgCard,border:"1px solid "+(fair?T.green+"44":aWins?T.gold+"44":T.red+"44"),borderRadius:12,padding:"14px",marginBottom:10}},
+          return React.createElement("div",{key:entry.id,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+(fair?T.green+"44":aWins?T.gold+"44":T.red+"44"),borderRadius:12,padding:"14px",marginBottom:10}},
             React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}},
               React.createElement("div",{style:{fontWeight:800,fontSize:13,color:vc}},vt),
               React.createElement("div",{style:{fontSize:10,color:T.textDim}},entry.date+(entry.scoring?" · "+entry.scoring:""))
@@ -8967,9 +8977,9 @@ export default function App(){
           [["Trade","trade"],["Rankings","rankings"],["Reports","reports"]].map(function(l){return React.createElement("span",{key:l[0],onClick:function(){setTab(l[1]);window.scrollTo(0,0);},style:{fontSize:12,color:T.purple,cursor:"pointer",fontWeight:600}},l[0]);})
         ),
         React.createElement("div",{style:{display:"flex",justifyContent:"center",gap:8,marginBottom:14}},
-          React.createElement("button",{onClick:function(){window.open("https://twitter.com/intent/tweet?url="+encodeURIComponent("https://fantasydraftpros.com")+"&text="+encodeURIComponent("Best dynasty fantasy football trade analyzer!"),"_blank");},style:{width:34,height:34,borderRadius:"50%",background:T.bgCard,border:"1px solid "+T.border,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",fontSize:13,color:T.textSub,fontWeight:700}},"X"),
-          React.createElement("button",{onClick:function(){window.open("https://reddit.com/submit?url="+encodeURIComponent("https://fantasydraftpros.com"),"_blank");},style:{width:34,height:34,borderRadius:"50%",background:T.bgCard,border:"1px solid "+T.border,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",fontSize:12,color:T.textSub,fontWeight:700}},"r/"),
-          React.createElement("button",{onClick:function(){navigator.clipboard.writeText("https://fantasydraftpros.com");},style:{width:34,height:34,borderRadius:"50%",background:T.bgCard,border:"1px solid "+T.border,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",fontSize:13,color:T.textSub}},"🔗")
+          React.createElement("button",{onClick:function(){window.open("https://twitter.com/intent/tweet?url="+encodeURIComponent("https://fantasydraftpros.com")+"&text="+encodeURIComponent("Best dynasty fantasy football trade analyzer!"),"_blank");},style:{width:34,height:34,borderRadius:"50%",background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",fontSize:13,color:T.textSub,fontWeight:700}},"X"),
+          React.createElement("button",{onClick:function(){window.open("https://reddit.com/submit?url="+encodeURIComponent("https://fantasydraftpros.com"),"_blank");},style:{width:34,height:34,borderRadius:"50%",background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",fontSize:12,color:T.textSub,fontWeight:700}},"r/"),
+          React.createElement("button",{"aria-label":"Copy website link",onClick:function(){navigator.clipboard.writeText("https://fantasydraftpros.com");},style:{width:34,height:34,borderRadius:"50%",background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",fontSize:13,color:T.textSub}},uiIcon("link"))
         ),
         React.createElement("div",{style:{fontSize:10,color:T.textDim,lineHeight:1.6,marginBottom:4}},"© 2026 Fantasy Draft Pros · All rights reserved"),
         React.createElement("div",{style:{fontSize:9,color:T.textDim,lineHeight:1.5}},"Player values powered by FDP. Not affiliated with Sleeper, ESPN, or Yahoo. For entertainment only.")
@@ -8982,22 +8992,22 @@ export default function App(){
 
       // sub-nav pills
       React.createElement("div",{style:{position:"relative",borderBottom:"1px solid "+T.border},className:"afdp-section-navigation"},
-        isDesktop&&React.createElement("button",{onClick:function(){reportsTabsRef.current&&reportsTabsRef.current.scrollBy({left:-200,behavior:"smooth"});},style:{position:"absolute",left:0,top:"50%",transform:"translateY(-50%)",zIndex:2,background:T.bgCard,border:"1px solid "+T.border,borderRadius:"50%",width:28,height:28,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",color:T.text,fontSize:14,padding:0}},"‹"),
+        isDesktop&&React.createElement("button",{onClick:function(){reportsTabsRef.current&&reportsTabsRef.current.scrollBy({left:-200,behavior:"smooth"});},style:{position:"absolute",left:0,top:"50%",transform:"translateY(-50%)",zIndex:2,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:"50%",width:28,height:28,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",color:T.text,fontSize:14,padding:0}},"‹"),
         React.createElement("div",{ref:reportsTabsRef,style:{display:"flex",gap:6,padding:isDesktop?"12px 36px":"12px 16px",overflowX:"auto",WebkitOverflowScrolling:"touch",msOverflowStyle:"none",scrollbarWidth:"none"},className:"afdp-section-tabs","aria-label":"Research reports tools"},
-          [["dynasty","\uD83D\uDCC4","Dynasty Reports"],["news","\uD83D\uDCF0","Trending"],["stats","\uD83D\uDCCA","Live Stats"]].concat(user&&user.isAdmin?[["export","\uD83D\uDD17","Export & Share"]]:[]).concat([["upgrade","\u2728","Upgrade"],["faq","\u2753","FAQ"],["help","\uD83D\uDCA1","Help"],["contact","\u2709","Contact"]]).map(function(s){
+          [["dynasty","afdp-icon:file","Dynasty Reports"],["news","afdp-icon:news","Fantasy News"],["stats","afdp-icon:chart","Live Stats"]].concat(user&&user.isAdmin?[["export","afdp-icon:link","Export & Share"]]:[]).concat([["upgrade","afdp-icon:star","Upgrade"],["faq","afdp-icon:help","FAQ"],["help","afdp-icon:bulb","Help"],["contact","afdp-icon:mail","Contact"]]).map(function(s){
             var active=reportSubTab===s[0];
             var isUpgrade=s[0]==="upgrade";
-            return React.createElement("button",{key:s[0],onClick:function(){setReportSubTab(s[0]);},"aria-pressed":active,style:{whiteSpace:"nowrap",display:"flex",alignItems:"center",gap:6,padding:"8px 14px",borderRadius:10,border:"1px solid "+(active?T.purple:(isUpgrade?T.purple:T.border)),background:active?T.purple:(isUpgrade?"linear-gradient(135deg,"+T.purple+",#1e40af)":"transparent"),color:(active||isUpgrade)?"#fff":T.textSub,fontWeight:700,fontSize:12,cursor:"pointer",flexShrink:0}},
-              React.createElement("span",{style:{fontSize:13}},s[1]),s[2]
+            return React.createElement("button",{key:s[0],onClick:function(){setReportSubTab(s[0]);},"aria-pressed":active,style:{whiteSpace:"nowrap",display:"flex",alignItems:"center",gap:6,padding:"8px 14px",borderRadius:10,border:"1px solid "+(active?T.purple:(isUpgrade?T.purple:T.border)),background:active?T.purple:(isUpgrade?"var(--afdp-action-gradient)":"transparent"),color:(active||isUpgrade)?"#fff":T.textSub,fontWeight:700,fontSize:12,cursor:"pointer",flexShrink:0}},
+              React.createElement("span",{style:{fontSize:13}},uiGlyph(s[1])),s[2]
             );
           })
         ),
-        isDesktop&&React.createElement("button",{onClick:function(){reportsTabsRef.current&&reportsTabsRef.current.scrollBy({left:200,behavior:"smooth"});},style:{position:"absolute",right:0,top:"50%",transform:"translateY(-50%)",zIndex:2,background:T.bgCard,border:"1px solid "+T.border,borderRadius:"50%",width:28,height:28,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",color:T.text,fontSize:14,padding:0}},"›")
+        isDesktop&&React.createElement("button",{onClick:function(){reportsTabsRef.current&&reportsTabsRef.current.scrollBy({left:200,behavior:"smooth"});},style:{position:"absolute",right:0,top:"50%",transform:"translateY(-50%)",zIndex:2,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:"50%",width:28,height:28,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",color:T.text,fontSize:14,padding:0}},"›")
       ),
       // Dynasty Reports
       reportSubTab==="dynasty"&&React.createElement("div",{style:{padding:"20px 16px"}},
         React.createElement("div",{style:{display:"flex",alignItems:"flex-start",gap:14,marginBottom:8}},
-          React.createElement("span",{style:{fontSize:40,color:"#60a5fa",flexShrink:0,lineHeight:1}},"\uD83D\uDCC4"),
+          React.createElement("span",{style:{fontSize:40,color:"#60a5fa",flexShrink:0,lineHeight:1}},uiIcon("file")),
           React.createElement("div",null,
             React.createElement("div",{style:{fontWeight:900,fontSize:28,color:T.text,lineHeight:1.2}},"Dynasty Market Reports"),
             React.createElement("div",{style:{fontSize:12,color:T.textSub,marginTop:4}},"2026 Season Opener Edition · Updated September 2026")
@@ -9029,7 +9039,7 @@ export default function App(){
           // Extract first player from body
           var rpMatch=r.body.match(/^([A-Z][a-z'-]+(?:\s+[A-Z][a-z'-]+)+)\s*\(/);
           var rpPlayer=rpMatch?rankedPlayers.find(function(p){return p.name===rpMatch[1];}):null;
-          return React.createElement("div",{key:r.title,style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:16,marginBottom:10}},
+          return React.createElement("div",{key:r.title,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:16,marginBottom:10}},
             React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:8}},
               React.createElement("span",{style:{background:r.tagColor+"22",color:r.tagColor,fontWeight:800,fontSize:11,padding:"3px 10px",borderRadius:20}},r.tag),
               React.createElement("div",{style:{fontWeight:800,fontSize:15,color:T.text,flex:1}},r.title)
@@ -9045,22 +9055,24 @@ export default function App(){
       ),
       // Player News — Sleeper Trending
       reportSubTab==="news"&&React.createElement("div",{style:{padding:"20px 16px"}},
+        paidAccess&&React.createElement(NewsDesk,{edgeUrl:EDGE_URL,apiKey:SUPA_KEY,token:user?.token}),
         React.createElement("div",{style:{display:"flex",alignItems:"center",gap:12,marginBottom:16}},
-          React.createElement("span",{style:{fontSize:40,color:"#60a5fa",flexShrink:0,lineHeight:1}},"📰"),
+          React.createElement("span",{style:{fontSize:40,color:"#60a5fa",flexShrink:0,lineHeight:1}},uiIcon("news")),
           React.createElement("div",null,
             React.createElement("div",{style:{fontWeight:900,fontSize:24,color:T.text,lineHeight:1.1}},"Trending Players"),
             React.createElement("div",{style:{fontSize:12,color:T.textSub}},"24-hour add/drop activity from Sleeper leagues")
           )
         ),
         React.createElement("div",{style:{display:"flex",gap:8,marginBottom:16}},
-          React.createElement("button",{onClick:function(){setSleeperTrending(null);loadSleeperTrending();},style:{flex:1,padding:"11px",borderRadius:10,border:"none",background:"#22c55e",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},"↻ Refresh Trending"),
+          React.createElement("button",{onClick:function(){loadSleeperTrending(true);},style:{flex:1,padding:"11px",borderRadius:10,border:"none",background:"#22c55e",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},"↻ Refresh Trending"),
           sleeperTrending&&React.createElement("div",{style:{display:"flex",alignItems:"center",padding:"0 12px",borderRadius:10,border:"1px solid "+T.border,fontSize:11,color:T.textSub,whiteSpace:"nowrap"}},"Updated "+(new Date(sleeperTrending.ts)).toLocaleTimeString())
         ),
-        !sleeperTrending&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"48px 20px",textAlign:"center"}},
-          React.createElement("div",{style:{fontSize:36,marginBottom:10}},"📊"),
+        trendingError&&React.createElement("p",{role:"status",style:{color:T.textSub}},trendingError),
+        !sleeperTrending&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"48px 20px",textAlign:"center"}},
+          React.createElement("div",{style:{fontSize:36,marginBottom:10}},uiIcon("chart")),
           React.createElement("div",{style:{fontWeight:700,fontSize:15,marginBottom:6}},"Load Trending Players"),
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:16}},"24-hour add/drop data from Sleeper"),
-          React.createElement("button",{onClick:loadSleeperTrending,style:{padding:"11px 24px",borderRadius:10,border:"none",background:T.purple,color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},"Load Now")
+          React.createElement("button",{onClick:()=>loadSleeperTrending(true),style:{padding:"11px 24px",borderRadius:10,border:"none",background:T.purple,color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},"Load Now")
         ),
         sleeperTrending&&React.createElement("div",null,
           React.createElement("div",{style:{fontWeight:800,fontSize:16,marginBottom:10,display:"flex",alignItems:"center",gap:8}},
@@ -9072,7 +9084,7 @@ export default function App(){
             var name=p?p.name:("Player "+item.player_id);
             var pos=p?p.pos:"?";
             var tv=p?p.tradeVal:0;
-            return React.createElement("div",{key:item.player_id,style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:10,padding:"10px 14px",marginBottom:6,display:"flex",alignItems:"center",gap:10}},
+            return React.createElement("div",{key:item.player_id,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:10,padding:"10px 14px",marginBottom:6,display:"flex",alignItems:"center",gap:10}},
               p&&React.createElement(Avatar,{name:p.name,pos:p.pos,size:36}),
               !p&&React.createElement("div",{style:{width:36,height:36,borderRadius:"50%",background:T.bgInput,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:700,color:T.textSub,flexShrink:0}},pos),
               React.createElement("div",{style:{flex:1}},
@@ -9094,7 +9106,7 @@ export default function App(){
             var name=p?p.name:("Player "+item.player_id);
             var pos=p?p.pos:"?";
             var tv=p?p.tradeVal:0;
-            return React.createElement("div",{key:item.player_id,style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:10,padding:"10px 14px",marginBottom:6,display:"flex",alignItems:"center",gap:10}},
+            return React.createElement("div",{key:item.player_id,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:10,padding:"10px 14px",marginBottom:6,display:"flex",alignItems:"center",gap:10}},
               p&&React.createElement(Avatar,{name:p.name,pos:p.pos,size:36}),
               !p&&React.createElement("div",{style:{width:36,height:36,borderRadius:"50%",background:T.bgInput,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:700,color:T.textSub,flexShrink:0}},pos),
               React.createElement("div",{style:{flex:1}},
@@ -9112,7 +9124,7 @@ export default function App(){
       // LIVE STATS
       reportSubTab==="stats"&&React.createElement("div",{style:{padding:"20px 16px"}},
         React.createElement("div",{style:{display:"flex",alignItems:"center",gap:12,marginBottom:16}},
-          React.createElement("span",{style:{fontSize:36,color:T.green,lineHeight:1}},"📊"),
+          React.createElement("span",{style:{fontSize:36,color:T.green,lineHeight:1}},uiIcon("chart")),
           React.createElement("div",null,
             React.createElement("div",{style:{fontWeight:900,fontSize:24}},"Live Stats"),
             React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Real weekly stats from Sleeper")
@@ -9123,13 +9135,13 @@ export default function App(){
           sleeperStats&&React.createElement("div",{style:{display:"flex",alignItems:"center",padding:"0 12px",borderRadius:10,border:"1px solid "+T.border,fontSize:11,color:T.textSub,whiteSpace:"nowrap"}},"Wk "+sleeperStats.week)
         ),
         sleeperStatsError&&React.createElement("div",{role:"status",style:{color:T.gold,fontSize:12,marginBottom:10}},sleeperStatsError),
-        !sleeperStats&&!sleeperStatsLoading&&React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"48px 20px",textAlign:"center"}},
-          React.createElement("div",{style:{fontSize:36,marginBottom:10}},"📈"),
+        !sleeperStats&&!sleeperStatsLoading&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"48px 20px",textAlign:"center"}},
+          React.createElement("div",{style:{fontSize:36,marginBottom:10}},uiIcon("trend")),
           React.createElement("div",{style:{fontWeight:700,fontSize:15,marginBottom:6}},"Load Weekly Stats"),
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:16}},"Pulls actual scoring stats from the authorized Sleeper data source"),
           React.createElement("button",{onClick:loadSleeperStats,style:{padding:"11px 24px",borderRadius:10,border:"none",background:T.purple,color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},"Load Now")
         ),
-        sleeperStats&&sleeperStats.data&&(function(){var allEntries=Object.entries(sleeperStats.data);var hasData=allEntries.some(function(e){var s=e[1]||{};return (s.pts_ppr||s.pts_half_ppr||s.pts_std||0)>0;});if(!hasData)return React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"48px 20px",textAlign:"center"}},React.createElement("div",{style:{fontSize:36,marginBottom:10}},"📭"),React.createElement("div",{style:{fontWeight:700,fontSize:15,marginBottom:6,color:T.text}},"No Stats Available"),React.createElement("div",{style:{fontSize:13,color:T.textSub,lineHeight:1.6,maxWidth:280,margin:"0 auto"}},"No positive scoring results were returned for this week. Actual zero or negative fantasy scores may still be present."));return null;})(),
+        sleeperStats&&sleeperStats.data&&(function(){var allEntries=Object.entries(sleeperStats.data);var hasData=allEntries.some(function(e){var s=e[1]||{};return (s.pts_ppr||s.pts_half_ppr||s.pts_std||0)>0;});if(!hasData)return React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"48px 20px",textAlign:"center"}},React.createElement("div",{style:{fontSize:36,marginBottom:10}},uiIcon("inbox")),React.createElement("div",{style:{fontWeight:700,fontSize:15,marginBottom:6,color:T.text}},"No Stats Available"),React.createElement("div",{style:{fontSize:13,color:T.textSub,lineHeight:1.6,maxWidth:280,margin:"0 auto"}},"No positive scoring results were returned for this week. Actual zero or negative fantasy scores may still be present."));return null;})(),
         sleeperStats&&sleeperStats.data&&React.createElement("div",null,
           React.createElement("div",{style:{fontSize:11,color:T.textSub,fontWeight:600,marginBottom:10}},"TOP SCORERS — WEEK "+sleeperStats.week),
           (function(){
@@ -9144,7 +9156,7 @@ export default function App(){
             return scored.slice(0,25).map(function(item,idx){
               var p=item.player;
               var ag=ageGrade(p.pos,p.age||0);
-              return React.createElement("div",{key:item.pid,onClick:function(){addToTrade(p);},style:{background:T.bgCard,border:"1px solid "+(idx<3?T.gold+"44":T.border),borderRadius:10,padding:"10px 14px",marginBottom:6,display:"flex",alignItems:"center",gap:10,cursor:"pointer"}},
+              return React.createElement("div",{key:item.pid,onClick:function(){addToTrade(p);},style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+(idx<3?T.gold+"44":T.border),borderRadius:10,padding:"10px 14px",marginBottom:6,display:"flex",alignItems:"center",gap:10,cursor:"pointer"}},
                 React.createElement("div",{style:{width:24,fontWeight:900,fontSize:12,color:idx<3?T.gold:T.textDim,flexShrink:0,textAlign:"center"}},"#"+(idx+1)),
                 React.createElement(Avatar,{name:p.name,pos:p.pos,size:34}),
                 React.createElement("div",{style:{flex:1,minWidth:0}},
@@ -9171,23 +9183,23 @@ export default function App(){
       // Export & Share
       reportSubTab==="export"&&user&&user.isAdmin&&React.createElement("div",{style:{padding:"20px 16px"}},
         React.createElement("div",{style:{display:"flex",alignItems:"center",gap:12,marginBottom:20}},
-          React.createElement("span",{style:{fontSize:36,color:"#818cf8",flexShrink:0,lineHeight:1}},"\uD83D\uDD17"),
+          React.createElement("span",{style:{fontSize:36,color:"#818cf8",flexShrink:0,lineHeight:1}},uiIcon("link")),
           React.createElement("div",{style:{fontWeight:900,fontSize:28,color:T.text,lineHeight:1.1}},"Export & Share")
         ),
         React.createElement("div",{style:{fontWeight:800,fontSize:18,color:T.text,marginBottom:10}},"Generate Graphics"),
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"28px 20px",textAlign:"center",marginBottom:20}},
-          React.createElement("div",{style:{fontSize:32,marginBottom:8}},"🖼️"),
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"28px 20px",textAlign:"center",marginBottom:20}},
+          React.createElement("div",{style:{fontSize:32,marginBottom:8}},uiIcon("image")),
           React.createElement("div",{style:{fontWeight:700,fontSize:15,color:T.text,marginBottom:6}},"Coming Soon"),
           React.createElement("div",{style:{fontSize:13,color:T.textSub,lineHeight:1.6,maxWidth:280,margin:"0 auto"}},"Shareable graphics for power rankings, trade breakdowns, and playoff brackets are in development.")
         ),
         React.createElement("button",{onClick:function(){
-          var text="🏆 Fantasy Draft Pros — Dynasty Rankings\n\n"+rankedPlayers.filter(function(p){return ["QB","RB","WR","TE"].indexOf(p.pos)>=0;}).slice(0,20).map(function(p,i){return (i+1)+". "+p.name+" ("+p.pos+", "+p.team+") — Value: "+(p.tradeVal||0).toLocaleString();}).join("\n")+"\n\nfantasydraftpros.com";
+          var text="Fantasy Draft Pros — Dynasty Rankings\n\n"+rankedPlayers.filter(function(p){return ["QB","RB","WR","TE"].indexOf(p.pos)>=0;}).slice(0,20).map(function(p,i){return (i+1)+". "+p.name+" ("+p.pos+", "+p.team+") — Value: "+(p.tradeVal||0).toLocaleString();}).join("\n")+"\n\nfantasydraftpros.com";
           navigator.clipboard.writeText(text);
         },style:{width:"100%",padding:"16px",borderRadius:14,border:"none",background:"#3b82f6",color:"#fff",fontWeight:700,fontSize:16,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:8,marginBottom:28}},
-          React.createElement("span",{style:{fontSize:18}},"📋"),"Copy Rankings Summary"
+          React.createElement("span",{style:{fontSize:18}},uiIcon("clipboard")),"Copy Rankings Summary"
         ),
         React.createElement("div",{style:{fontWeight:800,fontSize:18,color:T.text,marginBottom:14}},"Export Data"),
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"16px",marginBottom:14}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"16px",marginBottom:14}},
           React.createElement("div",{style:{fontWeight:700,fontSize:15,color:T.text,marginBottom:12}},"Download Options"),
           React.createElement("button",{onClick:function(){
             var hdr="Name,Position,Team,Age,Rank,Trade Value,ADP\n";
@@ -9196,10 +9208,10 @@ export default function App(){
             var url=URL.createObjectURL(blob);
             var a=document.createElement("a");a.href=url;a.download="fantasy-draft-pros-rankings.csv";a.click();URL.revokeObjectURL(url);
           },style:{width:"100%",padding:"14px",borderRadius:10,border:"none",background:"#22c55e",color:"#fff",fontWeight:700,fontSize:15,cursor:"pointer",marginBottom:8,display:"flex",alignItems:"center",justifyContent:"center",gap:8}},
-            React.createElement("span",null,"⬇"),"Export to CSV"
+            React.createElement("span",null,uiIcon("download")),"Export to CSV"
           ),
           React.createElement("button",{onClick:function(){window.print();},style:{width:"100%",padding:"14px",borderRadius:10,border:"none",background:"#22c55e",color:"#fff",fontWeight:700,fontSize:15,cursor:"pointer",marginBottom:8,display:"flex",alignItems:"center",justifyContent:"center",gap:8}},
-            React.createElement("span",null,"🖨"),"Print / Save as PDF"
+            React.createElement("span",null,uiIcon("print")),"Print / Save as PDF"
           ),
           React.createElement("button",{onClick:function(){
             var data=rankedPlayers.map(function(p){return {name:p.name,pos:p.pos,team:p.team,age:p.age,rank:p.rank,tradeVal:p.tradeVal,adp:p.adp};});
@@ -9207,10 +9219,10 @@ export default function App(){
             var url=URL.createObjectURL(blob);
             var a=document.createElement("a");a.href=url;a.download="fantasy-draft-pros-rankings.json";a.click();URL.revokeObjectURL(url);
           },style:{width:"100%",padding:"14px",borderRadius:10,border:"none",background:"#22c55e",color:"#fff",fontWeight:700,fontSize:15,cursor:"pointer",marginBottom:8,display:"flex",alignItems:"center",justifyContent:"center",gap:8}},
-            React.createElement("span",null,"⬇"),"Export to JSON"
+            React.createElement("span",null,uiIcon("download")),"Export to JSON"
           )
         ),
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"16px",marginBottom:14}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"16px",marginBottom:14}},
           React.createElement("div",{style:{fontWeight:700,fontSize:15,color:T.text,marginBottom:12}},"Share to Social Media"),
           (function(){
             var siteUrl=encodeURIComponent("https://fantasydraftpros.com");
@@ -9221,7 +9233,7 @@ export default function App(){
               ["r/  Share to Reddit","https://reddit.com/submit?url="+siteUrl+"&title="+txt],
             ].map(function(btn){
               return React.createElement("button",{key:btn[0],onClick:function(){window.open(btn[1],"_blank","noopener");},style:{width:"100%",padding:"14px",borderRadius:10,border:"none",background:T.bgInput,color:T.text,fontWeight:600,fontSize:14,cursor:"pointer",marginBottom:8,display:"flex",alignItems:"center",justifyContent:"center",gap:8}},btn[0]);
-            }).concat([React.createElement("button",{key:"copylink",onClick:function(){navigator.clipboard.writeText("https://fantasydraftpros.com");},style:{width:"100%",padding:"14px",borderRadius:10,border:"none",background:T.bgInput,color:T.text,fontWeight:600,fontSize:14,cursor:"pointer",marginBottom:8,display:"flex",alignItems:"center",justifyContent:"center",gap:8}},"🔗  Copy Link")]);
+            }).concat([React.createElement("button",{key:"copylink",onClick:function(){navigator.clipboard.writeText("https://fantasydraftpros.com");},style:{width:"100%",padding:"14px",borderRadius:10,border:"none",background:T.bgInput,color:T.text,fontWeight:600,fontSize:14,cursor:"pointer",marginBottom:8,display:"flex",alignItems:"center",justifyContent:"center",gap:8}},uiLabel("link","Copy Link"))]);
           })()
         ),
         React.createElement("div",{style:{background:T.purpleDim,border:"1px solid "+T.borderPurple,borderRadius:14,padding:"16px",marginBottom:8}},
@@ -9245,15 +9257,15 @@ export default function App(){
           React.createElement("div",{style:{fontWeight:900,fontSize:30,color:T.text,marginTop:16,marginBottom:8}},"Choose Your Plan"),
           React.createElement("div",{style:{fontSize:14,color:T.textSub,lineHeight:1.6}},"Start with our free tier or unlock premium features with Pro")
         ),
-        React.createElement("div",{style:{display:"flex",background:T.bgCard,borderRadius:12,padding:4,marginBottom:24}},
+        React.createElement("div",{style:{display:"flex",background:"var(--afdp-card-gradient, "+T.bgCard+")",borderRadius:12,padding:4,marginBottom:24}},
           React.createElement("button",{onClick:function(){setBillingPeriod("monthly");},style:{flex:1,padding:"10px",borderRadius:10,border:"none",background:billingPeriod==="monthly"?T.bgInput:"transparent",color:billingPeriod==="monthly"?T.text:T.textSub,fontWeight:700,fontSize:14,cursor:"pointer"}},"Monthly"),
           React.createElement("button",{onClick:function(){setBillingPeriod("yearly");},style:{flex:1,padding:"10px",borderRadius:10,border:"none",background:billingPeriod==="yearly"?"#f97316":"transparent",color:billingPeriod==="yearly"?"#fff":T.textSub,fontWeight:700,fontSize:14,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:6}},
-            React.createElement("span",null,"\u26A1"),"Yearly",
+            React.createElement("span",null,uiIcon("bolt")),"Yearly",
             billingPeriod==="yearly"&&React.createElement("span",{style:{background:"#22c55e",color:"#fff",fontSize:10,fontWeight:800,padding:"2px 6px",borderRadius:8}},"SAVE 40%")
           )
         ),
         // Subscription Management card
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"16px",marginBottom:20}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"16px",marginBottom:20}},
           React.createElement("div",{style:{fontWeight:800,fontSize:16,color:T.text,marginBottom:16}},"Subscription Management"),
           React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",marginBottom:12}},
             React.createElement("div",null,
@@ -9266,10 +9278,10 @@ export default function App(){
             )
           ),
           React.createElement("div",{style:{fontSize:13,color:T.textSub,marginBottom:16,display:"flex",alignItems:"center",gap:6}},
-            React.createElement("span",null,"\uD83D\uDCC5"),isPro?(user?.plan||"pro")+" plan — billed "+(billingPeriod==="yearly"?"annually":"monthly"):"Free plan — no billing"
+            React.createElement("span",null,uiIcon("calendar")),isPro?(user?.plan||"pro")+" plan — billed "+(billingPeriod==="yearly"?"annually":"monthly"):"Free plan — no billing"
           ),
           isPro&&user?.plan==="pro"&&React.createElement("div",{style:{marginBottom:12}},
-            React.createElement("button",{onClick:function(){handleCheckout("elite",billingPeriod);},disabled:checkoutLoading,style:{width:"100%",padding:"12px",borderRadius:10,border:"none",background:"linear-gradient(135deg,#f59e0b,#d97706)",color:"#fff",fontWeight:800,fontSize:14,cursor:checkoutLoading?"wait":"pointer",opacity:checkoutLoading?0.7:1}},"⚡ Upgrade to Elite"),
+            React.createElement("button",{onClick:function(){handleCheckout("elite",billingPeriod);},disabled:checkoutLoading,style:{width:"100%",padding:"12px",borderRadius:10,border:"none",background:"linear-gradient(135deg,#f59e0b,#d97706)",color:"#fff",fontWeight:800,fontSize:14,cursor:checkoutLoading?"wait":"pointer",opacity:checkoutLoading?0.7:1}},uiLabel("bolt","Upgrade to Elite")),
             React.createElement("div",{style:{fontSize:11,color:T.textSub,textAlign:"center",marginTop:4}},"Vegas lines, game totals & more")
           ),
           isPro&&React.createElement("div",{style:{borderTop:"1px solid "+T.border,paddingTop:12}},
@@ -9285,7 +9297,7 @@ export default function App(){
           )
         ),
         // Free plan card
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"20px",marginBottom:12}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"20px",marginBottom:12}},
           React.createElement("div",{style:{fontWeight:800,fontSize:20,color:T.text,marginBottom:4}},"Free"),
           React.createElement("div",{style:{fontWeight:900,fontSize:28,color:T.text,marginBottom:4}},"$0"),
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:16}},"Forever free · No credit card required"),
@@ -9300,17 +9312,17 @@ export default function App(){
         React.createElement("div",{style:{background:"#fff8f0",border:"2px solid #f97316",borderRadius:14,padding:"20px",marginBottom:24,position:"relative",overflow:"hidden"}},
           React.createElement("div",{style:{position:"absolute",top:0,right:0,background:"#f97316",color:"#fff",fontWeight:800,fontSize:11,padding:"6px 14px",borderRadius:"0 14px 0 14px"}},"POPULAR"),
           React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:8}},
-            React.createElement("div",{style:{fontWeight:800,fontSize:20,color:"#1a1a2e"}},"Pro"),
-            React.createElement("span",{style:{background:"#f97316",color:"#fff",fontWeight:800,fontSize:11,padding:"4px 10px",borderRadius:20,display:"flex",alignItems:"center",gap:4}},"\u2728 PRO")
+            React.createElement("div",{style:{fontWeight:800,fontSize:20,color:"#142133"}},"Pro"),
+            React.createElement("span",{style:{background:"#f97316",color:"#fff",fontWeight:800,fontSize:11,padding:"4px 10px",borderRadius:20,display:"flex",alignItems:"center",gap:4}},uiLabel("star","PRO"))
           ),
-          React.createElement("div",{style:{fontWeight:900,fontSize:32,color:"#1a1a2e",marginBottom:2}},"$2.99",React.createElement("span",{style:{fontSize:14,fontWeight:400,color:"#666"}},"/month")),
+          React.createElement("div",{style:{fontWeight:900,fontSize:32,color:"#142133",marginBottom:2}},"$2.99",React.createElement("span",{style:{fontSize:14,fontWeight:400,color:"#666"}},"/month")),
           React.createElement("div",{style:{marginBottom:8}},
             React.createElement("span",{style:{fontSize:13,color:"#999",textDecoration:"line-through",marginRight:8}},"$59.88/year"),
             React.createElement("span",{style:{fontSize:13,color:"#22c55e",fontWeight:700}},"$35.88/year")
           ),
           React.createElement("div",{style:{display:"inline-block",background:"#ccfbf1",color:"#065f46",fontWeight:700,fontSize:12,padding:"4px 12px",borderRadius:20,marginBottom:16}},"Paid subscription"),
           ["Unlimited Trade Analyzer analyses","League import (Sleeper, ESPN)","Trade Finder for league trades","League Intelligence & roster analysis","Game Lines & Vegas context","Value History tracking","Why Value Changed insights","Dynasty rankings (600+ players)","Watchlist & alerts","Priority support"].map(function(f){
-            return React.createElement("div",{key:f,style:{display:"flex",alignItems:"center",gap:10,marginBottom:10,fontSize:14,color:"#1a1a2e"}},
+            return React.createElement("div",{key:f,style:{display:"flex",alignItems:"center",gap:10,marginBottom:10,fontSize:14,color:"#142133"}},
               React.createElement("span",{style:{color:"#22c55e",fontWeight:700,fontSize:16}},"\u2713"),f
             );
           }),
@@ -9318,11 +9330,11 @@ export default function App(){
               postPaymentStatus&&React.createElement("div",{style:{marginTop:6,fontSize:11,color:postPaymentLoading?T.textSub:T.red,textAlign:"center"}},postPaymentStatus)),checkoutErr&&React.createElement("div",{style:{marginTop:8,padding:"8px 12px",background:"#ff000020",border:"1px solid #ff000044",borderRadius:8,fontSize:12,color:"#ff6b6b",textAlign:"center"}},checkoutErr))
         ),
         // Elite plan card
-        React.createElement("div",{style:{background:T.bgCard,border:"2px solid "+T.borderPurple,borderRadius:14,padding:"20px",marginBottom:24,position:"relative",overflow:"hidden"}},
-          React.createElement("div",{style:{position:"absolute",top:0,right:0,background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",fontWeight:800,fontSize:11,padding:"6px 14px",borderRadius:"0 14px 0 14px"}},"ELITE"),
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"2px solid "+T.borderPurple,borderRadius:14,padding:"20px",marginBottom:24,position:"relative",overflow:"hidden"}},
+          React.createElement("div",{style:{position:"absolute",top:0,right:0,background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:800,fontSize:11,padding:"6px 14px",borderRadius:"0 14px 0 14px"}},"ELITE"),
           React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:8}},
             React.createElement("div",{style:{fontWeight:800,fontSize:20,color:T.purpleLight}},"Elite"),
-            React.createElement("span",{style:{background:T.purpleDim,color:T.purpleLight,fontWeight:800,fontSize:11,padding:"4px 10px",borderRadius:20}},"⚡ ELITE")
+            React.createElement("span",{style:{background:T.purpleDim,color:T.purpleLight,fontWeight:800,fontSize:11,padding:"4px 10px",borderRadius:20}},uiLabel("bolt","ELITE"))
           ),
           React.createElement("div",{style:{fontWeight:900,fontSize:32,color:T.text,marginBottom:2}},"$9.99",React.createElement("span",{style:{fontSize:14,fontWeight:400,color:T.textSub}},"/month")),
           React.createElement("div",{style:{marginBottom:16}},
@@ -9333,7 +9345,7 @@ export default function App(){
               React.createElement("span",{style:{color:T.purpleLight,fontWeight:700,fontSize:16}},"✓"),f
             );
           }),
-          user&&user.plan==="elite"?React.createElement("button",{disabled:true,style:{width:"100%",marginTop:16,padding:"14px",borderRadius:12,border:"none",background:T.purpleDim,color:T.purpleLight,fontWeight:800,fontSize:15,cursor:"default"}},"✓ Current Plan"):React.createElement("button",{onClick:function(){handleCheckout("elite",billingPeriod);},style:{width:"100%",marginTop:16,padding:"14px",borderRadius:12,border:"none",background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",fontWeight:800,fontSize:15,cursor:"pointer"}},"Upgrade to Elite →")
+          user&&user.plan==="elite"?React.createElement("button",{disabled:true,style:{width:"100%",marginTop:16,padding:"14px",borderRadius:12,border:"none",background:T.purpleDim,color:T.purpleLight,fontWeight:800,fontSize:15,cursor:"default"}},"✓ Current Plan"):React.createElement("button",{onClick:function(){handleCheckout("elite",billingPeriod);},style:{width:"100%",marginTop:16,padding:"14px",borderRadius:12,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:800,fontSize:15,cursor:"pointer"}},"Upgrade to Elite →")
         ),
         // FAQ
         React.createElement("div",{style:{background:"#eef2ff",borderRadius:14,padding:"20px",marginBottom:24}},
@@ -9354,8 +9366,8 @@ export default function App(){
       ),
       // Contact
       reportSubTab==="contact"&&React.createElement("div",{style:{padding:"16px"}},
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:"28px 20px",textAlign:"center",marginBottom:20}},
-          React.createElement("div",{style:{width:64,height:64,borderRadius:16,background:T.purple,display:"flex",alignItems:"center",justifyContent:"center",fontSize:28,margin:"0 auto 16px"}},"✉"),
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,padding:"28px 20px",textAlign:"center",marginBottom:20}},
+          React.createElement("div",{style:{width:64,height:64,borderRadius:16,background:T.purple,display:"flex",alignItems:"center",justifyContent:"center",fontSize:28,margin:"0 auto 16px"}},uiIcon("mail")),
           React.createElement("div",{style:{fontWeight:900,fontSize:26,color:T.text,marginBottom:8}},"Get in Touch"),
           React.createElement("div",{style:{fontSize:14,color:T.textSub,lineHeight:1.6,marginBottom:24}},"We're here to help with any questions or feedback"),
           React.createElement("div",{style:{textAlign:"left",marginBottom:12}},
@@ -9386,16 +9398,16 @@ export default function App(){
             React.createElement("span",null,"➤"),"Send Message"
           )
         ),
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"16px",marginBottom:12,display:"flex",alignItems:"flex-start",gap:12}},
-          React.createElement("div",{style:{width:40,height:40,borderRadius:10,background:T.purpleDim,border:"1px solid "+T.borderPurple,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,flexShrink:0}},"💬"),
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"16px",marginBottom:12,display:"flex",alignItems:"flex-start",gap:12}},
+          React.createElement("div",{style:{width:40,height:40,borderRadius:10,background:T.purpleDim,border:"1px solid "+T.borderPurple,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,flexShrink:0}},uiIcon("chat")),
           React.createElement("div",null,
             React.createElement("div",{style:{fontWeight:800,fontSize:15,color:T.text,marginBottom:4}},"Email Support"),
             React.createElement("div",{style:{fontSize:13,color:T.textSub,marginBottom:8}},"Prefer to email directly? Reach out to us at:"),
-            React.createElement("div",{style:{fontSize:13,color:T.purple,fontWeight:600,display:"flex",alignItems:"center",gap:6}},"✉ fantasydraftproshelp@gmail.com")
+            React.createElement("div",{style:{fontSize:13,color:T.purple,fontWeight:600,display:"flex",alignItems:"center",gap:6}},uiLabel("mail","fantasydraftproshelp@gmail.com"))
           )
         ),
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"16px",marginBottom:16,display:"flex",alignItems:"flex-start",gap:12}},
-          React.createElement("div",{style:{width:40,height:40,borderRadius:10,background:T.purpleDim,border:"1px solid "+T.borderPurple,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,flexShrink:0}},"❓"),
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"16px",marginBottom:16,display:"flex",alignItems:"flex-start",gap:12}},
+          React.createElement("div",{style:{width:40,height:40,borderRadius:10,background:T.purpleDim,border:"1px solid "+T.borderPurple,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,flexShrink:0}},uiIcon("help")),
           React.createElement("div",null,
             React.createElement("div",{style:{fontWeight:800,fontSize:15,color:T.text,marginBottom:8}},"Common Topics"),
             ["Trade analysis and recommendations","Platform integration issues","Feature requests and suggestions","Account and authentication help","Bug reports and technical issues"].map(function(t){
@@ -9421,7 +9433,7 @@ export default function App(){
         ),
         FAQS.map(function(f,i){
           var open=faqOpen===i;
-          return React.createElement("div",{key:i,style:{background:T.bgCard,border:"1px solid "+(open?T.borderPurple:T.border),borderRadius:12,marginBottom:8,overflow:"hidden"}},
+          return React.createElement("div",{key:i,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+(open?T.borderPurple:T.border),borderRadius:12,marginBottom:8,overflow:"hidden"}},
             React.createElement("button",{onClick:function(){setFaqOpen(open?null:i);},style:{width:"100%",display:"flex",justifyContent:"space-between",alignItems:"center",padding:"14px 16px",background:"none",border:"none",cursor:"pointer",textAlign:"left",gap:12}},
               React.createElement("span",{style:{fontWeight:600,fontSize:13,color:open?T.purple:T.text,lineHeight:1.4}},f.q),
               React.createElement("span",{style:{color:T.textDim,fontSize:14,flexShrink:0}},open?"▲":"▼")
@@ -9429,7 +9441,7 @@ export default function App(){
             open&&React.createElement("div",{style:{padding:"0 16px 14px",fontSize:13,color:T.textSub,lineHeight:1.6}},f.a)
           );
         }),
-        React.createElement("div",{style:{textAlign:"center",marginTop:20,padding:"16px",background:T.bgCard,border:"1px solid "+T.border,borderRadius:12}},
+        React.createElement("div",{style:{textAlign:"center",marginTop:20,padding:"16px",background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12}},
           React.createElement("div",{style:{fontSize:13,color:T.textSub,marginBottom:8}},"Still have questions?"),
           React.createElement("button",{onClick:function(){setReportSubTab("contact");},style:{padding:"10px 24px",borderRadius:10,border:"none",background:T.purple,color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},"Contact Us")
         )
@@ -9441,15 +9453,15 @@ export default function App(){
           React.createElement("div",{style:{fontSize:13,color:T.textSub}},"Guides for getting the most out of Fantasy Draft Pros")
         ),
         [
-          {icon:"⚖️",title:"Using the Trade Analyzer",steps:["Go to the Trade tab","Select your league type (Dynasty/Redraft) and scoring format","Search for and add players to Team A and Team B","Optionally add FAAB dollars or draft picks","Hit Analyze Trade to see the verdict and value breakdown"]},
-          {icon:"🏈",title:"Importing Your League",steps:["Go to the League tab (Pro required)","Choose your platform: Sleeper, ESPN, Yahoo (manual), or Manual","For Sleeper: enter your username and select your league","For ESPN: enter your League ID, year, and session cookies","Your rosters and team data will sync automatically"]},
-          {icon:"📊",title:"Reading Player Values",steps:["FDP Value is a 0\u20139,999 scale — higher means greater dynasty trade value","Values change based on format (1QB vs SF, PPR vs Standard, TEP)","Toggle SF to boost QB values for Superflex leagues","Toggle TEP to boost TE values for TE Premium leagues","Use the Rankings tab to see full position-by-position values","Tier 1 = elite, Tier 5 = borderline starter","Tap 'Why this value?' on any player page for a breakdown"]},
-          {icon:"🔄",title:"Sharing a Trade",steps:["Build your trade in the Trade Analyzer","Click Analyze Trade then Share Trade","Copy the link to send anyone — it auto-loads the trade","Or share directly to X/Twitter or WhatsApp"]},
-          {icon:"⭐",title:"Pro Features",steps:["Upgrade to Pro for unlimited trades and full rankings","Pro unlocks league import, power rankings, waiver wire, and lineup optimizer","Go to Reports → Upgrade to see all Pro features and pricing"]}
+          {icon:"afdp-icon:trade",title:"Using the Trade Analyzer",steps:["Go to the Trade tab","Select your league type (Dynasty/Redraft) and scoring format","Search for and add players to Team A and Team B","Optionally add FAAB dollars or draft picks","Hit Analyze Trade to see the verdict and value breakdown"]},
+          {icon:"afdp-icon:football",title:"Importing Your League",steps:["Go to the League tab (Pro required)","Choose your platform: Sleeper, ESPN, Yahoo (manual), or Manual","For Sleeper: enter your username and select your league","For ESPN: enter your League ID, year, and session cookies","Your rosters and team data will sync automatically"]},
+          {icon:"afdp-icon:chart",title:"Reading Player Values",steps:["FDP Value is a 0\u20139,999 scale — higher means greater dynasty trade value","Values change based on format (1QB vs SF, PPR vs Standard, TEP)","Toggle SF to boost QB values for Superflex leagues","Toggle TEP to boost TE values for TE Premium leagues","Use the Rankings tab to see full position-by-position values","Tier 1 = elite, Tier 5 = borderline starter","Tap 'Why this value?' on any player page for a breakdown"]},
+          {icon:"afdp-icon:refresh",title:"Sharing a Trade",steps:["Build your trade in the Trade Analyzer","Click Analyze Trade then Share Trade","Copy the link to send anyone — it auto-loads the trade","Or share directly to X/Twitter or WhatsApp"]},
+          {icon:"afdp-icon:star",title:"Pro Features",steps:["Upgrade to Pro for unlimited trades and full rankings","Pro unlocks league import, power rankings, waiver wire, and lineup optimizer","Go to Reports → Upgrade to see all Pro features and pricing"]}
         ].map(function(section){
-          return React.createElement("div",{key:section.title,style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"16px",marginBottom:12}},
+          return React.createElement("div",{key:section.title,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"16px",marginBottom:12}},
             React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:12}},
-              React.createElement("span",{style:{fontSize:22}},section.icon),
+              React.createElement("span",{style:{fontSize:22}},uiGlyph(section.icon)),
               React.createElement("div",{style:{fontWeight:800,fontSize:15,color:T.text}},section.title)
             ),
             section.steps.map(function(step,i){
@@ -9460,7 +9472,7 @@ export default function App(){
             })
           );
         }),
-        React.createElement("div",{style:{textAlign:"center",marginTop:8,padding:"16px",background:T.bgCard,border:"1px solid "+T.border,borderRadius:12}},
+        React.createElement("div",{style:{textAlign:"center",marginTop:8,padding:"16px",background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12}},
           React.createElement("div",{style:{fontSize:13,color:T.textSub,marginBottom:8}},"Need more help?"),
           React.createElement("button",{onClick:function(){setReportSubTab("contact");},style:{padding:"10px 24px",borderRadius:10,border:"none",background:T.purple,color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},"Contact Support")
         )
@@ -9469,26 +9481,26 @@ export default function App(){
 
     // ════ ADMIN TAB ════
     tab==="admin"&&(!user||!user.isAdmin)&&React.createElement("div",{style:{padding:"60px 24px",textAlign:"center",paddingBottom:100}},
-      React.createElement("div",{style:{width:72,height:72,borderRadius:20,background:T.purpleDim,border:"1px solid "+T.borderPurple,display:"flex",alignItems:"center",justifyContent:"center",fontSize:36,margin:"0 auto 20px"}},"🔒"),
+      React.createElement("div",{style:{width:72,height:72,borderRadius:20,background:T.purpleDim,border:"1px solid "+T.borderPurple,display:"flex",alignItems:"center",justifyContent:"center",fontSize:36,margin:"0 auto 20px"}},uiIcon("lock")),
       React.createElement("div",{style:{fontWeight:900,fontSize:24,color:T.text,marginBottom:10}},"Restricted Access"),
       React.createElement("div",{style:{fontSize:14,color:T.textSub,lineHeight:1.6,marginBottom:28,maxWidth:280,margin:"0 auto 28px"}},"This area is restricted to authorized administrators only."),
-      React.createElement("button",{onClick:function(){setTab("trade");},style:{padding:"14px 32px",borderRadius:14,border:"none",background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",fontWeight:800,fontSize:15,cursor:"pointer"}},"Back to Trade")
+      React.createElement("button",{onClick:function(){setTab("trade");},style:{padding:"14px 32px",borderRadius:14,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:800,fontSize:15,cursor:"pointer"}},"Back to Trade")
     ),
     paidAccess&&tab==="admin"&&user&&user.isAdmin&&React.createElement("div",{style:{paddingBottom:80},className:"afdp-section-shell"},
       React.createElement("header",{className:"afdp-section-header"},React.createElement("h1",null,"Administration"),React.createElement("p",null,"Platform analytics, system management and value controls.")),
 
       // sub-nav
       React.createElement("div",{style:{position:"relative",borderBottom:"1px solid "+T.border},className:"afdp-section-navigation"},
-        isDesktop&&React.createElement("button",{onClick:function(){adminTabsRef.current&&adminTabsRef.current.scrollBy({left:-200,behavior:"smooth"});},style:{position:"absolute",left:0,top:"50%",transform:"translateY(-50%)",zIndex:2,background:T.bgCard,border:"1px solid "+T.border,borderRadius:"50%",width:28,height:28,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",color:T.text,fontSize:14,padding:0}},"‹"),
+        isDesktop&&React.createElement("button",{onClick:function(){adminTabsRef.current&&adminTabsRef.current.scrollBy({left:-200,behavior:"smooth"});},style:{position:"absolute",left:0,top:"50%",transform:"translateY(-50%)",zIndex:2,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:"50%",width:28,height:28,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",color:T.text,fontSize:14,padding:0}},"‹"),
         React.createElement("div",{ref:adminTabsRef,style:{display:"flex",gap:6,padding:isDesktop?"12px 36px":"12px 16px",overflowX:"auto",WebkitOverflowScrolling:"touch",msOverflowStyle:"none",scrollbarWidth:"none"},className:"afdp-section-tabs","aria-label":"Administration tools"},
-          [["analytics","📊","Analytics"],["system","\u21BA","System"],["valuetuner","\u2AE5","Value Tuner"],["rbcontext","\u270E","RB Context"],["rbai","\u2728","RB AI"],["headshots","\uD83D\uDC64","Headshots"],["idpupload","\u2B06","IDP Upload"]].map(function(s){
+          [["analytics","afdp-icon:chart","Analytics"],["system","\u21BA","System"],["valuetuner","\u2AE5","Value Tuner"],["rbcontext","\u270E","RB Context"],["rbai","afdp-icon:star","RB AI"],["headshots","afdp-icon:user","Headshots"],["idpupload","afdp-icon:upload","IDP Upload"]].map(function(s){
             var active=adminSubTab===s[0];
             return React.createElement("button",{key:s[0],onClick:function(){setAdminSubTab(s[0]);},"aria-pressed":active,style:{whiteSpace:"nowrap",display:"flex",alignItems:"center",gap:5,padding:"8px 12px",borderRadius:10,border:"1px solid "+(active?T.purple:T.border),background:active?T.purple:"transparent",color:active?"#fff":T.textSub,fontWeight:700,fontSize:12,cursor:"pointer",flexShrink:0}},
-              React.createElement("span",null,s[1]),s[2]
+              React.createElement("span",null,uiGlyph(s[1])),s[2]
             );
           })
         ),
-        isDesktop&&React.createElement("button",{onClick:function(){adminTabsRef.current&&adminTabsRef.current.scrollBy({left:200,behavior:"smooth"});},style:{position:"absolute",right:0,top:"50%",transform:"translateY(-50%)",zIndex:2,background:T.bgCard,border:"1px solid "+T.border,borderRadius:"50%",width:28,height:28,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",color:T.text,fontSize:14,padding:0}},"›")
+        isDesktop&&React.createElement("button",{onClick:function(){adminTabsRef.current&&adminTabsRef.current.scrollBy({left:200,behavior:"smooth"});},style:{position:"absolute",right:0,top:"50%",transform:"translateY(-50%)",zIndex:2,background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:"50%",width:28,height:28,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",color:T.text,fontSize:14,padding:0}},"›")
       ),
       // SYSTEM sub-tab
       adminSubTab==="analytics"&&React.createElement(AnalyticsDashboard,{T:T,data:analyticsData,loading:analyticsLoading,onLoad:loadAnalytics}),
@@ -9496,7 +9508,7 @@ export default function App(){
         // Sync Hub header
         React.createElement("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:16}},
           React.createElement("div",{style:{fontWeight:900,fontSize:24,color:T.text}},"Sync Hub"),
-          React.createElement("button",{onClick:function(){loadLiveProj();},style:{display:"flex",alignItems:"center",gap:6,padding:"10px 16px",borderRadius:10,border:"1px solid "+T.border,background:T.bgInput,color:T.text,fontWeight:700,fontSize:13,cursor:"pointer"}},liveProjLoading?"\u23F3 Loading...":"\u21BA Refresh Status")
+          React.createElement("button",{onClick:function(){loadLiveProj();},style:{display:"flex",alignItems:"center",gap:6,padding:"10px 16px",borderRadius:10,border:"1px solid "+T.border,background:T.bgInput,color:T.text,fontWeight:700,fontSize:13,cursor:"pointer"}},liveProjLoading?uiLabel("hourglass","Loading..."):"\u21BA Refresh Status")
         ),
         // Registry cards — real data
         (function(){
@@ -9509,9 +9521,9 @@ export default function App(){
           var syncLabel=liveProj?"Week "+liveProj.week+" loaded":"Never synced";
           var syncColor=liveProj?"#22c55e":"#ef4444";
           return React.createElement(React.Fragment,null,
-            React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"18px",marginBottom:12}},
+            React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"18px",marginBottom:12}},
               React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:12}},
-                React.createElement("span",{style:{fontSize:20,color:"#3b82f6"}},"\uD83D\uDDC4"),
+                React.createElement("span",{style:{fontSize:20,color:"#3b82f6"}},uiIcon("database")),
                 React.createElement("span",{style:{fontWeight:800,fontSize:16,color:T.text}},"Player Registry")
               ),
               React.createElement("div",{style:{fontSize:13,color:T.textSub,marginBottom:4}},"Total Players"),
@@ -9519,7 +9531,7 @@ export default function App(){
               React.createElement("div",{style:{fontSize:13,color:T.textSub,marginBottom:2}},"IDP Players"),
               React.createElement("div",{style:{fontSize:14,fontWeight:700,color:"#22c55e"}},idpC+" ranked")
             ),
-            React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"18px",marginBottom:12}},
+            React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"18px",marginBottom:12}},
               React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:12}},
                 React.createElement("span",{style:{fontSize:20,color:"#22c55e"}},"\u2197"),
                 React.createElement("span",{style:{fontWeight:800,fontSize:16,color:T.text}},"Weekly Projections")
@@ -9530,7 +9542,7 @@ export default function App(){
               React.createElement("div",{style:{fontSize:14,fontWeight:700,color:syncColor}},syncLabel)
             ),
             // Position Coverage
-            React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"18px",marginBottom:12}},
+            React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"18px",marginBottom:12}},
               React.createElement("div",{style:{fontWeight:800,fontSize:16,color:T.text,marginBottom:14}},"Position Coverage"),
               React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}},
                 [["QB",qbC],["RB",rbC],["WR",wrC],["TE",teC],["DL/LB/DB",idpC]].map(function(p){
@@ -9544,10 +9556,10 @@ export default function App(){
           );
         })(),
         // Sync Actions
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"18px",marginBottom:12}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"18px",marginBottom:12}},
           React.createElement("div",{style:{fontWeight:800,fontSize:16,color:T.text,marginBottom:4}},"Sync Actions"),
           adminSyncStatus.lastSync&&React.createElement("div",{style:{fontSize:11,color:T.green,marginBottom:12}},"✓ "+adminSyncStatus.type+" synced · "+new Date(adminSyncStatus.lastSync).toLocaleTimeString()),
-          [["Sync Players","Update rosters, teams, and status","\uD83D\uDDC4","#3b82f6"],["Sync Values","Pull Sleeper weekly projections","\u2197","#22c55e"],["Rebuild Player Values","Recalculate all trade values now","\u26E8","#1d4ed8"],["Full Pipeline","Sync values + rebuild all","\u26A1","#1d4ed8"]].map(function(a){
+          [["Sync Players","Update rosters, teams, and status","afdp-icon:database","#3b82f6"],["Sync Values","Pull Sleeper weekly projections","\u2197","#22c55e"],["Rebuild Player Values","Recalculate all trade values now","\u26E8","#1d4ed8"],["Full Pipeline","Sync values + rebuild all","afdp-icon:bolt","#1d4ed8"]].map(function(a){
             var sel=adminSyncSel===a[0];
             var isSyncing=adminSyncStatus.syncing&&adminSyncStatus.type===a[0];
             return React.createElement("div",{key:a[0],onClick:function(){
@@ -9561,16 +9573,16 @@ export default function App(){
                 setTimeout(function(){setAdminSyncStatus({syncing:false,lastSync:Date.now(),type:a[0]});},1200);
               }
             },style:{border:"1px solid "+(sel?T.borderPurple:T.border),borderRadius:12,padding:"18px",marginBottom:10,textAlign:"center",cursor:"pointer",background:sel?T.purpleDim:T.bgInput}},
-              React.createElement("div",{style:{fontSize:28,color:a[3],marginBottom:8}},isSyncing?"\u23F3":a[2]),
+              React.createElement("div",{style:{fontSize:28,color:a[3],marginBottom:8}},isSyncing?uiIcon("hourglass"):uiGlyph(a[2])),
               React.createElement("div",{style:{fontWeight:800,fontSize:15,color:T.text,marginBottom:4}},a[0]),
               React.createElement("div",{style:{fontSize:12,color:T.textSub}},a[1])
             );
           })
         ),
         // System Health
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"18px",marginBottom:12}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"18px",marginBottom:12}},
           React.createElement("div",{style:{display:"flex",alignItems:"center",marginBottom:16}},
-            React.createElement("span",{style:{fontSize:20,color:T.purple,marginRight:10}},"\u26A1"),
+            React.createElement("span",{style:{fontSize:20,color:T.purple,marginRight:10}},uiIcon("bolt")),
             React.createElement("div",{style:{flex:1}},
               React.createElement("div",{style:{fontWeight:800,fontSize:16,color:T.text}},"System Health"),
               React.createElement("div",{style:{fontSize:11,color:T.textSub}},"Last checked: "+new Date(healthCheckedAt).toLocaleTimeString())
@@ -9591,15 +9603,15 @@ export default function App(){
             var hsCount=UNQ.filter(function(p){return !!headshot(p.name);}).length;
             var hsPct=Math.round(hsCount/Math.max(totalPlayers,1)*100);
             var checks=[
-              ["Player Database","\uD83D\uDDC4",totalPlayers+" players loaded (QB:"+qbCount+" RB:"+rbCount+" WR:"+wrCount+" TE:"+teCount+" IDP:"+idpCount+")",totalPlayers>100],
+              ["Player Database","afdp-icon:database",totalPlayers+" players loaded (QB:"+qbCount+" RB:"+rbCount+" WR:"+wrCount+" TE:"+teCount+" IDP:"+idpCount+")",totalPlayers>100],
               ["Values Engine","\u2197",rankedCount>0?rankedCount+" players ranked & valued":"Values not computed",rankedCount>0],
-              ["Headshot Coverage","\uD83D\uDDBC",hsPct+"% coverage ("+hsCount+"/"+totalPlayers+")",hsPct>=50],
-              ["Unresolved Entities","\u2705","0 data conflicts",true]
+              ["Headshot Coverage","afdp-icon:image",hsPct+"% coverage ("+hsCount+"/"+totalPlayers+")",hsPct>=50],
+              ["Unresolved Entities","afdp-icon:check","0 data conflicts",true]
             ];
             return checks.map(function(h){
               return React.createElement("div",{key:h[0],style:{background:T.bgInput,borderRadius:10,padding:"14px",marginBottom:8}},
                 React.createElement("div",{style:{display:"flex",alignItems:"center",gap:6,marginBottom:6}},
-                  React.createElement("span",{style:{fontSize:16,color:h[3]?T.green:T.textDim}},h[1]),
+                  React.createElement("span",{style:{fontSize:16,color:h[3]?T.green:T.textDim}},uiGlyph(h[1])),
                   React.createElement("span",{style:{fontWeight:700,fontSize:14,color:T.text}},h[0])
                 ),
                 React.createElement("div",{style:{display:"flex",alignItems:"center",gap:6}},
@@ -9611,16 +9623,16 @@ export default function App(){
           })()
         ),
         // Season Context
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"18px",marginBottom:12}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"18px",marginBottom:12}},
           React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:14}},
-            React.createElement("span",{style:{fontSize:20,color:T.purple}},"\uD83D\uDCC5"),
+            React.createElement("span",{style:{fontSize:20,color:T.purple}},uiIcon("calendar")),
             React.createElement("span",{style:{fontWeight:800,fontSize:18,color:T.text}},"Season Context")
           ),
           React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:12}},
             [["League Year","2026","#fff"],["Last Completed","2025","#fff"],["Phase","Postseason",T.purple],["Value Epoch","POST_2025","#22c55e"]].map(function(s){
               return React.createElement("div",{key:s[0],style:{background:T.bgInput,borderRadius:10,padding:"14px"}},
                 React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:4}},s[0]),
-                React.createElement("div",{style:{fontWeight:900,fontSize:18,color:s[2]}},s[1])
+                React.createElement("div",{style:{fontWeight:900,fontSize:18,color:s[2]}},uiGlyph(s[1]))
               );
             })
           ),
@@ -9632,22 +9644,22 @@ export default function App(){
           )
         ),
         // Value Rebuild
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"18px",marginBottom:12}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"18px",marginBottom:12}},
           React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:16}},
-            React.createElement("span",{style:{fontSize:20,color:T.purple}},"\uD83D\uDDC4"),
+            React.createElement("span",{style:{fontSize:20,color:T.purple}},uiIcon("database")),
             React.createElement("span",{style:{fontWeight:800,fontSize:18,color:T.text}},"Value Rebuild")
           ),
           React.createElement("div",{style:{textAlign:"center",padding:"24px 0",color:T.textSub,fontSize:14}},"No rebuild has been run yet")
         ),
         // Trigger Rebuild
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"18px",marginBottom:12}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"18px",marginBottom:12}},
           React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:12}},
-            React.createElement("span",{style:{fontSize:20,color:T.purple}},"\u25B6"),
+            React.createElement("span",{style:{fontSize:20,color:T.purple}},uiIcon("play")),
             React.createElement("span",{style:{fontWeight:800,fontSize:18,color:T.text}},"Trigger Rebuild")
           ),
           React.createElement("div",{style:{background:"#2d1a00",border:"1px solid #f59e0b",borderRadius:10,padding:"14px",marginBottom:14}},
             React.createElement("div",{style:{display:"flex",gap:8}},
-              React.createElement("span",{style:{color:"#f59e0b",fontSize:18,flexShrink:0}},"\u26A0"),
+              React.createElement("span",{style:{color:"#f59e0b",fontSize:18,flexShrink:0}},uiIcon("warning")),
               React.createElement("div",{style:{fontSize:13,color:"#f59e0b",lineHeight:1.6}},
                 React.createElement("b",null,"Warning: "),"This will recalculate ALL player values using production-based scoring. Preseason ADP-based values will be replaced with 2025 season performance data. This process takes 2-5 minutes and cannot be undone."
               )
@@ -9668,7 +9680,7 @@ export default function App(){
             React.createElement("span",{style:{fontSize:12,color:T.textSub}},"© 2026 Fantasy Draft Pros · All rights reserved")
           ),
           React.createElement("div",{style:{display:"flex",justifyContent:"center",gap:24,marginBottom:16}},
-            [["f","Facebook"],["@","Instagram"],["T","TikTok"]].map(function(s){return React.createElement("div",{key:s[1],style:{width:32,height:32,borderRadius:"50%",background:T.bgCard,border:"1px solid "+T.border,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",fontSize:13,color:T.textSub,fontWeight:700}},s[0]);})
+            [["f","Facebook"],["@","Instagram"],["T","TikTok"]].map(function(s){return React.createElement("div",{key:s[1],style:{width:32,height:32,borderRadius:"50%",background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",fontSize:13,color:T.textSub,fontWeight:700}},s[0]);})
           ),
           React.createElement("div",{style:{fontSize:10,color:T.textDim,lineHeight:1.6}},"Player values powered by Fantasy Draft Pros. Not affiliated with",React.createElement("br",null),"Sleeper, ESPN, or Yahoo. For entertainment only.")
         )
@@ -9683,7 +9695,7 @@ export default function App(){
           React.createElement("button",{onClick:function(){setAdminSubTab("system");},style:{display:"flex",alignItems:"center",gap:5,padding:"8px 12px",borderRadius:10,border:"1px solid "+T.border,background:"transparent",color:T.text,fontWeight:700,fontSize:12,cursor:"pointer",flexShrink:0,whiteSpace:"nowrap"}},"\u21BA Go to Rebuild")
         ),
         React.createElement("div",{style:{fontSize:12,color:T.textSub,lineHeight:1.6,marginBottom:14}},"Calibrate player values across four layers. Changes are saved to the database. Trigger a rebuild from ",React.createElement("b",{style:{color:T.text}},"Admin Sync")," to propagate updates."),
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"12px",marginBottom:12}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12,padding:"12px",marginBottom:12}},
           React.createElement("div",{style:{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap",fontSize:11}},
             React.createElement("span",{style:{color:T.textSub}},"\u24D8 Calculation order:"),
             React.createElement("span",{style:{color:T.textSub}},"FDP Base"),
@@ -9699,16 +9711,16 @@ export default function App(){
             React.createElement("span",{style:{color:T.textSub}},"FDP Value")
           )
         ),
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"6px",marginBottom:12,display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(60px, 1fr))",gap:4}},
-          [["format","\u2AE5"],["tiers","\u2261"],["situation","\u25C7"],["bulk","\uD83D\uDC65"]].map(function(l){
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12,padding:"6px",marginBottom:12,display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(60px, 1fr))",gap:4}},
+          [["format","\u2AE5"],["tiers","\u2261"],["situation","\u25C7"],["bulk","afdp-icon:users"]].map(function(l){
             var active=valueTunerLayer===l[0];
-            return React.createElement("button",{key:l[0],onClick:function(){setValueTunerLayer(l[0]);},style:{padding:"10px",borderRadius:8,border:"none",background:active?"#fff":"transparent",color:active?"#1a1a2e":T.textSub,fontSize:18,cursor:"pointer"}},l[1]);
+            return React.createElement("button",{key:l[0],onClick:function(){setValueTunerLayer(l[0]);},style:{padding:"10px",borderRadius:8,border:"none",background:active?"#fff":"transparent",color:active?"#142133":T.textSub,fontSize:18,cursor:"pointer"}},uiGlyph(l[1]));
           })
         ),
-        React.createElement("div",{style:{fontSize:13,color:T.textSub,marginBottom:12,padding:"10px 14px",background:T.bgCard,border:"1px solid "+T.border,borderRadius:10}},
+        React.createElement("div",{style:{fontSize:13,color:T.textSub,marginBottom:12,padding:"10px 14px",background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:10}},
           React.createElement("b",{style:{color:T.text}},"Universal Trade Value Multiplier")," — One number controls all player trade values across every scoring format. Default is 80."
         ),
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"16px",marginBottom:16}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"16px",marginBottom:16}},
           React.createElement("div",{style:{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:8,marginBottom:16}},
             React.createElement("div",null,
               React.createElement("div",{style:{fontWeight:800,fontSize:16,color:T.text}},"Trade Value Multiplier"),
@@ -9716,7 +9728,7 @@ export default function App(){
             ),
             React.createElement("div",{style:{display:"flex",gap:6,flexShrink:0}},
               React.createElement("button",{onClick:function(){setAdminTvDraft(null);setAdminTvMult(80);try{localStorage.setItem('fdp_tvm_v2',"80");}catch(e){}},style:{display:"flex",alignItems:"center",gap:4,padding:"7px 10px",borderRadius:8,border:"1px solid "+T.border,background:"transparent",color:T.textSub,fontWeight:700,fontSize:11,cursor:"pointer"}},"\u21BA Reset to 80"),
-              React.createElement("button",{onClick:function(){if(adminTvDraft!==null){setAdminTvMult(adminTvDraft);try{localStorage.setItem('fdp_tvm_v2',String(adminTvDraft));}catch(e){}setAdminTvDraft(null);}},style:{display:"flex",alignItems:"center",gap:4,padding:"7px 10px",borderRadius:8,border:"none",background:adminTvDraft!==null?"#f97316":"#374151",color:adminTvDraft!==null?"#fff":"#6b7280",fontWeight:700,fontSize:11,cursor:adminTvDraft!==null?"pointer":"not-allowed"}},"\uD83D\uDCBE Save Changes")
+              React.createElement("button",{onClick:function(){if(adminTvDraft!==null){setAdminTvMult(adminTvDraft);try{localStorage.setItem('fdp_tvm_v2',String(adminTvDraft));}catch(e){}setAdminTvDraft(null);}},style:{display:"flex",alignItems:"center",gap:4,padding:"7px 10px",borderRadius:8,border:"none",background:adminTvDraft!==null?"#f97316":"#374151",color:adminTvDraft!==null?"#fff":"#6b7280",fontWeight:700,fontSize:11,cursor:adminTvDraft!==null?"pointer":"not-allowed"}},uiLabel("save","Save Changes"))
             )
           ),
           React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,alignItems:"center",background:T.bgInput,borderRadius:10,padding:"16px",marginBottom:12}},
@@ -9766,7 +9778,7 @@ export default function App(){
           React.createElement("span",{style:{color:T.green,fontSize:18}},"\u2713"),
           React.createElement("span",{style:{color:T.green,fontWeight:600,fontSize:14}},POS_COUNTS.RB+" RBs loaded from player database")
         ),
-        React.createElement("div",{style:{overflowX:"auto",marginBottom:16}},React.createElement("div",{style:{background:T.bgCard,borderRadius:10,padding:"10px 12px",display:"grid",gridTemplateColumns:"2fr 1.5fr 1fr 1.5fr 1.5fr",gap:4,minWidth:420}},
+        React.createElement("div",{style:{overflowX:"auto",marginBottom:16}},React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",borderRadius:10,padding:"10px 12px",display:"grid",gridTemplateColumns:"2fr 1.5fr 1fr 1.5fr 1.5fr",gap:4,minWidth:420}},
           ["PLAYER","SOURCE","AGE","DEPTH ROLE","WORKLOAD"].map(function(h){
             return React.createElement("span",{key:h,style:{fontSize:10,fontWeight:800,color:T.textSub,letterSpacing:0.5}},h);
           })
@@ -9800,7 +9812,7 @@ export default function App(){
             React.createElement("div",{style:{fontWeight:900,fontSize:24,color:T.text,lineHeight:1.15,marginBottom:6}},"RB Context Suggestions"),
             React.createElement("div",{style:{fontSize:12,color:T.textSub,lineHeight:1.5}},"Review AI-generated context suggestions for running backs")
           ),
-          React.createElement("button",{onClick:function(){if(rbAiGenerating)return;setRbAiGenerating(true);setRbAiSuggestions([]);setTimeout(function(){var rbs=rankedPlayers.filter(function(p){return p.pos==="RB";}).slice(0,10);var sugg=rbs.map(function(p){var conf=p.posRank<=5?90:p.posRank<=12?75:62;var roles=["lead back","bellcow","committee","backup","handcuff"];var role=p.posRank<=3?"bellcow":p.posRank<=8?"lead back":p.posRank<=15?"committee":"handcuff";return {name:p.name,team:p.team,pos:p.pos,posRank:p.posRank,tradeVal:p.tradeVal,conf:conf,role:role};});setRbAiSuggestions(sugg);setRbAiGenerating(false);},1500);},disabled:rbAiGenerating,style:{display:"flex",alignItems:"center",gap:6,padding:"12px 16px",borderRadius:12,border:"none",background:rbAiGenerating?"#6b7280":"#3b82f6",color:"#fff",fontWeight:700,fontSize:13,cursor:rbAiGenerating?"not-allowed":"pointer",flexShrink:0,textAlign:"center",lineHeight:1.3,opacity:rbAiGenerating?0.7:1}},rbAiGenerating?"\u23F3 Generating...":"\u2728 Generate\nSuggestions")
+          React.createElement("button",{onClick:function(){if(rbAiGenerating)return;setRbAiGenerating(true);setRbAiSuggestions([]);setTimeout(function(){var rbs=rankedPlayers.filter(function(p){return p.pos==="RB";}).slice(0,10);var sugg=rbs.map(function(p){var conf=p.posRank<=5?90:p.posRank<=12?75:62;var roles=["lead back","bellcow","committee","backup","handcuff"];var role=p.posRank<=3?"bellcow":p.posRank<=8?"lead back":p.posRank<=15?"committee":"handcuff";return {name:p.name,team:p.team,pos:p.pos,posRank:p.posRank,tradeVal:p.tradeVal,conf:conf,role:role};});setRbAiSuggestions(sugg);setRbAiGenerating(false);},1500);},disabled:rbAiGenerating,style:{display:"flex",alignItems:"center",gap:6,padding:"12px 16px",borderRadius:12,border:"none",background:rbAiGenerating?"#6b7280":"#3b82f6",color:"#fff",fontWeight:700,fontSize:13,cursor:rbAiGenerating?"not-allowed":"pointer",flexShrink:0,textAlign:"center",lineHeight:1.3,opacity:rbAiGenerating?0.7:1}},rbAiGenerating?uiLabel("hourglass","Generating..."):uiLabel("star","Generate\nSuggestions"))
         ),
         React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap",marginBottom:24}},
           React.createElement("span",{style:{fontSize:13,color:T.textSub,fontWeight:600}},"Filter by confidence:"),
@@ -9811,19 +9823,19 @@ export default function App(){
           React.createElement("span",{style:{fontSize:13,color:T.textSub}},rbAiSuggestions.length+" suggestions")
         ),
         rbAiGenerating&&React.createElement("div",{style:{textAlign:"center",padding:"40px 0 32px"}},
-          React.createElement("div",{style:{fontSize:48,color:"#3b82f6",marginBottom:16}},"\u23F3"),
+          React.createElement("div",{style:{fontSize:48,color:"#3b82f6",marginBottom:16}},uiIcon("hourglass")),
           React.createElement("div",{style:{fontWeight:900,fontSize:20,color:T.text,marginBottom:8}},"Analyzing RB Context Data..."),
           React.createElement("div",{style:{fontSize:14,color:T.textSub}})
         ),
         !rbAiGenerating&&rbAiSuggestions.length===0&&React.createElement("div",{style:{textAlign:"center",padding:"40px 0 32px"}},
-          React.createElement("div",{style:{fontSize:48,color:T.textDim,marginBottom:16}},"\u2728"),
+          React.createElement("div",{style:{fontSize:48,color:T.textDim,marginBottom:16}},uiIcon("star")),
           React.createElement("div",{style:{fontWeight:900,fontSize:20,color:T.text,marginBottom:8}},"No Pending Suggestions"),
           React.createElement("div",{style:{fontSize:14,color:T.textSub,lineHeight:1.6}},"Click \"Generate Suggestions\" to analyze",React.createElement("br",null),"RB context data")
         ),
         !rbAiGenerating&&rbAiSuggestions.length>0&&React.createElement("div",{style:{marginBottom:16}},
           rbAiSuggestions.map(function(s){
             var confColor=s.conf>=80?"#22c55e":s.conf>=60?"#f59e0b":"#ef4444";
-            return React.createElement("div",{key:s.name,style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:12,padding:"12px 14px",marginBottom:8,display:"flex",alignItems:"center",gap:10}},
+            return React.createElement("div",{key:s.name,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:12,padding:"12px 14px",marginBottom:8,display:"flex",alignItems:"center",gap:10}},
               React.createElement(Avatar,{name:s.name,pos:s.pos,size:40}),
               React.createElement("div",{style:{flex:1}},
                 React.createElement("div",{style:{fontWeight:700,fontSize:13,color:T.text}},s.name),
@@ -9853,7 +9865,7 @@ export default function App(){
         React.createElement("div",{style:{padding:"24px 0 8px",borderTop:"1px solid "+T.border,textAlign:"center"}},
           React.createElement("div",{style:{display:"flex",justifyContent:"center",alignItems:"center",gap:8,marginBottom:8}},LogoSvg,React.createElement("span",{style:{fontSize:12,color:T.textSub}},"© 2026 Fantasy Draft Pros · All rights reserved")),
           React.createElement("div",{style:{display:"flex",justifyContent:"center",gap:24,marginBottom:14}},["Contact","FAQ","Help"].map(function(l){return React.createElement("span",{key:l,style:{fontSize:12,color:T.textSub,cursor:"pointer"}},l);})),
-          React.createElement("div",{style:{display:"flex",justifyContent:"center",gap:24,marginBottom:14}},[["f","Facebook"],["@","Instagram"],["T","TikTok"]].map(function(s){return React.createElement("div",{key:s[1],style:{width:32,height:32,borderRadius:"50%",background:T.bgCard,border:"1px solid "+T.border,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",fontSize:13,color:T.textSub,fontWeight:700}},s[0]);})),
+          React.createElement("div",{style:{display:"flex",justifyContent:"center",gap:24,marginBottom:14}},[["f","Facebook"],["@","Instagram"],["T","TikTok"]].map(function(s){return React.createElement("div",{key:s[1],style:{width:32,height:32,borderRadius:"50%",background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",fontSize:13,color:T.textSub,fontWeight:700}},s[0]);})),
           React.createElement("div",{style:{fontSize:10,color:T.textDim,lineHeight:1.6}},"Player values powered by Fantasy Draft Pros. Not affiliated with",React.createElement("br",null),"Sleeper, ESPN, or Yahoo. For entertainment only.")
         )
       ),
@@ -9863,7 +9875,7 @@ export default function App(){
           React.createElement("div",{style:{fontWeight:900,fontSize:24,color:T.text,lineHeight:1.15,marginBottom:6}},"Headshot Admin"),
           React.createElement("div",{style:{fontSize:13,color:T.textSub}},"Verify player headshots from the Sleeper CDN")
         ),
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:14,padding:"16px",marginBottom:16}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"16px",marginBottom:16}},
           React.createElement("div",{style:{position:"relative",marginBottom:adminHsQuery?12:0}},
             React.createElement("span",{style:{position:"absolute",left:14,top:"50%",transform:"translateY(-50%)",color:T.textDim,fontSize:16}},"Q"),
             React.createElement("input",{placeholder:"Search for a player...",value:adminHsQuery,onChange:function(e){setAdminHsQuery(e.target.value);},style:{width:"100%",background:T.bgInput,color:T.text,border:"1px solid "+T.border,borderRadius:10,padding:"14px 14px 14px 40px",fontSize:14,outline:"none",boxSizing:"border-box"}})
@@ -9890,7 +9902,7 @@ export default function App(){
         React.createElement("div",{style:{padding:"24px 0 8px",borderTop:"1px solid "+T.border,textAlign:"center",marginTop:32}},
           React.createElement("div",{style:{display:"flex",justifyContent:"center",alignItems:"center",gap:8,marginBottom:8}},LogoSvg,React.createElement("span",{style:{fontSize:12,color:T.textSub}},"© 2026 Fantasy Draft Pros · All rights reserved")),
           React.createElement("div",{style:{display:"flex",justifyContent:"center",gap:24,marginBottom:14}},["Contact","FAQ","Help"].map(function(l){return React.createElement("span",{key:l,style:{fontSize:12,color:T.textSub,cursor:"pointer"}},l);})),
-          React.createElement("div",{style:{display:"flex",justifyContent:"center",gap:24,marginBottom:14}},[["f","Facebook"],["@","Instagram"],["T","TikTok"]].map(function(s){return React.createElement("div",{key:s[1],style:{width:32,height:32,borderRadius:"50%",background:T.bgCard,border:"1px solid "+T.border,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",fontSize:13,color:T.textSub,fontWeight:700}},s[0]);})),
+          React.createElement("div",{style:{display:"flex",justifyContent:"center",gap:24,marginBottom:14}},[["f","Facebook"],["@","Instagram"],["T","TikTok"]].map(function(s){return React.createElement("div",{key:s[1],style:{width:32,height:32,borderRadius:"50%",background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",fontSize:13,color:T.textSub,fontWeight:700}},s[0]);})),
           React.createElement("div",{style:{fontSize:10,color:T.textDim,lineHeight:1.6}},"Player values powered by Fantasy Draft Pros. Not affiliated with",React.createElement("br",null),"Sleeper, ESPN, or Yahoo. For entertainment only.")
         )
       ),
@@ -9902,7 +9914,7 @@ export default function App(){
         ),
         React.createElement("div",{style:{background:"#eef2ff",borderRadius:14,padding:"16px",marginBottom:14}},
           React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:12}},
-            React.createElement("span",{style:{fontSize:18,color:"#3730a3"}},"\uD83D\uDCC4"),
+            React.createElement("span",{style:{fontSize:18,color:"#3730a3"}},uiIcon("file")),
             React.createElement("span",{style:{fontWeight:800,fontSize:15,color:"#1e1b4b"}},"CSV Format Requirements")
           ),
           [["Required columns:","full_name, position, base_value, rank"],["Optional columns:","sub_position, team"],["Valid positions:","DL, LB, DB"],["Valid sub_positions:","EDGE, DT, NT, ILB, OLB, MLB, CB, S, FS, SS"],["Value range:","0 - 9,999 (similar to offensive player scale)"]].map(function(r){
@@ -9911,37 +9923,37 @@ export default function App(){
             );
           }),
           React.createElement("div",{style:{marginTop:10,display:"flex",alignItems:"center",gap:6,cursor:"pointer"}},
-            React.createElement("span",{style:{color:"#3b82f6",fontSize:14}},"\u2B07"),
+            React.createElement("span",{style:{color:"#3b82f6",fontSize:14}},uiIcon("download")),
             React.createElement("span",{style:{color:"#3b82f6",fontWeight:600,fontSize:13}},"Download Template CSV")
           )
         ),
         React.createElement("div",{style:{background:"#fff",borderRadius:14,padding:"16px",marginBottom:14}},
           React.createElement("div",{style:{fontSize:13,color:"#374151",fontWeight:600,marginBottom:8}},"League Format"),
-          React.createElement("select",{style:{width:"100%",background:"#f9fafb",color:"#1a1a2e",border:"1px solid #e5e7eb",borderRadius:10,padding:"12px 14px",fontSize:14,outline:"none",marginBottom:14,appearance:"auto"}},
+          React.createElement("select",{style:{width:"100%",background:"#f9fafb",color:"#142133",border:"1px solid #e5e7eb",borderRadius:10,padding:"12px 14px",fontSize:14,outline:"none",marginBottom:14,appearance:"auto"}},
             React.createElement("option",null,"Dynasty Superflex + IDP"),
             React.createElement("option",null,"Dynasty 1QB + IDP"),
             React.createElement("option",null,"Redraft + IDP")
           ),
           React.createElement("div",{style:{fontSize:13,color:"#374151",fontWeight:600,marginBottom:8}},"Scoring Preset"),
-          React.createElement("select",{style:{width:"100%",background:"#f9fafb",color:"#1a1a2e",border:"1px solid #e5e7eb",borderRadius:10,padding:"12px 14px",fontSize:14,outline:"none",marginBottom:10,appearance:"auto"}},
-            React.createElement("option",null,"\u2696 Balanced"),
-            React.createElement("option",null,"\uD83D\uDD25 Tackles Heavy"),
-            React.createElement("option",null,"\u26A1 Sacks Heavy")
+          React.createElement("select",{style:{width:"100%",background:"#f9fafb",color:"#142133",border:"1px solid #e5e7eb",borderRadius:10,padding:"12px 14px",fontSize:14,outline:"none",marginBottom:10,appearance:"auto"}},
+            React.createElement("option",null,uiLabel("trade","Balanced")),
+            React.createElement("option",null,uiLabel("flame","Tackles Heavy")),
+            React.createElement("option",null,uiLabel("bolt","Sacks Heavy"))
           ),
           React.createElement("div",{style:{background:"#f9fafb",border:"1px solid #e5e7eb",borderRadius:10,padding:"12px",marginBottom:14}},
-            React.createElement("div",{style:{fontSize:13,fontWeight:700,color:"#1a1a2e",marginBottom:2}},"Format: dynasty_sf_idp_balanced"),
+            React.createElement("div",{style:{fontSize:13,fontWeight:700,color:"#142133",marginBottom:2}},"Format: dynasty_sf_idp_balanced"),
             React.createElement("div",{style:{fontSize:12,color:"#6b7280"}},"Values will be calculated using Balanced scoring")
           ),
           React.createElement("div",{style:{fontSize:13,color:"#374151",fontWeight:600,marginBottom:8}},"Upload CSV File"),
           React.createElement("div",{style:{display:"flex",gap:8}},
             React.createElement("div",{style:{flex:1,border:"2px dashed #d1d5db",borderRadius:10,padding:"14px",display:"flex",alignItems:"center",justifyContent:"center",gap:8,cursor:"pointer",color:"#6b7280",fontSize:13}},
-              React.createElement("span",null,"\u2B06"),"Choose CSV file..."
+              React.createElement("span",null,uiIcon("upload")),"Choose CSV file..."
             ),
-            React.createElement("button",{style:{padding:"14px 20px",borderRadius:10,border:"none",background:"#818cf8",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer",flexShrink:0,display:"flex",alignItems:"center",gap:6}},"\u2B06 Upload")
+            React.createElement("button",{style:{padding:"14px 20px",borderRadius:10,border:"none",background:"#818cf8",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer",flexShrink:0,display:"flex",alignItems:"center",gap:6}},uiLabel("upload","Upload"))
           )
         ),
         React.createElement("div",{style:{background:"#fff",borderRadius:14,padding:"16px",marginBottom:14}},
-          React.createElement("div",{style:{fontWeight:800,fontSize:15,color:"#1a1a2e",marginBottom:12}},"How Upload Works"),
+          React.createElement("div",{style:{fontWeight:800,fontSize:15,color:"#142133",marginBottom:12}},"How Upload Works"),
           ["Parses CSV and validates required columns","Generates unique player_id from name and position","Upserts player record into player_values table with position_group='IDP'","Calculates FDP value using IDP multipliers and adjustments","Creates snapshot in ktc_value_snapshots with source='manual_seed'","Reports success count and any errors encountered"].map(function(s,i){
             return React.createElement("div",{key:i,style:{fontSize:13,color:"#374151",marginBottom:8,lineHeight:1.6}},
               React.createElement("span",{style:{fontWeight:700}},(i+1)+". "),s
@@ -9959,7 +9971,7 @@ export default function App(){
         React.createElement("div",{style:{padding:"24px 0 8px",borderTop:"1px solid "+T.border,textAlign:"center"}},
           React.createElement("div",{style:{display:"flex",justifyContent:"center",alignItems:"center",gap:8,marginBottom:8}},LogoSvg,React.createElement("span",{style:{fontSize:12,color:T.textSub}},"© 2026 Fantasy Draft Pros · All rights reserved")),
           React.createElement("div",{style:{display:"flex",justifyContent:"center",gap:24,marginBottom:14}},["Contact","FAQ","Help"].map(function(l){return React.createElement("span",{key:l,style:{fontSize:12,color:T.textSub,cursor:"pointer"}},l);})),
-          React.createElement("div",{style:{display:"flex",justifyContent:"center",gap:24,marginBottom:14}},[["f","Facebook"],["@","Instagram"],["T","TikTok"]].map(function(s){return React.createElement("div",{key:s[1],style:{width:32,height:32,borderRadius:"50%",background:T.bgCard,border:"1px solid "+T.border,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",fontSize:13,color:T.textSub,fontWeight:700}},s[0]);})),
+          React.createElement("div",{style:{display:"flex",justifyContent:"center",gap:24,marginBottom:14}},[["f","Facebook"],["@","Instagram"],["T","TikTok"]].map(function(s){return React.createElement("div",{key:s[1],style:{width:32,height:32,borderRadius:"50%",background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",fontSize:13,color:T.textSub,fontWeight:700}},s[0]);})),
           React.createElement("div",{style:{fontSize:10,color:T.textDim,lineHeight:1.6}},"Player values powered by Fantasy Draft Pros. Not affiliated with",React.createElement("br",null),"Sleeper, ESPN, or Yahoo. For entertainment only.")
         )
       ),
@@ -9977,7 +9989,7 @@ export default function App(){
         })
       ),
       impTab==="sleeper"&&React.createElement("div",null,
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.borderPurple,borderRadius:16,padding:20,marginBottom:16}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:16,padding:20,marginBottom:16}},
           React.createElement("div",{style:{fontWeight:800,fontSize:16,marginBottom:4}},"Import from Sleeper"),
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:16}},"Enter your Sleeper username to sync your roster"),
           React.createElement("div",{style:{display:"flex",gap:8,marginBottom:12}},
@@ -9993,7 +10005,7 @@ export default function App(){
             ),
             React.createElement("div",{style:{fontWeight:700,fontSize:14,marginBottom:8}},"Your Players"),
             impRoster.slice(0,20).map(function(p){
-              return React.createElement("div",{key:p.name,style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:10,padding:"10px 14px",marginBottom:6,display:"flex",alignItems:"center",gap:10}},
+              return React.createElement("div",{key:p.name,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:10,padding:"10px 14px",marginBottom:6,display:"flex",alignItems:"center",gap:10}},
                 React.createElement(Avatar,{name:p.name,pos:p.pos,size:28}),
                 React.createElement(PBadge,{pos:p.pos}),
                 React.createElement("div",{style:{flex:1}},
@@ -10007,9 +10019,9 @@ export default function App(){
         )
       ),
       impTab==="yahoo"&&React.createElement("div",null,
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:20}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,padding:20}},
           React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:12}},
-            React.createElement("span",{style:{fontSize:24}},"🏈"),
+            React.createElement("span",{style:{fontSize:24}},uiIcon("football")),
             React.createElement("div",{style:{fontWeight:800,fontSize:16}},"Yahoo Fantasy Import")
           ),
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:12,lineHeight:1.6}},"Yahoo requires sign-in through their app. Follow these steps to copy your roster:"),
@@ -10037,7 +10049,7 @@ export default function App(){
               React.createElement("div",{style:{fontSize:11,color:T.textSub,marginTop:2}},impRoster.length+" players matched")
             ),
             impRoster.slice(0,20).map(function(p){
-              return React.createElement("div",{key:p.name,style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:10,padding:"10px 14px",marginBottom:6,display:"flex",alignItems:"center",gap:10}},
+              return React.createElement("div",{key:p.name,style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:10,padding:"10px 14px",marginBottom:6,display:"flex",alignItems:"center",gap:10}},
                 React.createElement(Avatar,{name:p.name,pos:p.pos,size:28}),
                 React.createElement(PBadge,{pos:p.pos}),
                 React.createElement("div",{style:{flex:1}},
@@ -10051,7 +10063,7 @@ export default function App(){
         )
       ),
       (impTab==="espn"||impTab==="mfl")&&React.createElement("div",null,
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:20}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,padding:20}},
           React.createElement("div",{style:{fontWeight:800,fontSize:16,marginBottom:4}},"Import from "+impTab.toUpperCase()),
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:16}},"Enter your league ID to connect"),
           React.createElement("div",{style:{display:"flex",gap:8,marginBottom:16}},
@@ -10062,7 +10074,7 @@ export default function App(){
         )
       ),
       impTab==="manual"&&React.createElement("div",null,
-        React.createElement("div",{style:{background:T.bgCard,border:"1px solid "+T.border,borderRadius:16,padding:20}},
+        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,padding:20}},
           React.createElement("div",{style:{fontWeight:800,fontSize:16,marginBottom:4}},"Manual Roster Entry"),
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:14}},"Paste player names, one per line"),
           React.createElement("textarea",{value:manRaw,onChange:function(e){setManRaw(e.target.value);},placeholder:"Saquon Barkley\nJa'Marr Chase\nLamar Jackson\n...",rows:8,style:{background:T.bgInput,color:T.text,border:"1px solid "+T.border,borderRadius:10,padding:"12px 14px",fontSize:13,outline:"none",width:"100%",boxSizing:"border-box",resize:"vertical",fontFamily:"inherit",lineHeight:1.6}}),
@@ -10070,7 +10082,7 @@ export default function App(){
             var names=manRaw.split("\n").map(function(n){return n.trim();}).filter(Boolean);
             var matched=names.map(function(name){return rankedPlayers.find(function(p){return p.name.toLowerCase().includes(name.toLowerCase());})||{name:name,pos:"?",team:"?",rank:"—",vbd:0,tradeVal:0,ag:{g:"?",c:"#888"},tier:{t:"?",c:"#888"}};});
             setManMatched(matched);
-          },style:{width:"100%",marginTop:12,padding:"12px",borderRadius:12,border:"none",background:"linear-gradient(135deg,"+T.purple+",#1e40af)",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},"Match Players"),
+          },style:{width:"100%",marginTop:12,padding:"12px",borderRadius:12,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}},"Match Players"),
           manMatched.length>0&&React.createElement("div",{style:{marginTop:16}},
             React.createElement("div",{style:{fontWeight:700,fontSize:14,marginBottom:8}},manMatched.length+" Players Matched"),
             manMatched.map(function(p){
@@ -10100,6 +10112,6 @@ export default function App(){
     ), // END RIGHT COLUMN WRAPPER
 
     // FLOATING CHAT BUTTON
-    React.createElement("button",{onClick:function(){setTab("reports");setReportSubTab("contact");},style:{position:"fixed",bottom:isDesktop?20:72,right:20,width:52,height:52,borderRadius:"50%",background:"#3b82f6",border:"none",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",boxShadow:"0 4px 16px rgba(59,130,246,0.5)",zIndex:200,fontSize:22,color:"#fff"}},"\uD83D\uDCAC")
+    React.createElement("button",{"aria-label":"Contact support",onClick:function(){setTab("reports");setReportSubTab("contact");},style:{position:"fixed",bottom:isDesktop?20:72,right:20,width:52,height:52,borderRadius:"50%",background:"#3b82f6",border:"none",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",boxShadow:"0 4px 16px rgba(59,130,246,0.5)",zIndex:200,fontSize:22,color:"#fff"}},uiIcon("chat"))
   );
 }

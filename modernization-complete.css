@@ -82,7 +82,7 @@ div[style*="display: flex"][style*="alignItems: center"][style*="justifyContent:
 div[style*="display: flex"][style*="alignItems: center"][style*="justifyContent: space-between"]:hover {
   background: var(--surface-elevated);
   border-color: var(--accent-primary);
-  box-shadow: 0 4px 12px rgba(123, 77, 255, 0.1);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
   transform: translateX(4px);
 }
 
@@ -136,7 +136,7 @@ div[style*="background: var(--surface)"][style*="border: 1px solid"][style*="bor
 
 div[style*="background: var(--surface)"][style*="border: 1px solid"][style*="borderRadius: 14"]:hover {
   border-color: var(--accent-primary) !important;
-  box-shadow: 0 8px 16px rgba(123, 77, 255, 0.08) !important;
+  box-shadow: 0 8px 16px rgba(37, 99, 235, 0.08) !important;
 }
 
 /* Odds - Monospace */

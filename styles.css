@@ -1406,3 +1406,29 @@ html, body, #root { font-family: var(--font-family); }
  .afdp-bottom-nav .afdp-electric-nav-link{font-size:11px!important;padding:7px 4px!important;min-width:0}
  .afdp-bottom-nav .afdp-electric-nav-link[data-active=true]{border-top:0!important}
 }
+
+/* AFDP Electric: consistent professional chrome across research, leagues,
+   reports, settings, admin, and trade workflows. Status/position hues are
+   intentionally preserved as information, not navigation accents. */
+.afdp-ui-icon{display:inline-block;vertical-align:-.14em;flex-shrink:0;color:inherit}
+.afdp-ui-label{display:inline-flex;align-items:center;gap:.44em;line-height:inherit;min-width:0}
+.afdp-ui-label>.afdp-ui-icon{flex:none}
+.afdp-desktop-nav .afdp-electric-nav-link>span:first-child{display:inline-flex!important;align-items:center;color:inherit;font-size:15px!important}
+.afdp-bottom-nav .afdp-electric-nav-link>span:first-child{display:none!important}
+.afdp-workspace .afdp-odds-feature{background:var(--afdp-action-gradient)!important;border:1px solid var(--electric-edge)}
+.afdp-workspace .afdp-odds-navigation button,.afdp-section-tabs button{border-radius:9px!important}
+.afdp-workspace :is(button,input,select,textarea):focus-visible{outline:2px solid var(--electric-blue);outline-offset:2px}
+.afdp-workspace .afdp-feature-heading{color:var(--electric-heading)}
+.afdp-workspace .afdp-feature-heading>.afdp-ui-icon,.afdp-feature-heading>span{color:var(--electric-blue)}
+.afdp-news-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.afdp-news-card{background:var(--afdp-card-gradient)!important}
+.afdp-news-card a{color:var(--electric-blue);font-weight:700}
+.afdp-news-source{font-size:12px;color:var(--text-secondary)}
+.afdp-workspace .afdp-news-archive{padding:10px 0;color:var(--text-secondary)}
+.afdp-news-archive>summary{cursor:pointer;color:var(--electric-blue);font-weight:700;padding:10px 0}
+@media(prefers-reduced-motion:reduce){.afdp-workspace *, .afdp-workspace *::before,.afdp-workspace *::after{scroll-behavior:auto!important;transition:none!important}}
+.afdp-live-news{margin:0 0 16px;padding:18px;border:1px solid var(--afdp-workspace-line);border-radius:14px;background:var(--afdp-card-gradient)}
+.afdp-live-news header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.afdp-live-news h2{font-size:17px;margin:0;display:flex;align-items:center;gap:8px}
+.afdp-live-news button{border:1px solid var(--afdp-workspace-line);border-radius:8px;padding:8px 12px;color:var(--text-primary);background:var(--surface);cursor:pointer}
+.afdp-live-news p{font-size:13px;color:var(--text-secondary)}
