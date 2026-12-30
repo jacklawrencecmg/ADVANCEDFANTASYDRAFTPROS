@@ -1434,3 +1434,59 @@ html, body, #root { font-family: var(--font-family); }
 .afdp-live-news p{font-size:13px;color:var(--text-secondary)}
 
 .afdp-headlines-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+
+/* Vegas Intelligence: the same electric-blue surfaces in every market tab. */
+.afdp-workspace .afdp-odds-navigation {
+  background:var(--electric-card),var(--afdp-card-gradient);
+  border:1px solid var(--afdp-workspace-line);
+  border-radius:14px;
+  padding:8px;
+}
+.afdp-workspace .afdp-odds-navigation button {
+  min-height:44px;
+}
+.afdp-workspace .afdp-odds-navigation button:not([style*="--afdp-action-gradient"]) {
+  background:var(--afdp-workspace-inset)!important;
+  border-color:var(--afdp-workspace-line)!important;
+}
+.afdp-vegas-panel {
+  background:var(--electric-card),var(--afdp-card-gradient)!important;
+  box-shadow:var(--shadow-sm);
+  min-width:0;
+}
+.afdp-vegas-panel h3 {color:var(--electric-heading)}
+.afdp-vegas-panel button:not(:disabled):hover {border-color:var(--electric-blue)!important}
+.afdp-vegas-mode button[aria-pressed="true"] {
+  background:var(--afdp-action-gradient)!important;
+  color:#fff!important;
+  border-color:var(--electric-edge)!important;
+  opacity:1;
+  font-weight:700;
+}
+.afdp-vegas-game-card {background:var(--electric-card),var(--afdp-card-gradient)!important;box-shadow:var(--shadow-sm)}
+.afdp-vegas-table {
+  border:1px solid var(--afdp-workspace-line);
+  border-radius:12px;
+  background:var(--afdp-workspace-inset);
+}
+.afdp-vegas-table table {min-width:620px}
+.afdp-vegas-table th {
+  background:var(--electric-card),var(--afdp-card-gradient);
+  color:var(--electric-heading)!important;
+  text-align:left;
+  padding:10px 8px;
+}
+.afdp-vegas-table td {padding:9px 8px}
+.afdp-vegas-table tbody tr:nth-child(even) {background:var(--surface-elevated)}
+.afdp-vegas-coverage,.afdp-vegas-stored {
+  border:1px solid var(--afdp-workspace-line);
+  border-radius:10px;
+  background:var(--afdp-workspace-inset);
+  padding:12px;
+}
+.afdp-vegas-stored summary {cursor:pointer;color:var(--afdp-workspace-accent);font-weight:700}
+@media(max-width:600px) {
+  .afdp-vegas-panel {padding:12px!important}
+  .afdp-vegas-panel select {max-width:100%;width:auto}
+  .afdp-vegas-panel input {max-width:100%}
+}
