@@ -1,6 +1,6 @@
 // Supabase Edge Function: create-checkout
 // Creates a Stripe Checkout session for Pro/Elite upgrade
-// Trial eligibility determined server-side; trial claim deferred to webhook
+// New subscriptions start paid; existing Stripe trials are unaffected.
 import Stripe from "npm:stripe@14.21.0";
 import { createClient } from "npm:@supabase/supabase-js@2.39.0";
 import { getSupabaseUrl, getSupabaseSecretKey } from "../_shared/supabase-keys.ts";
@@ -116,8 +116,7 @@ Deno.serve(async (req) => {
     // Trial claim is deferred to webhook (checkout.session.completed)
     // This prevents burning trial if Stripe Checkout creation fails.
     // Only offer trial if NOT already used.
-    const trialUsed = profile?.trial_used || false;
-    const trialEligible = !trialUsed;
+    const trialEligible = false; // Only the single guest trade is free.
 
     let customerId = profile?.stripe_customer_id;
     if (!customerId) {
@@ -139,7 +138,6 @@ Deno.serve(async (req) => {
       payment_method_types: ["card"],
       line_items: [{ price: priceId, quantity: 1 }],
       subscription_data: {
-        ...(trialEligible ? { trial_period_days: 7 } : {}),
         metadata: { supabase_user_id: user.id, plan },
       },
       success_url: `${Deno.env.get("SITE_URL") || "https://fantasydraftpros.com"}/?checkout=success`,
