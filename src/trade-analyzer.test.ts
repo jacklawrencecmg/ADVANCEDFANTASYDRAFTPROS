@@ -685,7 +685,10 @@ describe('AI payload and prompt', () => {
     expect(handler.indexOf('setAnalyzed(true);setAiAnalysis("Analyzing...")')).toBeGreaterThan(0)
     expect(handler.indexOf('setAnalyzed(true);setAiAnalysis("Analyzing...")')).toBeLessThan(handler.indexOf('await callEdgeFn("analyze-trade"'))
     expect(handler).toMatch(/catch\(e\)\{\s*setAiAnalysis\("Analysis failed - please try again"\)/)
-    expect(handler).not.toContain('setAnalyzed(false)')
+    expect(handler).toContain('if(!user?.token||!paidAccess)')
+    expect(handler.indexOf('if(!user?.token||!paidAccess)')).toBeLessThan(handler.indexOf('await callEdgeFn("analyze-trade"'))
+    const paidAnalysis = handler.slice(handler.indexOf('var tCtx=tradeContext'))
+    expect(paidAnalysis).not.toContain('setAnalyzed(false)')
   })
 
   it('deterministic verdict renders before AI', () => {
