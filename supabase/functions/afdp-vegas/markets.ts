@@ -29,3 +29,20 @@ export function normalizeQuotes(events:any,markets:string[],upcoming:boolean,now
  }
  return quotes;
 }
+
+export function normalizeScores(events:any){
+ if(!Array.isArray(events))return [];
+ return events.flatMap(e=>{
+  if(!e||e.completed!==true||typeof e.id!=="string"||!Number.isFinite(Date.parse(e.commence_time))||!Array.isArray(e.scores))return [];
+  const read=(team:string)=>{const s=e.scores.find((x:any)=>x.name===team)?.score;return typeof s==="string"&&/^\d+$/.test(s)?Number(s):null;};
+  const home=read(e.home_team),away=read(e.away_team);
+  if(home===null||away===null)return [];
+  return [{eventId:e.id,home:e.home_team,away:e.away_team,homeScore:home,awayScore:away,startsAt:e.commence_time,updatedAt:e.last_update}];
+ });
+}
+export function settleGameQuote(q:any,s:any){
+ if(!s||q.eventId!==s.eventId||q.home!==s.home||q.away!==s.away||!Number.isFinite(s.homeScore)||!Number.isFinite(s.awayScore)||!Number.isFinite(q.point))return "Unverified";
+ if(q.market==="spreads"&&[s.home,s.away].includes(q.outcome)){const margin=(q.outcome===s.home?s.homeScore-s.awayScore:s.awayScore-s.homeScore)+q.point;return margin>0?"Covers":margin<0?"Does not cover":"Push";}
+ if(q.market==="totals"&&["Over","Under"].includes(q.outcome)){const margin=s.homeScore+s.awayScore-q.point;return margin===0?"Push":((margin>0)===(q.outcome==="Over"))?"Wins":"Loses";}
+ return "Unverified";
+}
