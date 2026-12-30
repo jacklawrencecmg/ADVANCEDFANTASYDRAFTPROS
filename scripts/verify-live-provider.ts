@@ -1,5 +1,5 @@
 import {writeFileSync,mkdirSync} from 'node:fs';
-import {fetchSleeperWeeklyData,fetchSleeperSeasonData} from '../src/sleeper-weekly-data';
+import {fetchSleeperWeeklyData,fetchSleeperSeasonData,verifySleeperWeeklyActuals} from '../src/sleeper-weekly-data';
 import {fetchSleeperInjuries} from '../src/sleeper-injury-report';
 import {providerJson,fetchSleeperLeague} from '../src/league-import';
 const base=process.env.VITE_AUTHORIZED_SLEEPER_API_BASE||'https://api.sleeper.app/v1';
@@ -9,6 +9,7 @@ await check('NFL state',async()=>{const s=await providerJson(base,'/state/nfl');
 // Record schema-level diagnostics, not player IDs, names, payload values or credentials.
 async function weekly(kind:'projections'|'stats'){
   let diagnostic:unknown=null;
+  const requestDiagnostics:unknown[]=[];
   const tracedFetch:typeof fetch=async(input,init)=>{
     const response=await fetch(input,init);
     if(String(input).includes('/'+kind+'/nfl/')){
@@ -20,14 +21,16 @@ async function weekly(kind:'projections'|'stats'){
           ?Object.keys(r).filter(k=>/^[a-z][a-z_]{0,39}$/.test(k)).sort().slice(0,60):[];
         diagnostic={httpStatus:response.status,payloadType:Array.isArray(payload)?'array':payload===null?'null':typeof payload,rows:rows.length,objectRows:objects.length,rowFields:[...new Set(objects.slice(0,50).flatMap(keys))].sort(),nestedStatsFields:[...new Set(objects.slice(0,50).flatMap((r:any)=>keys(r.stats)))].sort(),nestedProjectionFields:[...new Set(objects.slice(0,50).flatMap((r:any)=>keys(r.projections)))].sort()};
       }catch{diagnostic={httpStatus:response.status,payloadType:'non-JSON'};}
+      requestDiagnostics.push({week:new URL(String(input)).pathname.split("/").pop(),response:diagnostic});
     }
     return response;
   };
   try{
+    if(kind==='stats')return {...await verifySleeperWeeklyActuals(base,tracedFetch),requestDiagnostics};
     const d=await fetchSleeperWeeklyData(base,kind,tracedFetch);
     return {season:d.season,week:d.week,rows:Object.keys(d.map).length,diagnostic};
   }catch(e){
-    throw new Error((e instanceof Error?e.message:String(e))+' | Schema diagnostics: '+JSON.stringify(diagnostic));
+    throw new Error((e instanceof Error?e.message:String(e))+' | Schema diagnostics: '+JSON.stringify(requestDiagnostics));
   }
 }
 await check('Weekly projections',()=>weekly('projections'));
