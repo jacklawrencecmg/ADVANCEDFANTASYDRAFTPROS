@@ -1,10 +1,10 @@
 import { createClient } from "npm:@supabase/supabase-js@2.39.0";
 import { getSupabaseUrl, getSupabaseSecretKey } from "../_shared/supabase-keys.ts";
-import { normalizeQuotes, classifySport, PROP_MARKETS } from "./markets.ts";
+import { normalizeQuotes, classifySport, PROP_MARKETS, normalizeScores } from "./markets.ts";
 
 const prefix="afdp_vegas_market_";
-const allowed = new Set(["lines","futures","divisions","wintotals","awards","props","events","history"]);
-const ttl: Record<string,number> = {lines:30,events:30,futures:360,divisions:360,wintotals:360,awards:360,props:180};
+const allowed = new Set(["lines","futures","divisions","wintotals","awards","props","events","history","scores"]);
+const ttl: Record<string,number> = {lines:30,events:30,futures:360,divisions:360,wintotals:360,awards:360,props:180,scores:720};
 const provider="The Odds API";
 let remaining:number|null=null;
 class ProviderError extends Error { constructor(public status:number){super("Provider HTTP "+status)} }
@@ -27,14 +27,23 @@ async function refresh(mode:string,event:string,db:any){
     if(error)throw new Error("archive query");
     const seen=new Set<string>();
     const archive=(data||[]).filter((x:any)=>{const k=[x.nfl_season,x.nfl_week,x.game_date,x.home_team,x.away_team].join("|");if(seen.has(k))return false;seen.add(k);return true;});
+    const scoreRows=await db.from("odds_cache").select("response").like("id","afdp_vegas_score_%").limit(1000);
+    if(scoreRows.error)throw new Error("scores query");
+    const scores=(scoreRows.data||[]).map((x:any)=>x.response);
     const snapshots=await db.from("odds_cache").select("id,fetched_at,response").like("id","afdp_vegas_snapshot_%").order("fetched_at",{ascending:false}).limit(50);
     if(snapshots.error)throw new Error("snapshot query");
     // No closing line or outcome implied; archives report precisely what was captured.
-    return payload(mode,[],{status:archive.length||snapshots.data?.length?"available":"unavailable",archive,snapshots:(snapshots.data||[]).map((x:any)=>({id:x.id,fetchedAt:x.fetched_at,mode:x.response.mode,quotes:x.response.quotes||[]})),reason:"Only captured snapshots are shown; missing dates are not reconstructed. Results and closing prices are not verified."});
+    return payload(mode,[],{status:archive.length||snapshots.data?.length?"available":"unavailable",archive,scores,snapshots:(snapshots.data||[]).map((x:any)=>({id:x.id,fetchedAt:x.fetched_at,mode:x.response.mode,quotes:x.response.quotes||[]})),reason:"Only captured snapshots are shown; missing dates are not reconstructed. Results and closing prices are not verified."});
   }
   const sports=await api("sports",{all:"true"});
   if(!Array.isArray(sports))throw new Error("invalid sports response");
   const discovered=sports.filter((x:any)=>x.active&&typeof x.key==="string"&&x.key.startsWith("americanfootball_nfl")).map((x:any)=>({key:x.key,title:x.title,description:x.description}));
+  if(mode==="scores"){
+    const raw=await api("sports/americanfootball_nfl/scores",{daysFrom:"3"});
+    const scores=normalizeScores(raw);
+    if(scores.length){const {error}=await db.from("odds_cache").upsert(scores.map((score:any)=>({id:"afdp_vegas_score_"+score.eventId,response:score,fetched_at:new Date().toISOString(),refreshing_until:null})));if(error)throw new Error("score persistence");}
+    return payload(mode,[],{status:scores.length?"available":"unavailable",scoreCount:scores.length,remaining,discovered});
+  }
   if(mode==="events"){
     const events=await api("sports/americanfootball_nfl/events");
     return payload(mode,[],{status:"available",events:(Array.isArray(events)?events:[]).filter((e:any)=>e.sport_key==="americanfootball_nfl"&&typeof e.id==="string"&&Date.parse(e.commence_time)>Date.now()).map((e:any)=>({id:e.id,home:e.home_team,away:e.away_team,startsAt:e.commence_time})),discovered,remaining});
