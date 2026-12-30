@@ -48,7 +48,9 @@ describe('Vegas Pipeline Restoration - Critical Regression Tests', () => {
 
   it('historical UI reads only the selected week without grading writes', () => {
     expect(afdpContent).toContain('callEdgeFn("fetch-grade-props",{week,season,fetch_only:true},token)');
-    expect(afdpContent).toContain('fetchHistoricalPropsForUI(user.token,week,2026)');
+    expect(liveContent).toContain('JSON.stringify({week:nflWeek,season,fetch_only:true})');
+    expect(liveContent).toContain('[viewingHistory,selectedLegacyWeek,token,edgeUrl]');
+    expect(afdpContent).not.toContain('fetchHistoricalPropsForUI(user.token,week,2026)');
     expect(afdpContent).not.toMatch(/triggerPropGrading\(/);
   });
 
