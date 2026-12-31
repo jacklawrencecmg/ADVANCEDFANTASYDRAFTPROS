@@ -1,3 +1,5 @@
+import {seat,chooseOpponent,rewind,OnClock} from "./src/growth/Draft";
+import {Market} from "./src/growth/Market";
 import {Related} from "./src/growth/Related";
 import {LeagueReview} from "./src/growth/League";
 import {Share} from "./src/growth/Share";
@@ -3165,6 +3167,7 @@ export default function App(){
   var [reportTagFilter,setReportTagFilter]=useState("All");
   var [tradeTargetPos,setTradeTargetPos]=useState("ALL");
   var [onboardStep,setOnboardStep]=useState(function(){try{return localStorage.getItem('fdp_onboard_done')?"done":0;}catch(e){return 0;}});
+  const [mockSnake,setMockSnake]=useState(true),[mockRounds,setMockRounds]=useState(4);
   var [mockRound,setMockRound]=useState(1);
   var [mockPick,setMockPick]=useState(1);
   var [mockRoster,setMockRoster]=useState([] as any[]);
@@ -6963,6 +6966,7 @@ export default function App(){
       ),
       // PLAYER VALUES — FDP Value table
       rankSubTab==="playervalues"&&React.createElement("div",{style:{paddingBottom:16}},
+        paidAccess&&canAccessValueHistory(user)&&React.createElement(Market,{players:rankedPlayers,format:reportFormat,watchlist}),
         React.createElement("div",{style:{padding:"14px 16px 0"}},
           React.createElement("div",{style:{fontWeight:900,fontSize:20,marginBottom:2}},"FDP Player Values"),
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:4}},"Fantasy Draft Pros dynasty values"),
@@ -7306,24 +7310,16 @@ export default function App(){
 
       // MOCK DRAFT SIMULATOR
       rankSubTab==="mockdraft"&&(function(){
-        var rookiePlayers=eligibleRookies(rankedPlayers,idpMode);
+        var rookiePlayers=eligibleRookies(rankedPlayers,idpMode).filter(p=>p.valuationStatus!=="unavailable"&&p.tradeVal>0);
         var pool=mockAvailable||rookiePlayers;
         var filteredPool=mockPosFilter==="ALL"?pool:pool.filter(function(p){return p.pos===mockPosFilter;});
-        var totalPicks=mockTeams*4;
+        var totalPicks=mockTeams*mockRounds;
         var currentRound=Math.ceil(mockPick/mockTeams);
         var pickInRound=((mockPick-1)%mockTeams)+1;
         var isSnake=currentRound%2===0;
-        var actualPickInRound=isSnake?mockTeams-pickInRound+1:pickInRound;
+        var actualPickInRound=seat(mockPick,mockTeams,mockSnake);
         var isMyPick=mockStarted&&actualPickInRound===mockSlot;
         var draftDone=mockPick>totalPicks||pool.length===0;
-        function aiPick(){
-          if(pool.length===0)return;
-          var best=pool[0];
-          var remaining=pool.filter(function(p){return p.name!==best.name;});
-          setMockAvailable(remaining);
-          setMockLog(function(prev){return prev.concat([{round:currentRound,pick:mockPick,team:"Team "+actualPickInRound,player:best,isUser:false}]);});
-          setMockPick(function(v){return v+1;});
-        }
         function userPick(p){
           var remaining=pool.filter(function(x){return x.name!==p.name;});
           setMockAvailable(remaining);
@@ -7337,22 +7333,22 @@ export default function App(){
           var safety=0;
           while(pk<=totalPicks&&p.length>0&&safety<200){
             safety++;
-            var cr=Math.ceil(pk/mockTeams);var pir=((pk-1)%mockTeams)+1;var sn=cr%2===0;var apr=sn?mockTeams-pir+1:pir;
+            var cr=Math.ceil(pk/mockTeams);var apr=seat(pk,mockTeams,mockSnake);
             if(apr===mockSlot)break;
-            var best=p[0];p=p.slice(1);
+            var best=chooseOpponent(p,lg,"Team "+apr,sfMode);p.splice(p.indexOf(best),1);
             lg.push({round:cr,pick:pk,team:"Team "+apr,player:best,isUser:false});
             pk++;
           }
           if(pk!==mockPick){setMockAvailable(p);setMockPick(pk);setMockLog(lg);}
         }
         // Auto-run AI picks when it's not user's turn
-        if(mockStarted&&!isMyPick&&!draftDone&&pool.length>0){setTimeout(runAiPicks,400);}
+
         return React.createElement("div",{style:{padding:"16px"}},
           React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:16}},
             React.createElement("span",{style:{fontSize:28}},uiIcon("football")),
             React.createElement("div",null,
               React.createElement("div",{style:{fontWeight:900,fontSize:22}},"Mock Draft Simulator"),
-              React.createElement("div",{style:{fontSize:12,color:T.textSub}},"Simulate a rookie draft against AI opponents")
+              React.createElement("div",{style:{fontSize:12,color:T.textSub}},"2026 rookie pool · simulated opponents · no observed ADP")
             )
           ),
           !mockStarted&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:16,padding:20,marginBottom:16}},
@@ -7390,7 +7386,22 @@ export default function App(){
               React.createElement("button",{onClick:function(){setTePremium(function(v){return v?0:1;});},style:{flex:1,padding:"8px 4px",borderRadius:8,border:"1px solid "+(tePremium?"#f59e0b":T.border),background:tePremium?"#f59e0b22":"transparent",color:tePremium?"#f59e0b":T.textSub,fontWeight:700,fontSize:11,cursor:"pointer"}},tePremium?"✓ TE Premium":"TE Premium"),
               React.createElement("button",{onClick:function(){setIdpMode(function(v){return !v;});},style:{flex:1,padding:"8px 4px",borderRadius:8,border:"1px solid "+(idpMode?"#f59e0b":T.border),background:idpMode?"#f59e0b22":"transparent",color:idpMode?"#f59e0b":T.textSub,fontWeight:700,fontSize:11,cursor:"pointer"}},idpMode?"✓ IDP":"IDP")
             ),
-            React.createElement("button",{onClick:function(){void trackEvent("growth_mock_started");setMockStarted(true);setMockPosFilter("ALL");setMockAvailable(rookiePlayers.slice());setMockRoster([]);setMockLog([]);setMockPick(1);setMockRound(1);},style:{width:"100%",padding:"14px",borderRadius:12,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:800,fontSize:14,cursor:"pointer"}},"Start Draft")
+            React.createElement("label",null,"Order ",React.createElement("select",{style:{minHeight:44},value:mockSnake?"snake":"linear",onChange:e=>setMockSnake(e.target.value==="snake")},
+              React.createElement("option",{value:"snake"},"Snake"),React.createElement("option",{value:"linear"},"Linear"))),
+            React.createElement("label",null," Rounds ",React.createElement("select",{style:{minHeight:44},value:mockRounds,onChange:e=>setMockRounds(+e.target.value)},[1,2,3,4,5,6].map(n=>React.createElement("option",{key:n,value:n},n)))),
+            React.createElement("p",null,rookiePlayers.length+" eligible players. The draft ends if the verified pool runs out."),
+            React.createElement("button",{disabled:!rookiePlayers.length,onClick:function(){void trackEvent("growth_mock_started");setMockStarted(true);setMockPosFilter("ALL");setMockAvailable(rookiePlayers.slice());setMockRoster([]);setMockLog([]);setMockPick(1);setMockRound(1);},style:{width:"100%",padding:"14px",borderRadius:12,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:800,fontSize:14,cursor:"pointer"}},"Start Draft")
+          ),
+          React.createElement("p",{style:{fontSize:13,lineHeight:1.6}},"Simulated picks use AFDP estimates. Opponents give a 12% bonus until they fill 1 QB (2 in Superflex), 2 RB, 3 WR and 1 per other position. After one backup they discount that position by 20%."),
+          mockStarted&&!isMyPick&&!draftDone&&React.createElement(OnClock,{pick:mockPick,advance:runAiPicks}),
+          mockStarted&&React.createElement("div",{style:{display:"flex",gap:12,marginBottom:12}},
+            React.createElement("button",{className:"growth-open",disabled:!mockRoster.length,onClick:function(){
+              const prev=rewind(mockLog,pool);if(!prev)return;
+              setMockAvailable(prev.available);setMockLog(prev.history);setMockPick(prev.pick);setMockRoster(prev.roster);
+            }},"Undo my last pick"),
+            React.createElement("button",{className:"growth-open",onClick:function(){
+              setMockStarted(false);setMockAvailable(null);setMockRoster([]);setMockLog([]);setMockPick(1);
+            }},"Reset draft")
           ),
           mockStarted&&React.createElement(React.Fragment,null,
             React.createElement("div",{style:{display:"flex",gap:6,marginBottom:8,flexWrap:"wrap"}},
@@ -7485,9 +7496,7 @@ export default function App(){
           while(pk<=totalPicks&&p.length>0&&safety<300){
             safety++;var cr=Math.ceil(pk/startupTeams);var pir=((pk-1)%startupTeams)+1;var sn=cr%2===0;var apr=sn?startupTeams-pir+1:pir;
             if(apr===startupSlot)break;
-            // AI picks with slight positional randomness
-            var idx=Math.min(Math.floor(Math.random()*3),p.length-1);
-            var best=p[idx];p.splice(idx,1);
+            var best=chooseOpponent(p,lg,"Team "+apr,sfMode);p.splice(p.indexOf(best),1);
             lg.push({round:cr,pick:pk,team:"Team "+apr,player:best,isUser:false});pk++;
           }
           if(pk!==startupPick){setStartupAvailable(p);setStartupPick(pk);setStartupLog(lg);}
@@ -7499,7 +7508,7 @@ export default function App(){
           setStartupLog(function(prev){return prev.concat([{round:currentRound,pick:startupPick,team:"You ("+startupSlot+")",player:player,isUser:true}]);});
           setStartupPick(function(v){return v+1;});
         }
-        if(startupStarted&&!isMyPick&&!draftDone&&pool.length>0){setTimeout(runStartupAi,300);}
+
         // Roster composition
         var rosterByPos={QB:0,RB:0,WR:0,TE:0};
         startupRoster.forEach(function(p){if(rosterByPos[p.pos]!==undefined)rosterByPos[p.pos]++;});
@@ -7553,7 +7562,18 @@ export default function App(){
               React.createElement("button",{onClick:function(){setTePremium(function(v){return v?0:1;});},style:{flex:1,padding:"8px 4px",borderRadius:8,border:"1px solid "+(tePremium?"#f59e0b":T.border),background:tePremium?"#f59e0b22":"transparent",color:tePremium?"#f59e0b":T.textSub,fontWeight:700,fontSize:11,cursor:"pointer"}},tePremium?"✓ TE Premium":"TE Premium"),
               React.createElement("button",{onClick:function(){setIdpMode(function(v){return !v;});},style:{flex:1,padding:"8px 4px",borderRadius:8,border:"1px solid "+(idpMode?"#f59e0b":T.border),background:idpMode?"#f59e0b22":"transparent",color:idpMode?"#f59e0b":T.textSub,fontWeight:700,fontSize:11,cursor:"pointer"}},idpMode?"✓ IDP":"IDP")
             ),
-            React.createElement("button",{onClick:function(){setStartupStarted(true);setStartupPosFilter("ALL");setStartupAvailable(allPlayers.slice());setStartupRoster([]);setStartupLog([]);setStartupPick(1);},style:{width:"100%",padding:"14px",borderRadius:12,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:800,fontSize:14,cursor:"pointer"}},"Start Startup Draft")
+            React.createElement("button",{onClick:function(){void trackEvent("growth_mock_started");setStartupStarted(true);setStartupPosFilter("ALL");setStartupAvailable(allPlayers.slice());setStartupRoster([]);setStartupLog([]);setStartupPick(1);},style:{width:"100%",padding:"14px",borderRadius:12,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:800,fontSize:14,cursor:"pointer"}},"Start Startup Draft")
+          ),
+          React.createElement("p",{style:{fontSize:13,lineHeight:1.6}},"Simulated picks use AFDP estimates. Opponents give a 12% bonus until they fill 1 QB (2 in Superflex), 2 RB, 3 WR and 1 per other position. After one backup they discount that position by 20%."),
+          startupStarted&&!isMyPick&&!draftDone&&React.createElement(OnClock,{pick:startupPick,advance:runStartupAi}),
+          startupStarted&&React.createElement("div",{style:{display:"flex",gap:12,marginBottom:12}},
+            React.createElement("button",{className:"growth-open",disabled:!startupRoster.length,onClick:function(){
+              const prev=rewind(startupLog,pool);if(!prev)return;
+              setStartupAvailable(prev.available);setStartupLog(prev.history);setStartupPick(prev.pick);setStartupRoster(prev.roster);
+            }},"Undo my last pick"),
+            React.createElement("button",{className:"growth-open",onClick:function(){
+              setStartupStarted(false);setStartupAvailable(null);setStartupRoster([]);setStartupLog([]);setStartupPick(1);
+            }},"Reset draft")
           ),
           startupStarted&&React.createElement(React.Fragment,null,
             React.createElement("div",{style:{display:"flex",gap:6,marginBottom:8,flexWrap:"wrap"}},
