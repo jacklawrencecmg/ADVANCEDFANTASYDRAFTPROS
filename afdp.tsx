@@ -1,3 +1,4 @@
+import {LeagueReview} from "./src/growth/League";
 import {Share} from "./src/growth/Share";
 import {tradeReport, type Report} from "./src/growth/report";
 import {acquisition, privacyOptOut} from "./src/growth/events";
@@ -5174,6 +5175,7 @@ export default function App(){
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:8}},"Import your Sleeper league to see real power rankings"),
           React.createElement("button",{onClick:function(){setLeagueSubTab("leagimport");},style:{padding:"8px 20px",borderRadius:10,border:"none",background:T.purple,color:"#fff",fontWeight:700,fontSize:12,cursor:"pointer"}},"Import League")
         ),
+        activeLeague&&deriveProvider(activeLeague.league_id)==="sleeper"&&leagueIntel&&paidAccess&&React.createElement(LeagueReview,{key:activeLeague.league_id+leagueFetchedAt+reportFormat,metrics:leagueIntel,date:leagueFetchedAt,format:reportFormat,paid:paidAccess,track:trackEvent}),
         (powerRankingTeams||[]).map(function(team,i){
           var ords=["1st","2nd","3rd","4th","5th","6th","7th","8th","9th","10th","11th","12th"];
           var ord=ords[i]||(i+1)+"th";
