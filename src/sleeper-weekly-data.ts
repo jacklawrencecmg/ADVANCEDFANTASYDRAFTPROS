@@ -87,6 +87,29 @@ export async function verifySleeperWeeklyActuals(base:string,request:typeof fetc
   const previous=normalizeSleeperScoring(await read(week-1),"stats",season,week-1);
   return {season,week,rows:0,status:"upcoming-week-not-started",verifiedActualWeek:week-1,verifiedActualRows:Object.keys(previous.map).length,...evidence};
 }
+// Sleeper schedule dates can be NFL calendar dates (YYYY-MM-DD), not kickoff
+// instants. NFL's Eastern calendar may still be on the prior date when UTC
+// rolls over. Do not assign midnight UTC (or a fabricated kickoff) to a date-
+// only game. Allow it only while its entire Eastern calendar day is future.
+// Once that day arrives, a pregame label alone is insufficient.
+const NFL_CALENDAR_ZONE="America/New_York";
+const DAY_MS=86400000;
+function easternCalendarDay(now:number){
+  const fields=new Intl.DateTimeFormat("en-US",{timeZone:NFL_CALENDAR_ZONE,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(now));
+  const part=(key:string)=>fields.find(p=>p.type===key)?.value;
+  return Date.parse(part("year")+"-"+part("month")+"-"+part("day")+"T00:00:00Z");
+}
+function scheduleDateEvidence(date:string){
+  const datePart=date.slice(0,10);
+  const calendarDay=Date.parse(datePart+"T00:00:00Z");
+  if(!Number.isFinite(calendarDay)||new Date(calendarDay).toISOString().slice(0,10)!==datePart)return null;
+  if(date===datePart)return {kind:"calendar-day" as const,value:calendarDay};
+  // An actual timestamp must declare its offset, otherwise its instant depends
+  // on the host timezone. Reject ambiguous timestamp strings.
+  if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/i.test(date))return null;
+  const instant=Date.parse(date);
+  return Number.isFinite(instant)?{kind:"instant" as const,value:instant}:null;
+}
 export function proveUpcomingWeek(schedule:unknown,week:number,now:number){
   // A complete modern NFL regular-season schedule contains 272 games, 32 teams
   // with 17 games each and at most one game per team per week. Never infer
@@ -95,7 +118,7 @@ export function proveUpcomingWeek(schedule:unknown,week:number,now:number){
   const ids=new Set<string>(),teamCounts=new Map<string,number>(),weeklyTeams=new Set<string>(),weeks=new Set<number>();
   const current:Array<{status:string;date:string}>=[],prior:Array<{status:string;date:string}>=[];
   for(const game of schedule){
-    if(!isRow(game)||typeof game.game_id!=="string"||!game.game_id||ids.has(game.game_id)||typeof game.week!=="number"||!Number.isInteger(game.week)||game.week<1||game.week>18||typeof game.home!=="string"||typeof game.away!=="string"||!/^[A-Z]{2,3}$/.test(game.home)||!/^[A-Z]{2,3}$/.test(game.away)||game.home===game.away||typeof game.date!=="string"||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}(?:T.*)?$/.test(game.date)||!Number.isFinite(Date.parse(game.date))||typeof game.status!=="string")throw Error("No verified stats available: invalid NFL schedule game.");
+    if(!isRow(game)||typeof game.game_id!=="string"||!game.game_id||ids.has(game.game_id)||typeof game.week!=="number"||!Number.isInteger(game.week)||game.week<1||game.week>18||typeof game.home!=="string"||typeof game.away!=="string"||!/^[A-Z]{2,3}$/.test(game.home)||!/^[A-Z]{2,3}$/.test(game.away)||game.home===game.away||typeof game.date!=="string"||!scheduleDateEvidence(game.date)||typeof game.status!=="string")throw Error("No verified stats available: invalid NFL schedule game.");
     ids.add(game.game_id);weeks.add(game.week);
     for(const team of [game.home,game.away]){
       const key=game.week+":"+team;
@@ -108,7 +131,18 @@ export function proveUpcomingWeek(schedule:unknown,week:number,now:number){
   if(weeks.size!==18||teamCounts.size!==32||[...teamCounts.values()].some(n=>n!==17)||!current.length||!prior.length)throw Error("No verified stats available: incomplete NFL schedule coverage.");
   // Require a provider pregame status AND a future date; an invalid, started,
   // delayed, canceled or contradictory game must keep the live gate red.
-  if(current.some(g=>!["scheduled","pre","pre_game","not_started","upcoming"].includes(g.status)||(Date.parse(g.date)<=now||Date.parse(g.date)>now+7*86400000)))throw Error("No verified stats available: the current week is not proven unstarted.");
-  if(prior.some(g=>!["final","complete","completed","closed"].includes(g.status)||(Date.parse(g.date)>=now||Date.parse(g.date)<now-10*86400000)))throw Error("No verified stats available: prior week completion not proven.");
+  const calendarNow=easternCalendarDay(now);
+  const isFuture=(date:string)=>{
+    const evidence=scheduleDateEvidence(date)!;
+    const reference=evidence.kind==="calendar-day"?calendarNow:now;
+    return evidence.value>reference&&evidence.value<=reference+7*DAY_MS;
+  };
+  const isRecentPast=(date:string)=>{
+    const evidence=scheduleDateEvidence(date)!;
+    const reference=evidence.kind==="calendar-day"?calendarNow:now;
+    return evidence.value<reference&&evidence.value>=reference-10*DAY_MS;
+  };
+  if(current.some(g=>!["scheduled","pre","pre_game","not_started","upcoming"].includes(g.status)||!isFuture(g.date)))throw Error("No verified stats available: the current week is not proven unstarted.");
+  if(prior.some(g=>!["final","complete","completed","closed"].includes(g.status)||!isRecentPast(g.date)))throw Error("No verified stats available: prior week completion not proven.");
   return {scheduledGames:current.length,completedPriorGames:prior.length,earliestProviderDate:[...current].sort((a,b)=>Date.parse(a.date)-Date.parse(b.date))[0].date};
 }

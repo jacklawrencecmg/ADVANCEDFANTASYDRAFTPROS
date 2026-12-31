@@ -12,6 +12,8 @@
  * Do not maintain separate route lists manually.
  */
 
+import { SEASON_2027_ROUTES } from './seo-season-2027'
+
 export type SeoCategory = 'ranking' | 'tool' | 'hub' | 'guide' | 'authority' | 'directory'
 export type SeoChangefreq = 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never'
 
@@ -1308,6 +1310,7 @@ const LUXURY_TAX_PAGES: SeoRoute[] = [
 ]
 export const SEO_ROUTES: SeoRoute[] = [
   HOME,
+  ...SEASON_2027_ROUTES,
   ...TOOLS,
   ...DYNASTY_RANKINGS,
   ...SUPERFLEX_RANKINGS,
