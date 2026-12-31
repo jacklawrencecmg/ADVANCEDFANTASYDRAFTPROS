@@ -1,3 +1,5 @@
+import {Share} from "./growth/Share";
+import {tradeReport,type Report,type Track} from "./growth/report";
 import React,{useEffect,useRef,useState} from "react";
 export const GUEST_TRIAL_STORAGE="fdp_guest_trial_v1";
 export const GUEST_RESULT_STORAGE="fdp_guest_trade_result_v1";
@@ -14,9 +16,10 @@ export function tradeVerdict(a:number,b:number){
  const max=Math.max(a,b),gap=max?Math.abs(a-b)/max*100:0;
  return gap<8?"Fair Trade":a>b?"Team A overpays":"Team B overpays";
 }
-type Props={Avatar?:React.ComponentType<{name:string;pos:string;size:number}>;theme:any;pool:any[];budget:number;scoring:string;totals:(players:any[],faab:number,budget:number)=>number;edgeUrl:string|null;user:any;showTrial:boolean;onSignup:()=>void;onSignin:()=>void;onUpgrade:(plan:string)=>void;onResult:(event:any)=>void};
-export function PremiumLanding({Avatar,theme:T,pool,budget,scoring,totals,edgeUrl,user,showTrial,onSignup,onSignin,onUpgrade,onResult}:Props){
+type Props={track?:Track;reportFormat?:string;Avatar?:React.ComponentType<{name:string;pos:string;size:number}>;theme:any;pool:any[];budget:number;scoring:string;totals:(players:any[],faab:number,budget:number)=>number;edgeUrl:string|null;user:any;showTrial:boolean;onSignup:()=>void;onSignin:()=>void;onUpgrade:(plan:string)=>void;onResult:(event:any)=>void};
+export function PremiumLanding({track=()=>{},reportFormat,Avatar,theme:T,pool,budget,scoring,totals,edgeUrl,user,showTrial,onSignup,onSignin,onUpgrade,onResult}:Props){
  const [remaining,setRemaining]=useState(2);const [status,setStatus]=useState("loading"),[a,setA]=useState<any[]>([]),[b,setB]=useState<any[]>([]),[qa,setQa]=useState(""),[qb,setQb]=useState(""),[fa,setFa]=useState(0),[fb,setFb]=useState(0),[result,setResult]=useState<any>(null),[error,setError]=useState("");
+ const [report,setReport]=useState<Report|null>(null), [sharing,setSharing]=useState(false);
  const submitting=useRef(false),visitor=useRef("");
  const eligible=!user&&showTrial;
  const call=async(action:string,fingerprint?:string)=>{
@@ -43,6 +46,7 @@ export function PremiumLanding({Avatar,theme:T,pool,budget,scoring,totals,edgeUr
      const payload={sideA:a.map(p=>({name:p.name,pos:p.pos})).sort((x,y)=>x.name.localeCompare(y.name)),sideB:b.map(p=>({name:p.name,pos:p.pos})).sort((x,y)=>x.name.localeCompare(y.name)),faabA:fa,faabB:fb,budget,scoring};
      const fingerprint=await trialFingerprint(payload);const response=await call("claim",fingerprint);
      if(response.status!=="granted"){setStatus(response.status==="used"?"used":"error");if(response.status==="used")setRemaining(0);setError(response.status==="used"?"This browser or network has no free analyses remaining.":"Trial verification unavailable. Please try again.");return;}
+     setReport(tradeReport(a,b,fa,fb,budget,reportFormat||scoring));
      const r={...payload,totalA,totalB,verdict:tradeVerdict(totalA,totalB)};
      try{localStorage.setItem(GUEST_RESULT_STORAGE,JSON.stringify({visitor:visitor.current,result:r}));}catch{}
      const left=Number.isInteger(response.remaining)?response.remaining:0;setRemaining(left);setResult(r);setStatus(left>0?"available":"used");setA([]);setB([]);setFa(0);setFb(0);setQa("");setQb("");if(!response.replayed)onResult(r);
@@ -63,7 +67,9 @@ export function PremiumLanding({Avatar,theme:T,pool,budget,scoring,totals,edgeUr
  </section>
  {eligible&&<section data-guest-trial style={card}><h2 style={{marginTop:0}}>Two free trade analyses</h2>
  {status==="loading"?<p role="status">Checking trial eligibility…</p>:status==="available"||status==="submitting"?<><p>Compare up to two trades using AFDP player values. No account required.</p><p style={{fontSize:12,color:T.textSub}}>{scoring} · {remaining} free {remaining===1?"analysis":"analyses"} remaining · player values are revealed only after analysis</p><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))",gap:16}}>{side("Team A",a,setA,qa,setQa,fa,setFa)}{side("Team B",b,setB,qb,setQb,fb,setFb)}</div><button style={{...button,width:"100%",marginTop:16}} disabled={status==="submitting"||(!a.length&&!fa)||(!b.length&&!fb)} onClick={analyze}>{status==="submitting"?"Analyzing…":"Analyze my free trade"}</button></>:null}
- {result&&(status==="used"||status==="available")&&<div style={{background:T.bgInput,borderRadius:12,padding:14}}><h3>{result.verdict}</h3><div>Team A · {result.totalA.toLocaleString()} | Team B · {result.totalB.toLocaleString()}</div><div style={{display:"flex",alignItems:"center",flexWrap:"wrap",gap:8,marginTop:8,fontSize:12,color:T.textSub}}>{result.sideA.map((p:any)=><span key={"a"+p.name} style={{display:"inline-flex",alignItems:"center",gap:4}}>{avatar(p,28)}{p.name}</span>)}<span>vs</span>{result.sideB.map((p:any)=><span key={"b"+p.name} style={{display:"inline-flex",alignItems:"center",gap:4}}>{avatar(p,28)}{p.name}</span>)} · {result.scoring}</div></div>}
+ {result&&(status==="used"||status==="available")&&<div style={{background:T.bgInput,borderRadius:12,padding:14}}><h3>{result.verdict}</h3><div>Team A · {result.totalA.toLocaleString()} | Team B · {result.totalB.toLocaleString()}</div><div style={{display:"flex",alignItems:"center",flexWrap:"wrap",gap:8,marginTop:8,fontSize:12,color:T.textSub}}>{result.sideA.map((p:any)=><span key={"a"+p.name} style={{display:"inline-flex",alignItems:"center",gap:4}}>{avatar(p,28)}{p.name}</span>)}<span>vs</span>{result.sideB.map((p:any)=><span key={"b"+p.name} style={{display:"inline-flex",alignItems:"center",gap:4}}>{avatar(p,28)}{p.name}</span>)} · {result.scoring}</div>
+ {report&&<button className="growth-open" onClick={()=>{track('growth_share_clicked');setSharing(true)}}>Share This Trade</button>}
+ {sharing&&report&&<Share report={report} track={track} close={()=>setSharing(false)}/>}</div>}
  {status==="used"&&<div style={{marginTop:12}}><h3>Your two free analyses have been used.</h3><p>Sign up and choose Pro or Elite for unlimited AI trade analysis and the complete AFDP experience.</p><button style={button} onClick={onSignup}>Create account</button> <button style={button} onClick={onSignin}>Sign in</button></div>}
  {error&&<p role="alert">{error}</p>}{status==="error"&&<button style={button} onClick={onSignup}>Create account</button>}
  </section>}

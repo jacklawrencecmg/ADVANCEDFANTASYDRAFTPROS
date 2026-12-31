@@ -809,6 +809,8 @@ function spaRoutesPlugin() {
       }
 
       const index = readFileSync(indexPath, 'utf-8')
+      const reportPath=resolve(distDir,'reports/index.html')
+      const reportShell=readFileSync(reportPath,'utf8')
 
       // 404.html for GitHub Pages SPA fallback
       writeFileSync(resolve(distDir, '404.html'), index)
@@ -2222,6 +2224,8 @@ function spaRoutesPlugin() {
       try { const r = generateAIContent(distDir); console.log(`[spa-routes] Generated for Phase 27.22`) } catch (e) { console.error("[spa-routes] Phase 27.22 failed:", e) }
       try { const r = generateAIContent(distDir); console.log(`[spa-routes] Generated for Phase 27.23`) } catch (e) { console.error("[spa-routes] Phase 27.23 failed:", e) }
       try { const r = generateAIContent(distDir); console.log(`[spa-routes] Generated for Phase 27.24`) } catch (e) { console.error("[spa-routes] Phase 27.24 failed:", e) }
+      writeFileSync(reportPath,reportShell)
+      writeFileSync(resolve(distDir,'report-players.json'),JSON.stringify([...slugSet]))
       const retainedCount = assertRetainedPlayerPages(readFileSync(resolve(distDir, 'sitemap.xml'), 'utf8'), slug => readFileSync(resolve(playersDir, slug, 'index.html'), 'utf8'))
       console.log(`[spa-routes] SEO retention verified: ${retainedCount} production player URLs`)
     }
@@ -2233,8 +2237,9 @@ export default defineConfig({
   base: '/',
   build: {
     rollupOptions: {
+      input:{app:resolve(__dirname,'index.html'),report:resolve(__dirname,'reports/index.html'),measurement:resolve(__dirname,'src/growth/static.ts')},
       output: {
-        entryFileNames: 'assets/app.[hash].js',
+        entryFileNames: chunk => chunk.name === 'measurement' ? 'assets/measurement.[hash].js' : 'assets/app.[hash].js',
         chunkFileNames: 'assets/app-[name].[hash].js',
         assetFileNames: 'assets/[name].[hash].[ext]',
         manualChunks: {

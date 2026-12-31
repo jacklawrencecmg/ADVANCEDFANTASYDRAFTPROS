@@ -1,3 +1,5 @@
+import {Share} from "./src/growth/Share";
+import {tradeReport, type Report} from "./src/growth/report";
 import {acquisition, privacyOptOut} from "./src/growth/events";
 import {GrowthFunnel} from "./src/growth/Funnel";
 import { NewsDesk } from "./src/news-desk";
@@ -3125,7 +3127,7 @@ export default function App(){
   var [tradeSaveError,setTradeSaveError]=useState("");
   var [aiAnalysis,setAiAnalysis]=useState("");
   var [showShareModal,setShowShareModal]=useState(false);
-  var [shareCopied,setShareCopied]=useState(false);
+  const [completedReport,setCompletedReport]=useState<Report|null>(null);
   var [pollVote,setPollVote]=useState<string|null>(null);
   var [pollResults,setPollResults]=useState<{a:number,b:number,even:number}|null>(null);
   var [newsletterEmail,setNewsletterEmail]=useState("");
@@ -3211,6 +3213,7 @@ export default function App(){
   var sKey=isDynasty?"PPR":(format==="Half"?"Half":(format==="Standard"?"Standard":"PPR"));
   var scoring=leagueType+" · "+(sfMode?"Superflex ":"")+(idpMode?"IDP ":"")+(format==="Half"?"Half PPR":format==="Standard"?"Standard":"PPR");
 
+  const reportFormat=leagueType+" · "+teams+" teams · "+(sfMode?"Superflex":"1QB")+" · "+(customPPRVal===1?(format==="Half"?.5:format==="Standard"?0:1):customPPRVal)+" PPR"+(tePremium?" · TE +"+tePremium:"")+(idpMode?" · IDP":"");
   var rankedPlayers=useMemo(function(){
     var bl=getBaselines(teams,isSF);
     var UNQ_=UNQ||[];
@@ -3271,8 +3274,8 @@ export default function App(){
     const update=(side)=>side.map(p=>tradePool.find(x=>x.name===p.name&&x.pos===p.pos)||p);
     setTradeA(update);setTradeB(update);
   },[rankedPlayers]);
-  useEffect(function(){resetTradeResult();},[tradeA,tradeB,faabA,faabB,scoring,budget]);
-  function resetTradeResult(){setAnalyzed(false);setTradeSaved(false);setTradeSaveError("");setAiAnalysis("");setCounterOffer(null);setAiSuggestions("");}
+  useEffect(function(){resetTradeResult();},[tradeA,tradeB,faabA,faabB,scoring,budget,reportFormat,user?.id]);
+  function resetTradeResult(){setCompletedReport(null);setShowShareModal(false);setAnalyzed(false);setTradeSaved(false);setTradeSaveError("");setAiAnalysis("");setCounterOffer(null);setAiSuggestions("");}
   function addToTrade(player){if(player?.name&&!player.unvalued)setTradeAddPending(player);}
   function confirmAddToSide(side){
     if(!tradeAddPending || (side!=="A"&&side!=="B"))return;
@@ -3338,6 +3341,7 @@ export default function App(){
 
   function recordTradeAnalysis(mode:string,requestId?:string){
     if(requestId){if(loggedTradeRequestIds.current.has(requestId))return;loggedTradeRequestIds.current.add(requestId);}
+    setCompletedReport(tradeReport(tradeA,tradeB,faabA,faabB,budget,reportFormat));
     void trackEvent("growth_trade_completed",{});
     const device=window.innerWidth>=1024?"desktop":"mobile";const ua=navigator.userAgent.toLowerCase();const platform=ua.includes("iphone")||ua.includes("ipad")?"iOS":ua.includes("android")?"Android":"Web";
     const details={mode,requestId,scoring,sideA:tradeA.map(x=>x.name),sideB:tradeB.map(x=>x.name),tvA,tvB,faabA,faabB,origin:"#trade",device,platform};
@@ -3351,7 +3355,7 @@ export default function App(){
           var shouldGenerateNewId=!pendingRequestRef.current.requestId||pendingRequestRef.current.payloadKey!==currentPayloadKey;
           if(shouldGenerateNewId){pendingRequestRef.current.requestId=generateRequestId();pendingRequestRef.current.payloadKey=currentPayloadKey;}
           var requestId=pendingRequestRef.current.requestId;
-          setAnalyzed(true);setAiAnalysis("Analyzing...");setTradeSaved(false);setPollVote(null);setPollResults(null);
+          setCompletedReport(null);setAnalyzed(true);setAiAnalysis("Analyzing...");setTradeSaved(false);setPollVote(null);setPollResults(null);
           try{
             var aiRes=await callEdgeFn("analyze-trade",{requestId:requestId,sideA:tradeA.map(function(p){return{name:p.name,pos:p.pos,age:p.age,val:p.tradeVal||0};}),sideB:tradeB.map(function(p){return{name:p.name,pos:p.pos,age:p.age,val:p.tradeVal||0};}),tvA,tvB,scoring,posImpact:tCtx.posImpact,ageContext:tCtx.ageA.avg!=null||tCtx.ageB.avg!=null?{avgA:tCtx.ageA.avg,avgB:tCtx.ageB.avg}:undefined,draftCapital:tCtx.draftCap.sent.length>0||tCtx.draftCap.received.length>0?{valSent:tCtx.draftCap.valSent,valReceived:tCtx.draftCap.valReceived,net:tCtx.draftCap.net}:undefined,rosterFit:tCtx.rosterImpact?{side:tCtx.rosterImpact.side,team:tCtx.rosterImpact.team,valDelta:tCtx.rosterImpact.delta,lineupDelta:tCtx.rosterImpact.lnA&&tCtx.rosterImpact.lnB?tCtx.rosterImpact.lnA.sv-tCtx.rosterImpact.lnB.sv:null}:undefined,warnings:tCtx.warnings.length>0?tCtx.warnings:undefined,formatNotes:tCtx.fmtNotes.length>0?tCtx.fmtNotes:undefined},user?.token);
             if(aiRes?.code){if((aiRes.code==="lifetime_limit_reached"||aiRes.code==="daily_limit_reached")){setTradeQuota({...tradeQuota,remaining_count:0});setAiAnalysis("Lifetime AI trade limit reached - upgrade to Pro for unlimited");pendingRequestRef.current.requestId=null;pendingRequestRef.current.payloadKey=null;}else if(aiRes.code==="request_in_progress"){setAiAnalysis("Analysis in progress - please wait...");}else if(aiRes.code==="request_id_conflict"){pendingRequestRef.current.requestId=null;pendingRequestRef.current.payloadKey=null;setAiAnalysis("Request conflict - please try again");}else{setAiAnalysis("Analysis failed - please try again");pendingRequestRef.current.requestId=null;pendingRequestRef.current.payloadKey=null;}}else if(aiRes?.quota){setTradeQuota({...aiRes.quota,loading:false,error:null});}
@@ -3418,110 +3422,6 @@ export default function App(){
         setTimeout(function(){URL.revokeObjectURL(url);},5000);
       },"image/png");
     }catch(e){console.error("Grade card error",e);alert("Failed to download grade card. Try again.");}
-  }
-
-  function downloadTradeImage(){
-    try{
-      var v=verdict();
-      var maxPlayers=Math.max(tradeA.length,tradeB.length,1);
-      var playerRowH=36;
-      var headerH=140;
-      var playersH=maxPlayers*playerRowH+40;
-      var footerH=80;
-      var W=640;
-      var H=headerH+playersH+footerH;
-      var canvas=document.createElement("canvas");
-      canvas.width=W;canvas.height=H;
-      var ctx=canvas.getContext("2d");
-      if(!ctx)return;
-      // Background
-      ctx.fillStyle="#0b1018";ctx.fillRect(0,0,W,H);
-      // Top accent bar
-      var grd=ctx.createLinearGradient(0,0,W,0);grd.addColorStop(0,"#1d4ed8");grd.addColorStop(1,"#1e40af");
-      ctx.fillStyle=grd;ctx.fillRect(0,0,W,6);
-      // Brand
-      ctx.fillStyle="#a78bfa";ctx.font="bold 13px system-ui,sans-serif";ctx.fillText("FANTASY DRAFT PROS",24,32);
-      ctx.fillStyle="#415a7e";ctx.font="11px system-ui,sans-serif";ctx.fillText("fantasydraftpros.com",24,48);
-      // Verdict
-      ctx.fillStyle=v.c;ctx.font="bold 24px system-ui,sans-serif";
-      var verdictW=ctx.measureText(v.txt).width;
-      ctx.fillText(v.txt,(W-verdictW)/2,80);
-      ctx.fillStyle="#94a3b8";ctx.font="12px system-ui,sans-serif";
-      var subW=ctx.measureText(v.sub).width;
-      ctx.fillText(v.sub,(W-subW)/2,100);
-      // Progress bar
-      var barY=114;var barX=60;var barW=W-120;var barH=8;
-      ctx.fillStyle="#203b65";ctx.beginPath();ctx.roundRect(barX,barY,barW,barH,4);ctx.fill();
-      var fillW=Math.max(barH,barW*(v.pct/100));
-      var barGrd=ctx.createLinearGradient(barX,0,barX+fillW,0);barGrd.addColorStop(0,"#1d4ed8");barGrd.addColorStop(1,v.c);
-      ctx.fillStyle=barGrd;ctx.beginPath();ctx.roundRect(barX,barY,fillW,barH,4);ctx.fill();
-      // Column headers
-      var colAx=24;var colBx=W/2+16;
-      var colY=headerH+10;
-      ctx.fillStyle="#94a3b8";ctx.font="bold 10px system-ui,sans-serif";ctx.letterSpacing="1px";
-      ctx.fillText("TEAM A GIVES",colAx,colY);
-      ctx.fillText("TEAM B GIVES",colBx,colY);
-      ctx.letterSpacing="0px";
-      // Divider line
-      ctx.strokeStyle="#203b65";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(W/2,headerH);ctx.lineTo(W/2,headerH+playersH-10);ctx.stroke();
-      // Draw players
-      var pcMap={"QB":"#818cf8","RB":"#34d399","WR":"#c084fc","TE":"#f59e0b","K":"#a78bfa","DST":"#94a3b8","DL":"#f87171","LB":"#fb923c","DB":"#22d3ee","PICK":"#f1c40f"};
-      function drawPlayers(list:any[],startX:number,maxW:number,startY:number){
-        list.forEach(function(p:any,i:number){
-          var y=startY+i*playerRowH;
-          var pc=pcMap[p.pos]||"#a78bfa";
-          // Pos badge
-          ctx.fillStyle=pc+"33";ctx.beginPath();ctx.roundRect(startX,y,32,20,4);ctx.fill();
-          ctx.fillStyle=pc;ctx.font="bold 9px system-ui,sans-serif";ctx.textAlign="center";
-          ctx.fillText(p.pos,startX+16,y+14);ctx.textAlign="left";
-          // Name
-          ctx.fillStyle="#ffffff";ctx.font="14px system-ui,sans-serif";
-          var nameStr=p.name.length>22?p.name.slice(0,20)+"...":p.name;
-          ctx.fillText(nameStr,startX+40,y+14);
-          // Value
-          ctx.fillStyle="#a78bfa";ctx.font="bold 13px system-ui,sans-serif";
-          var valStr=(p.tradeVal||0).toLocaleString();
-          var valW=ctx.measureText(valStr).width;
-          ctx.fillText(valStr,startX+maxW-valW,y+14);
-        });
-      }
-      var pStartY=colY+16;
-      drawPlayers(tradeA,colAx,W/2-40,pStartY);
-      drawPlayers(tradeB,colBx,W/2-40,pStartY);
-      // FAAB
-      if(faabA>0){
-        var faabAy=pStartY+tradeA.length*playerRowH;
-        ctx.fillStyle="#f1c40f";ctx.font="bold 12px system-ui,sans-serif";ctx.fillText("+ $"+faabA+" FAAB",colAx,faabAy+14);
-      }
-      if(faabB>0){
-        var faabBy=pStartY+tradeB.length*playerRowH;
-        ctx.fillStyle="#f1c40f";ctx.font="bold 12px system-ui,sans-serif";ctx.fillText("+ $"+faabB+" FAAB",colBx,faabBy+14);
-      }
-      // Totals
-      var totY=headerH+playersH-6;
-      ctx.fillStyle="#1d4ed8";ctx.font="bold 18px system-ui,sans-serif";ctx.fillText(tvA.toFixed(0),colAx,totY);
-      ctx.fillText(tvB.toFixed(0),colBx,totY);
-      ctx.fillStyle="#415a7e";ctx.font="11px system-ui,sans-serif";
-      var tAw=ctx.measureText(tvA.toFixed(0)).width;
-      var tBw=ctx.measureText(tvB.toFixed(0)).width;
-      ctx.fillText(" total value",colAx+tAw,totY);
-      ctx.fillText(" total value",colBx+tBw,totY);
-      // Footer
-      var fY=H-30;
-      ctx.fillStyle="#203b65";ctx.fillRect(0,H-footerH+10,W,1);
-      ctx.fillStyle="#415a7e";ctx.font="11px system-ui,sans-serif";
-      ctx.fillText("Generated by Fantasy Draft Pros — fantasydraftpros.com",24,fY);
-      ctx.fillStyle="#a78bfa";ctx.font="bold 11px system-ui,sans-serif";
-      ctx.fillText("Free Dynasty Trade Analyzer",W-ctx.measureText("Free Dynasty Trade Analyzer").width-24,fY);
-      // Download — append to DOM for Safari/iOS compat
-      canvas.toBlob(function(blob){
-        if(!blob)return;
-        var url=URL.createObjectURL(blob);
-        var a=document.createElement("a");a.href=url;a.download="trade-analysis.png";
-        document.body.appendChild(a);a.click();document.body.removeChild(a);
-        setTimeout(function(){URL.revokeObjectURL(url);},5000);
-      },"image/png");
-    }catch(e){console.error("Trade image error",e);}
   }
 
   var trendingInFlight=useRef(false);
@@ -4277,74 +4177,7 @@ export default function App(){
     ),
 
     // SHARE TRADE MODAL
-    showShareModal&&(function(){
-      var buildShareUrl=function(){
-        var data={a:tradeA.map(function(x:any){return x.name;}),b:tradeB.map(function(x:any){return x.name;}),fa:faabA,fb:faabB,lt:leagueType,fmt:format,sf:sfMode?1:0,idp:idpMode?1:0,tep:tePremium,tm:teams};
-        return window.location.origin+window.location.pathname+"?trade="+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(data)))))+"#trade";
-      };
-      var shareUrl=buildShareUrl();
-      var v=verdict();
-      var summaryText="Trade Analysis via Fantasy Draft Pros\n\nTeam A gives: "+tradeA.map(function(x:any){return x.name;}).join(", ")+"\nTeam B gives: "+tradeB.map(function(x:any){return x.name;}).join(", ")+"\n\nVerdict: "+(v?v.txt:"Even Trade")+"\n\n"+shareUrl;
-      var chatText="Dynasty Trade\n\nI give: "+tradeA.map(function(x:any){return x.name+" ("+x.pos+")";}).join(", ")+(faabA>0?" + $"+faabA+" FAAB":"")+"\nI get: "+tradeB.map(function(x:any){return x.name+" ("+x.pos+")";}).join(", ")+(faabB>0?" + $"+faabB+" FAAB":"")+"\n\nValue: "+tvA.toFixed(0)+" vs "+tvB.toFixed(0)+" — "+(v?v.txt:"Fair Trade")+"\n\nAnalyze it: "+shareUrl;
-      return React.createElement("div",{style:{position:"fixed",inset:0,background:"rgba(0,0,0,0.85)",zIndex:1000,display:"flex",alignItems:"flex-end",justifyContent:"center"},onClick:function(){setShowShareModal(false);}},
-        React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:"20px 20px 0 0",padding:"20px 16px 32px",width:"100%",maxWidth:480,maxHeight:"90vh",overflowY:"auto"},onClick:function(e:any){e.stopPropagation();}},
-          React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}},
-            React.createElement("div",{style:{fontWeight:900,fontSize:18,color:T.text}},"Share Trade"),
-            React.createElement("button",{onClick:function(){setShowShareModal(false);},style:{background:"none",border:"none",color:T.textDim,cursor:"pointer",fontSize:24,lineHeight:1,minWidth:44,minHeight:44,display:"flex",alignItems:"center",justifyContent:"center"}},"×")
-          ),
-          React.createElement("div",{style:{background:T.bgInput,borderRadius:14,padding:14,marginBottom:14,border:"1px solid "+v.c+"33"}},
-            React.createElement("div",{style:{textAlign:"center",marginBottom:10}},
-              React.createElement("div",{style:{fontWeight:900,fontSize:16,color:v.c}},v.txt),
-              React.createElement("div",{style:{fontSize:10,color:T.textSub}},v.sub)
-            ),
-            React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr auto 1fr",gap:8,alignItems:"start"}},
-              React.createElement("div",null,
-                React.createElement("div",{style:{fontSize:9,fontWeight:800,color:T.textDim,letterSpacing:1,marginBottom:6,textAlign:"center"}},"GIVES"),
-                tradeA.slice(0,4).map(function(p){return React.createElement("div",{key:p.name,style:{display:"flex",alignItems:"center",gap:5,marginBottom:4}},
-                  React.createElement(Avatar,{name:p.name,pos:p.pos,size:20}),
-                  React.createElement("div",{style:{fontSize:10,fontWeight:600,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",flex:1}},p.name.split(" ").pop())
-                );}),
-                React.createElement("div",{style:{fontWeight:900,fontSize:16,color:T.purple,textAlign:"center",marginTop:4}},tvA.toFixed(0))
-              ),
-              React.createElement("div",{style:{fontSize:11,fontWeight:900,color:T.textDim,paddingTop:20}},"vs"),
-              React.createElement("div",null,
-                React.createElement("div",{style:{fontSize:9,fontWeight:800,color:T.textDim,letterSpacing:1,marginBottom:6,textAlign:"center"}},"GETS"),
-                tradeB.slice(0,4).map(function(p){return React.createElement("div",{key:p.name,style:{display:"flex",alignItems:"center",gap:5,marginBottom:4}},
-                  React.createElement(Avatar,{name:p.name,pos:p.pos,size:20}),
-                  React.createElement("div",{style:{fontSize:10,fontWeight:600,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",flex:1}},p.name.split(" ").pop())
-                );}),
-                React.createElement("div",{style:{fontWeight:900,fontSize:16,color:T.purpleLight,textAlign:"center",marginTop:4}},tvB.toFixed(0))
-              )
-            ),
-            React.createElement("div",{style:{background:T.border,borderRadius:99,height:6,marginTop:10,overflow:"hidden"}},React.createElement("div",{style:{width:v.pct+"%",height:"100%",background:"linear-gradient(90deg,"+T.purple+","+v.c+")",borderRadius:99}})),
-            React.createElement("div",{style:{textAlign:"center",marginTop:6,fontSize:9,color:T.textDim,fontWeight:600}},"fantasydraftpros.com")
-          ),
-          React.createElement("div",{style:{display:"flex",flexDirection:"column",gap:8}},
-            React.createElement("button",{onClick:function(){downloadTradeImage();},style:{padding:"13px",borderRadius:12,border:"1px solid #a78bfa",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:700,fontSize:14,cursor:"pointer"}},"Download Trade Image"),
-            React.createElement("button",{onClick:function(){
-              navigator.clipboard.writeText(shareUrl).then(function(){setShareCopied(true);setTimeout(function(){setShareCopied(false);},2000);}).catch(function(){});
-            },style:{padding:"13px",borderRadius:12,border:"1px solid "+T.purple,background:shareCopied?"#16a34a":T.purpleDim,color:shareCopied?"#fff":T.purpleLight,fontWeight:700,fontSize:14,cursor:"pointer",transition:"background 0.2s"}},shareCopied?"Copied!":"Copy Link"),
-            React.createElement("button",{onClick:function(){
-              navigator.clipboard.writeText(chatText).then(function(){setShareCopied(true);setTimeout(function(){setShareCopied(false);},2000);}).catch(function(){});
-            },style:{padding:"13px",borderRadius:12,border:"1px solid "+T.gold+"44",background:T.gold+"11",color:T.gold,fontWeight:700,fontSize:14,cursor:"pointer"}},"Copy for Group Chat"),
-            React.createElement("button",{onClick:function(){
-              window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent("Check out this dynasty trade analysis on @FantasyDraftPros!\n\n"+shareUrl),"_blank","noopener");
-            },style:{padding:"13px",borderRadius:12,border:"1px solid #1d9bf044",background:"#1d9bf011",color:"#1d9bf0",fontWeight:700,fontSize:14,cursor:"pointer"}},"Share on X / Twitter"),
-            React.createElement("button",{onClick:function(){
-              window.open("https://wa.me/?text="+encodeURIComponent("Check out this dynasty trade analysis: "+shareUrl),"_blank","noopener");
-            },style:{padding:"13px",borderRadius:12,border:"1px solid #25d36644",background:"#25d36611",color:"#25d366",fontWeight:700,fontSize:14,cursor:"pointer"}},"Share on WhatsApp"),
-            React.createElement("button",{onClick:function(){
-              var redditTitle="Trade Analysis: "+tradeA.map(function(x:any){return x.name;}).join(", ")+" for "+tradeB.map(function(x:any){return x.name;}).join(", ");
-              var redditBody="Just ran this through Fantasy Draft Pros (free dynasty trade analyzer):\n\n**Team A gives:** "+tradeA.map(function(x:any){return x.name+" ("+x.pos+")";}).join(", ")+(faabA>0?" + $"+faabA+" FAAB":"")+"\n**Team B gives:** "+tradeB.map(function(x:any){return x.name+" ("+x.pos+")";}).join(", ")+(faabB>0?" + $"+faabB+" FAAB":"")+"\n\n**Value:** "+tvA.toFixed(0)+" vs "+tvB.toFixed(0)+" — "+(v?v.txt:"Fair Trade")+"\n\nFull analysis: "+shareUrl;
-              window.open("https://www.reddit.com/r/DynastyFF/submit?type=TEXT&title="+encodeURIComponent(redditTitle)+"&text="+encodeURIComponent(redditBody),"_blank","noopener");
-            },style:{padding:"13px",borderRadius:12,border:"1px solid #ff450044",background:"#ff450011",color:"#ff4500",fontWeight:700,fontSize:14,cursor:"pointer"}},"Share on r/DynastyFF"),
-            typeof navigator.share==="function"&&React.createElement("button",{onClick:function(){
-              navigator.share({title:"Fantasy Draft Pros Trade Analysis",text:summaryText}).catch(function(){});
-            },style:{padding:"13px",borderRadius:12,border:"1px solid "+T.border,background:T.bgInput,color:T.text,fontWeight:700,fontSize:14,cursor:"pointer"}},"Share via Device")
-          )
-        )
-      );
-    })(),
+    showShareModal&&completedReport&&paidAccess&&React.createElement(Share,{report:completedReport,track:trackEvent,close:()=>setShowShareModal(false)}),
 
     // TRADE SIDE PICKER
     tradeAddPending&&React.createElement("div",{style:{position:"fixed",inset:0,background:"rgba(0,0,0,0.8)",zIndex:1001,display:"flex",alignItems:"center",justifyContent:"center"},onClick:function(){setTradeAddPending(null);}},
@@ -4435,7 +4268,7 @@ export default function App(){
       React.createElement("div",{className:"afdp-main-content",style:{flex:1,minWidth:0,minHeight:0,overflowY:"auto",WebkitOverflowScrolling:"touch",width:isDesktop?"100%":undefined,paddingBottom:isDesktop?40:50}},
 
     // Public landing and one server-allocated guest trade. Premium workspaces require a paid profile.
-    !paidAccess&&React.createElement(PremiumLanding,{key:"premium-landing",theme:T,pool:tradePool,Avatar,budget,scoring,totals:canonicalTradeTotal,edgeUrl:EDGE_URL,user,showTrial:tab==="trade",onSignup:function(){void trackEvent("growth_signup_click");setAuthMode("signup");setShowAuth(true);},onSignin:function(){setAuthMode("signin");setShowAuth(true);},onUpgrade:function(plan){handleCheckout(plan,"monthly");},onResult:function(r){void getGeo().catch(()=>null).then(geo=>trackEvent("trade_analyzed",{mode:"guest_trial",sideA:r.sideA.map(p=>p.name),sideB:r.sideB.map(p=>p.name),tvA:r.totalA,tvB:r.totalB,scoring:r.scoring,faabA:r.faabA,faabB:r.faabB,country:geo?.country||"",city:[geo?.city,geo?.region].filter(Boolean).join(", "),flag:geo?.flag||""}));}}),
+    !paidAccess&&React.createElement(PremiumLanding,{key:"premium-landing",track:trackEvent,reportFormat,theme:T,pool:tradePool,Avatar,budget,scoring,totals:canonicalTradeTotal,edgeUrl:EDGE_URL,user,showTrial:tab==="trade",onSignup:function(){void trackEvent("growth_signup_click");setAuthMode("signup");setShowAuth(true);},onSignin:function(){setAuthMode("signin");setShowAuth(true);},onUpgrade:function(plan){handleCheckout(plan,"monthly");},onResult:function(r){void getGeo().catch(()=>null).then(geo=>trackEvent("trade_analyzed",{mode:"guest_trial",sideA:r.sideA.map(p=>p.name),sideB:r.sideB.map(p=>p.name),tvA:r.totalA,tvB:r.totalB,scoring:r.scoring,faabA:r.faabA,faabB:r.faabB,country:geo?.country||"",city:[geo?.city,geo?.region].filter(Boolean).join(", "),flag:geo?.flag||""}));}}),
     // ════ TRADE TAB ════
     paidAccess&&tab==="trade"&&React.createElement("div",{className:"afdp-trade-workspace",style:{padding:"16px 16px 0"}},
       React.createElement("section",{className:"afdp-hero afdp-electric-hero","aria-labelledby":"afdp-hero-title"},
@@ -4761,7 +4594,7 @@ export default function App(){
               ),
               React.createElement("div",{style:{fontSize:12,color:T.text,lineHeight:1.8}},aiAnalysis)
             ),
-            React.createElement("button",{onClick:function(){void trackEvent("growth_share_clicked");setShowShareModal(true);},style:{width:"100%",padding:"14px",borderRadius:14,border:"none",cursor:"pointer",fontWeight:800,fontSize:15,marginTop:12,background:"var(--afdp-action-gradient)",color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",gap:8,boxShadow:"0 4px 20px rgba(124,61,237,0.4)"}},"Share This Trade — Prove You Won"),
+            completedReport&&React.createElement("button",{onClick:function(){void trackEvent("growth_share_clicked");setShowShareModal(true);},style:{width:"100%",padding:"14px",borderRadius:14,border:"none",cursor:"pointer",fontWeight:800,fontSize:15,marginTop:12,background:"var(--afdp-action-gradient)",color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",gap:8,boxShadow:"0 4px 20px rgba(124,61,237,0.4)"}},"Share This Trade — Prove You Won"),
             // WHO WON THIS TRADE? POLL
             (function(){
               var tradeKey=tradeA.map(function(x){return x.name;}).sort().join(",")+"|"+tradeB.map(function(x){return x.name;}).sort().join(",");
