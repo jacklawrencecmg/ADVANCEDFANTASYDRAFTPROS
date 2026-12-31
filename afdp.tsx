@@ -1,4 +1,5 @@
 import { NewsDesk } from "./src/news-desk";
+import { SIGNUP_HREF } from "./src/seo-season-2027";
 import {uiIcon,uiGlyph,uiLabel} from "./src/pro-icons";
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { VegasLive } from "./src/vegas-live";
@@ -2080,7 +2081,7 @@ function makePick(pk){var tv=Math.max(0,Number(pk.est)||0);return Object.assign(
 var Avatar=React.memo(function Avatar(props){
   var hs=headshot(props.name),pc=POS_COLORS[props.pos]||"#888";
   var [err,setErr]=useState(false);
-  if(hs&&!err) return React.createElement("img",{src:hs,alt:props.name,style:{width:props.size,height:props.size,borderRadius:"50%",objectFit:"cover",border:"1.5px solid "+pc+"55",background:"#151e2c",flexShrink:0},onError:function(){setErr(true);}});
+  if(hs&&!err) return React.createElement("img",{src:hs,alt:props.name,width:props.size,height:props.size,loading:props.size>=64?"eager":"lazy",decoding:"async",style:{width:props.size,height:props.size,borderRadius:"50%",objectFit:"cover",border:"1.5px solid "+pc+"55",background:"#151e2c",flexShrink:0},onError:function(){setErr(true);}});
   var parts=props.name.split(" ");var initials=(parts[0]?.[0]||"")+(parts[1]?.[0]||parts[0]?.[1]||"");
   return React.createElement("div",{style:{width:props.size,height:props.size,borderRadius:"50%",background:pc+"22",border:"1.5px solid "+pc+"44",display:"flex",alignItems:"center",justifyContent:"center",fontSize:props.size*0.3,fontWeight:800,color:pc,flexShrink:0}},initials);
 });
@@ -2991,6 +2992,17 @@ export default function App(){
   }
   var [showAuth,setShowAuth]=useState(false);
   var [authMode,setAuthMode]=useState("signup");
+  // Explicit public signup links use the existing AuthModal, never checkout.
+  useEffect(function(){
+    var url=new URL(window.location.href);
+    if(url.pathname!=="/"||url.searchParams.get("signup")!=="1")return;
+    url.searchParams.delete("signup");
+    window.history.replaceState({},"",url.pathname+url.search+url.hash);
+    var active=true;
+    if(authClient)authClient.auth.getSession().then(function(result){if(active&&!result.error&&!result.data.session){setAuthMode("signup");setShowAuth(true);}}).catch(function(){});
+    else {setAuthMode("signup");setShowAuth(true);}
+    return function(){active=false;};
+  },[]);
   var [showResetPw,setShowResetPw]=useState(false);
   var [resetPwVal,setResetPwVal]=useState("");
   var [resetPwErr,setResetPwErr]=useState("");
@@ -3780,7 +3792,7 @@ export default function App(){
     var ppYearsLeft=Math.max(0,ppPrime[1]-pp.age);
     // Update meta description with canonical value
     var metaDesc=document.querySelector('meta[name="description"]');
-    if(metaDesc)metaDesc.setAttribute("content",pp.name+" dynasty fantasy football value, trade analysis, rankings, and news. Current FDP value: "+ppVal.toLocaleString()+". Free trade calculator at Fantasy Draft Pros.");
+    if(metaDesc)metaDesc.setAttribute("content",pp.name+" dynasty fantasy football value, trade analysis, rankings, and news. AFDP modeled value: "+(pp.valuationStatus==="unavailable"?"Unavailable":ppVal.toLocaleString())+". Compare trade scenarios at Fantasy Draft Pros.");
     // Find related news
     var ppNews=DYNASTY_NEWS.filter(function(n){return n.body.indexOf(pp.name)!==-1||n.title.indexOf(pp.name)!==-1;}).slice(0,4);
     // Find similar-value players for trade comps (use tradeVal for consistency)
@@ -4083,8 +4095,13 @@ export default function App(){
           React.createElement("div",{style:{fontWeight:900,fontSize:18,color:T.text,marginBottom:6}},"Trade "+pp.name+"?"),
           React.createElement("div",{style:{fontSize:13,color:T.textSub,marginBottom:14}},"Use our free dynasty trade analyzer to see if you're getting fair value."),
           React.createElement("a",{href:"/",onClick:function(e:any){e.preventDefault();setPlayerPage(null);window.history.pushState({},"","/");document.title="Fantasy Draft Pros — Fantasy Football Decisions Powered by Your League";setTab("trade");},style:{display:"inline-block",padding:"14px 32px",borderRadius:14,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:800,fontSize:15,textDecoration:"none",cursor:"pointer"}},"Analyze Trade Now"),
+          !user&&React.createElement("a",{href:SIGNUP_HREF,style:{display:"inline-block",padding:"12px 16px",margin:"8px 4px 0",color:T.text,fontWeight:700,textDecoration:"underline"}},"Create an account"),
           React.createElement("div",{style:{marginTop:12,fontSize:11,color:T.textDim}},"Two free guest trades · Subscribe for full tools")
         ),
+        React.createElement("nav",{"aria-label":"2027 dynasty planning",style:{display:"flex",flexWrap:"wrap",gap:12,marginBottom:20}},
+          React.createElement("a",{href:"/2027-dynasty-fantasy-football/",style:{color:T.purpleLight,padding:"12px 0"}},"2027 offseason guide"),
+          React.createElement("a",{href:"/2027-dynasty-rookie-draft/",style:{color:T.purpleLight,padding:"12px 0"}},"2027 rookie draft prep"),
+          React.createElement("a",{href:"/2027-dynasty-startup-draft/",style:{color:T.purpleLight,padding:"12px 0"}},"2027 startup draft strategy")),
         // Browse other players
         React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:16,padding:"16px 18px",marginBottom:20}},
           React.createElement("h2",{style:{fontSize:12,fontWeight:800,color:T.textDim,letterSpacing:1,margin:"0 0 10px"}},"TOP DYNASTY PLAYERS"),

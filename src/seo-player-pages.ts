@@ -11,6 +11,7 @@
  */
 
 import { tierLabel } from './logic'
+import { SIGNUP_HREF } from './seo-season-2027'
 
 export interface EnhancedPlayerPageOptions {
   name: string
@@ -70,21 +71,24 @@ export function generateEnhancedPlayerHtml(
   const tier = tierLabel(posRank, pos)
 
   // SEO metadata
-  const title = `${nameEsc} Dynasty Value & Trade Analysis 2026 | Fantasy Draft Pros`
-  const desc = `${nameEsc} dynasty trade value: ${valStr}. ${pos}${hasValue ? posRank : ''} for ${team}. Age ${age}. ${evidenceLabel}; AFDP estimate, not an observed market price.`
+  const title = `${nameEsc} Dynasty Value &amp; Trade Analysis | Fantasy Draft Pros`
+  const desc = hasValue
+    ? `${name} dynasty trade value: ${valStr} (AFDP estimate). ${pos}${posRank}, ${team}. Compare similar players, rankings and trade scenarios.`
+    : `${name} dynasty fantasy football profile (${pos}, ${team}). AFDP valuation unavailable. Explore related rankings and trade analysis.`
   const robotsMeta = shouldIndex
     ? 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'
     : 'noindex, follow'
 
   // Position ranking page
-  const positionRankingUrl = `/dynasty-${pos.toLowerCase()}-rankings/`
+  const positionRankingUrl = ['QB', 'RB', 'WR', 'TE'].includes(pos)
+    ? `/dynasty-${pos.toLowerCase()}-rankings/` : '/idp-dynasty-rankings/'
 
   // Breadcrumb navigation
   const breadcrumbs = [
     { name: 'Fantasy Draft Pros', url: 'https://fantasydraftpros.com' },
     { name: 'Players', url: 'https://fantasydraftpros.com/players/' },
     { name: `${pos}s`, url: `https://fantasydraftpros.com/players/${pos.toLowerCase()}/` },
-    { name: nameEsc, url: url },
+    { name: name, url: url },
   ]
 
   const breadcrumbJson = JSON.stringify(
@@ -107,9 +111,9 @@ export function generateEnhancedPlayerHtml(
     {
       '@context': 'https://schema.org',
       '@type': 'Person',
-      name: nameEsc,
+      name: name,
       url: url,
-      description: `${nameEsc} is a ${pos} for the ${team}. Dynasty trade value: ${valStr}. Age ${age}. ${hasValue ? `Overall rank #${rank}, position rank #${posRank}.` : 'No supported valuation.'} ${evidenceLabel}.`,
+      description: `${name} is a ${pos} for the ${team}. Dynasty trade value: ${valStr}. Age ${age}. ${hasValue ? `Overall rank #${rank}, position rank #${posRank}.` : 'No supported valuation.'} ${opts.evidenceKind || 'archived projection'}.`,
       jobTitle: 'Professional Football Player',
       worksFor: {
         '@type': 'SportsTeam',
@@ -153,7 +157,7 @@ export function generateEnhancedPlayerHtml(
   // Projections HTML
   const projHtml =
     proj && proj.PPR > 0
-      ? `<div style="display:flex;gap:16px;justify-content:center;margin:12px 0;font-size:12px;color:#9b96b8">
+      ? `<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin:12px 0;font-size:12px;color:#9b96b8">
       <span>PPR: <b style="color:#e0dce8">${proj.PPR}</b></span>
       <span>Half: <b style="color:#e0dce8">${proj.Half}</b></span>
       <span>Standard: <b style="color:#e0dce8">${proj.Standard}</b></span>
@@ -182,7 +186,7 @@ export function generateEnhancedPlayerHtml(
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${title}</title>
   <meta name="description" content="${escapeHtml(desc)}" />
   <meta name="author" content="Fantasy Draft Pros" />
@@ -190,20 +194,20 @@ export function generateEnhancedPlayerHtml(
   <link rel="canonical" href="${url}" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Fantasy Draft Pros" />
-  <meta property="og:title" content="${nameEsc} Dynasty Value &amp; Trade Analysis 2026" />
-  <meta property="og:description" content="${escapeHtml(desc.substring(0, 160))}" />
+  <meta property="og:title" content="${nameEsc} Dynasty Value &amp; Trade Analysis" />
+  <meta property="og:description" content="${escapeHtml(desc)}" />
   <meta property="og:url" content="${url}" />
   <meta property="og:image" content="https://fantasydraftpros.com/logo-horizontal.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${nameEsc} Dynasty Value &amp; Trade Analysis" />
-  <meta name="twitter:description" content="${escapeHtml(desc.substring(0, 160))}" />
+  <meta name="twitter:description" content="${escapeHtml(desc)}" />
   <link rel="icon" type="image/png" href="/logo-shield.png" />
   <meta name="theme-color" content="#7c4dff" />
   <script type="application/ld+json">
-${personSchema}
+${personSchema.replace(/</g, '\\u003c')}
   </script>
   <script type="application/ld+json">
-${breadcrumbJson}
+${breadcrumbJson.replace(/</g, '\\u003c')}
   </script>
   <script>
 ${darkModeScript}
@@ -226,7 +230,7 @@ ${darkModeScript}
 
       <!-- Player Header -->
       <h1 style="color:#7c4dff;font-size:32px;margin:0 0 8px 0">${nameEsc}</h1>
-      <div style="display:flex;gap:16px;font-size:14px;color:#9b96b8;margin-bottom:16px">
+      <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:#9b96b8;margin-bottom:16px">
         <span>${pos}</span>
         <span>·</span>
         <span>${team}</span>
@@ -238,7 +242,7 @@ ${darkModeScript}
       <div style="background:#1a1825;padding:16px;border-radius:8px;margin-bottom:24px">
         <div style="font-size:12px;color:#9b96b8;margin-bottom:4px">FDP Dynasty Value</div>
         <div style="font-size:32px;font-weight:800;color:#f59e0b;margin-bottom:12px">${valStr}</div>
-        ${hasValue ? `<div style="display:flex;gap:24px;font-size:13px;align-items:baseline">
+        ${hasValue ? `<div style="display:flex;flex-wrap:wrap;gap:24px;font-size:13px;align-items:baseline">
           <div style="color:#9b96b8;font-size:13px">Overall: <span style="color:#7c4dff;font-weight:600">#${rank}</span></div>
           <div style="color:#9b96b8;font-size:13px">${pos}: <span style="color:#7c4dff;font-weight:600">#${posRank}</span></div>
           <div style="color:#9b96b8;font-size:13px">Tier: <span style="color:${tier.c};font-weight:600">${tier.t}</span></div>
@@ -254,6 +258,12 @@ ${darkModeScript}
       <!-- Related Links -->
       ${relatedLinksHtml}
 
+      <section style="padding:16px;border:1px solid #3a3649;border-radius:8px">
+        <h2 style="font-size:18px">Evaluate a trade involving ${nameEsc}</h2>
+        <a href="${SIGNUP_HREF}" style="display:inline-block;padding:12px 16px;background:#235bc0;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Create an account</a>
+        <p>Compare trade scenarios. Paid features follow existing subscription requirements.</p>
+        <p><a href="/2027-dynasty-fantasy-football/" style="color:#a8c8ff">2027 offseason guide</a> · <a href="/2027-dynasty-rookie-draft/" style="color:#a8c8ff">Rookie draft preparation</a></p>
+      </section>
       <!-- Footer Info -->
       <div style="border-top:1px solid #2a2837;padding-top:16px;margin-top:24px;font-size:12px;color:#6b6580">
         <p style="margin:0">${evidenceLabel} · <strong>${valuesDate}</strong>. AFDP model estimate; not an observed market price. Learn more about <a href="/methodology/" style="color:#7c4dff">FDP Value methodology</a>.</p>

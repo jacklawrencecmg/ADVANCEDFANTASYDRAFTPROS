@@ -11,6 +11,7 @@ import { generatePlayerDirectoryHtml, generatePositionDirectoryHtml } from './se
 import { generateLandingPageHtml } from './seo-page-generator'
 import { SEO_ROUTES, findRoute, SeoRoute } from './seo-routes'
 import { SeoRankedPlayer } from './seo-data'
+import { SEASON_2027_PAGES, render2027Page } from './seo-season-2027'
 
 /**
  * Generate all player directory pages
@@ -125,6 +126,10 @@ export function generateRegistryLandingPages(
     urls.push(route.slug)
   }
 
+  // Replace generic guide fallback with substantive static guides, without the app bundle.
+  for (const page of SEASON_2027_PAGES) {
+    writeFileSync(resolve(distDir, page[0].slice(1), 'index.html'), render2027Page(page))
+  }
   const count = generated.size
   console.log(`[spa-routes] Generated ${count} landing pages for guides/authority/strategy`)
   return { generated: count, urls }
