@@ -43,6 +43,7 @@ jobs:
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           node --input-type=module <<'JS'
           import { chromium } from 'playwright';
+          import {verifyShare} from './scripts/verify-growth-browser.mjs';
           import assert from 'node:assert/strict';
           import fs from 'node:fs';
           const browser = await chromium.launch({headless:true});
@@ -206,6 +207,7 @@ jobs:
                 assert.equal(splitNums.reduce((a,b)=>a+b,0),100,'actual trade value split must total 100%');
                 await trade.getByRole('button',{name:/Share This Trade/}).waitFor();
                 await page.screenshot({path:'browser-evidence/'+name+'-trade.png'});
+                await verifyShare(page,trade,context,name);
                 await page.getByRole('button',{name:'Rankings',exact:true}).click();
                 await page.getByRole('button',{name:'All Rankings',exact:true}).click();
                 await page.getByRole('button',{name:'All Rankings',exact:true}).waitFor();
