@@ -114,4 +114,34 @@ describe("schedule-aware live actual-stat gate",()=>{
   await expect(verifySleeperWeeklyActuals("https://api.sleeper.app/v1",request as typeof fetch,now)).rejects.toThrow("No verified stats");
   expect(request).toHaveBeenCalledTimes(2);
  });
+ it("treats date-only fixtures as future Eastern calendar dates across UTC rollover without assuming kickoff",async()=>{
+  const fixtures=schedule();
+  for(const game of fixtures){
+   if(game.week===17){game.date="2026-12-31";game.status="pre_game";}
+   if(game.week===16){game.date="2026-12-28";game.status="complete";}
+  }
+  const beforeEasternMidnight=Date.parse("2026-12-31T04:59:59Z");
+  const request=vi.fn().mockResolvedValueOnce(json(state)).mockResolvedValueOnce(json([])).mockResolvedValueOnce(json(fixtures)).mockResolvedValueOnce(json([nested("123","stat",16,{pts_ppr:0})]));
+  expect(await verifySleeperWeeklyActuals("https://api.sleeper.app/v1",request as typeof fetch,beforeEasternMidnight)).toMatchObject({week:17,rows:0,status:"upcoming-week-not-started",verifiedActualWeek:16,verifiedActualRows:1,earliestProviderDate:"2026-12-31"});
+  expect(()=>proveUpcomingWeek(fixtures,17,Date.parse("2026-12-31T05:00:00Z"))).toThrow("not proven unstarted");
+  expect(()=>proveUpcomingWeek(fixtures,17,Date.parse("2027-01-01T12:00:00Z"))).toThrow("not proven unstarted");
+  fixtures.find(g=>g.week===17).status="in_progress";
+  expect(()=>proveUpcomingWeek(fixtures,17,beforeEasternMidnight)).toThrow("not proven unstarted");
+ });
+ it("never treats an explicit elapsed instant or an ambiguous timestamp as a future calendar date",()=>{
+  const fixtures=schedule();
+  const game=fixtures.find(g=>g.week===17);
+  game.date="2026-12-31T03:00:00Z";
+  expect(()=>proveUpcomingWeek(fixtures,17,Date.parse("2026-12-31T04:00:00Z"))).toThrow("not proven unstarted");
+  game.date="2026-12-31T20:00:00";
+  expect(()=>proveUpcomingWeek(fixtures,17,Date.parse("2026-12-30T15:00:00Z"))).toThrow("invalid NFL schedule game");
+  game.date="2026-02-30";
+  expect(()=>proveUpcomingWeek(fixtures,17,Date.parse("2026-12-30T15:00:00Z"))).toThrow("invalid NFL schedule game");
+ });
+ it("requires prior date-only fixtures to have completed before the Eastern calendar day",()=>{
+  const fixtures=schedule();
+  fixtures.find(g=>g.week===16).date="2026-12-30";
+  expect(()=>proveUpcomingWeek(fixtures,17,Date.parse("2026-12-31T04:00:00Z"))).toThrow("prior week completion not proven");
+ });
+
 });
