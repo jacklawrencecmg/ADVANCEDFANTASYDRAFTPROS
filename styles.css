@@ -1352,7 +1352,10 @@ html, body, #root { font-family: var(--font-family); }
 .afdp-desktop-nav .afdp-electric-nav-link[data-active=true],.afdp-bottom-nav .afdp-electric-nav-link[data-active=true]{color:var(--electric-blue)!important;border-bottom-color:var(--electric-blue)!important;background:transparent!important}
 .afdp-electric-nav-link:hover{background:var(--electric-card)!important}
 .afdp-main-column{margin-left:0!important;height:auto!important;flex:1!important;min-height:0!important}
-.afdp-ticker{background:transparent!important;border-bottom:1px solid var(--electric-edge)!important;padding:6px 0!important;opacity:.85}
+.afdp-ticker{background:transparent!important;border-bottom:1px solid var(--electric-edge)!important;padding:6px 0!important;opacity:.85;overflow:hidden!important}
+.afdp-ticker-track{animation:afdp-ticker-scroll 110s linear infinite}
+@keyframes afdp-ticker-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.afdp-ticker-track{animation:none!important}}
 .afdp-main-content{padding-bottom:36px!important;scrollbar-gutter:stable}.afdp-main-content>div{max-width:1350px!important}
 .afdp-trade-workspace{padding:30px 28px 0!important}
 .afdp-electric-hero{display:grid!important;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)!important;gap:16px 36px!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:22px 4px 30px!important;margin:0!important;align-items:start}

@@ -2737,20 +2737,6 @@ export default function App(){
     trackEvent("page_view",{path:window.location.pathname,hash:window.location.hash});
     try { const host = new URL(document.referrer).hostname.toLowerCase(); if (/^(www\.)?(google\.com|bing\.com|search\.yahoo\.com|duckduckgo\.com)$/.test(host)) void trackEvent("growth_search_landing",{}); } catch {}
   },[]);
-  // Ticker animation with requestAnimationFrame
-  useEffect(function(){
-    var el=tickerRef.current;
-    if(!el)return;
-    var pos=0;
-    var speed=0.8;
-    function animate(){
-      pos-=speed;
-      if(pos<-el.scrollWidth/2)pos=0;
-      el.style.transform="translateX("+pos+"px)";
-      requestAnimationFrame(animate);
-    }
-    requestAnimationFrame(animate);
-  },[]);
   var ppSnapshotCtx=normalizeSnapshotContext({isDynasty:isDynasty,scoring:sKey,superflex:isSF,tePremium:tePremium,idp:idpMode});
   var ppCtxSupported=isSnapshotContextSupported(ppSnapshotCtx);
   var ppCanonicalMult=!isDynasty&&adminTvMult!==REDRAFT_TV_MULT;
@@ -2838,7 +2824,6 @@ export default function App(){
   var rankingTabsRef=React.useRef<HTMLDivElement>(null);
   var reportsTabsRef=React.useRef<HTMLDivElement>(null);
   var adminTabsRef=React.useRef<HTMLDivElement>(null);
-  var tickerRef=React.useRef<HTMLDivElement>(null);
   var [leagueType,setLeagueType]=useState("Dynasty");
   var [format,setFormat]=useState("PPR");
   var [teams,setTeams]=useState(12);
@@ -4128,8 +4113,7 @@ export default function App(){
   }
 
   return React.createElement("div",{style:{background:T.bg,height:"100vh",backgroundImage:"var(--afdp-page-gradient)",color:"var(--text-primary, "+T.text+")",width:"100%",minWidth:0,fontFamily:"-apple-system,BlinkMacSystemFont,'Inter',sans-serif",maxWidth:isDesktop?"100%":480,margin:"0 auto",display:"flex",flexDirection:isDesktop?"row":"column",overflow:"hidden"},className:"afdp-workspace"},
-    React.createElement("style",null,"@keyframes ticker-scroll{0%{transform:translateX(0)}100%{transform:translateX(-100%)}} @keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}"),
-    React.createElement("style",null,"@keyframes ticker-scroll{0%{transform:translateX(0)}100%{transform:translateX(-100%)}} @keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}"),
+    React.createElement("style",null,"@keyframes ticker-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.afdp-ticker-track{animation:none!important}}"),
 
 
     showAuth&&React.createElement(AuthModal,{mode:authMode,onClose:function(){pendingCheckoutIntentRef.current=null;setPendingCheckoutIntent(null);setShowAuth(false);},onAuth:function(u){saveAndSetUser(u);setShowAuth(false);const intent=pendingCheckoutIntentRef.current;pendingCheckoutIntentRef.current=null;setPendingCheckoutIntent(null);if(intent){executeCheckout(intent.plan,intent.billing,u);}},T:T}),
@@ -4440,7 +4424,7 @@ export default function App(){
     React.createElement("div",{className:"afdp-main-column",style:{flex:1,display:"flex",flexDirection:"column",minWidth:0,minHeight:0,height:"100vh",marginLeft:isDesktop?220:0}},
       // Dynasty Value Ticker (all tabs — outside scroll wrapper so it stays fixed)
       paidAccess&&React.createElement("div",{className:"afdp-ticker",style:{width:"100%",overflow:"hidden",background:darkMode?"#0a1320":"#edf5ff",borderBottom:"1px solid "+T.border,padding:"6px 0",flexShrink:0}},
-        React.createElement("div",{ref:tickerRef,style:{display:"flex",gap:20,width:"200%",whiteSpace:"nowrap"}},
+        React.createElement("div",{className:"afdp-ticker-track",style:{display:"flex",gap:20,width:"max-content",whiteSpace:"nowrap",animation:"ticker-scroll 110s linear infinite"}},
           rankedPlayers.filter(function(p){return ["QB","RB","WR","TE"].indexOf(p.pos)>=0;}).slice(0,100).concat(rankedPlayers.filter(function(p){return ["QB","RB","WR","TE"].indexOf(p.pos)>=0;}).slice(0,100)).map(function(p,i){
             var pc=POS_COLORS[p.pos]||T.purple;
             return React.createElement("div",{key:p.name+"-t-"+i,style:{display:"flex",alignItems:"center",gap:5,flexShrink:0}},
@@ -4453,7 +4437,7 @@ export default function App(){
       ),
 
       // MAIN CONTENT WRAPPER (flex:1 on desktop for sidebar layout)
-      React.createElement("div",{className:"afdp-main-content",style:{flex:1,minWidth:0,overflowY:"auto",width:isDesktop?"100%":undefined,paddingBottom:isDesktop?40:50}},
+      React.createElement("div",{className:"afdp-main-content",style:{flex:1,minWidth:0,minHeight:0,overflowY:"auto",WebkitOverflowScrolling:"touch",width:isDesktop?"100%":undefined,paddingBottom:isDesktop?40:50}},
 
     // Public landing and one server-allocated guest trade. Premium workspaces require a paid profile.
     !paidAccess&&React.createElement(PremiumLanding,{key:"premium-landing",theme:T,pool:tradePool,Avatar,budget,scoring,totals:canonicalTradeTotal,edgeUrl:EDGE_URL,user,showTrial:tab==="trade",onSignup:function(){setAuthMode("signup");setShowAuth(true);},onSignin:function(){setAuthMode("signin");setShowAuth(true);},onUpgrade:function(plan){handleCheckout(plan,"monthly");},onResult:function(r){void getGeo().catch(()=>null).then(geo=>trackEvent("trade_analyzed",{mode:"guest_trial",sideA:r.sideA.map(p=>p.name),sideB:r.sideB.map(p=>p.name),tvA:r.totalA,tvB:r.totalB,scoring:r.scoring,faabA:r.faabA,faabB:r.faabB,country:geo?.country||"",city:[geo?.city,geo?.region].filter(Boolean).join(", "),flag:geo?.flag||""}));}}),
