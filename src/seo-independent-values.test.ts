@@ -21,9 +21,14 @@ describe('canonical AFDP SEO valuation', () => {
     expect(generateSeoData(players).allPlayers.map(shape)).toEqual(rankIndependentValues(players,context).map(shape))
     expect(generateSeoData(players).allPlayers.every(p=>p.valuationModel===MODEL_ID)).toBe(true)
   })
-  it('ignores legacy third-party valuation inputs', () => {
-    const changed = players.map((p,i)=>({...p,ktcVal: i % 2 ? 9999 : 0}))
-    expect(generateSeoData(changed).allPlayers.map(shape)).toEqual(generateSeoData(players).allPlayers.map(shape))
+  it('moves with a stored KTC anchor and does not invent a value without a projection', () => {
+    const changed = players.map((p,i)=>({...p,ktcVal: i % 2 ? 9000 : 1200}))
+    const base = generateSeoData(players).allPlayers
+    const next = generateSeoData(changed).allPlayers
+    expect(next.map(shape)).not.toEqual(base.map(shape))
+    const qb = next.find(p=>p.name==='Test QB')!
+    expect(qb.tradeVal).not.toBe(1200)
+    expect(next.find(p=>p.name==='Unvalued QB')!.valuationStatus).toBe('unavailable')
   })
   it('retains unavailable player records without treating them as ranked comparisons', () => {
     const d = generateSeoData(players)

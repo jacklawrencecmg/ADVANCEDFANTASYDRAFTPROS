@@ -40,10 +40,11 @@ describe('authorized season evidence pipeline',()=>{
   expect(injuryFactor(injured,{...context,dynasty:false})).toBeLessThan(injuryFactor(injured,context));
   expect(explainIndependentValue(injured,context).some(x=>x.label==='Provider injury status')).toBe(true);
  });
- it('uses actual-only scores as observed estimates, not forecasts, and preserves legacy-value independence',()=>{
+ it('uses actual-only scores as observed estimates, not forecasts, and only anchors a positive KTC reference',()=>{
   const rows=applySeasonEvidence(bundled,snap([row('1','Current WR',{projection:undefined})]));
   const a=rankIndependentValues(rows,context),b=rankIndependentValues(rows.map(p=>({...p,ktcVal:0})),context);
-  expect(a.map(p=>p.tradeVal)).toEqual(b.map(p=>p.tradeVal));
+  expect(a.find(p=>p.name==='Current WR')?.tradeVal).not.toBe(b.find(p=>p.name==='Current WR')?.tradeVal);
+  expect(a.find(p=>p.name==='Archived WR')?.tradeVal).not.toBe(b.find(p=>p.name==='Archived WR')?.tradeVal);
   expect(a.find(p=>p.name==='Current WR')?.valuationStatus).toBe('observed-season estimate');
   expect(valuationPoints(rows[0],context)).toBe(180);
   expect(generateSeoData(rows).allPlayers.map(p=>[p.name,p.tradeVal])).toEqual(a.map(p=>[p.name,p.tradeVal]));

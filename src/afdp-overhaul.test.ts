@@ -5,12 +5,13 @@ import {rankIndependentValues} from "./afdp-value-intelligence";
 const players=[{name:"QB One",pos:"QB",age:25,proj:{PPR:320,Standard:320},tradeVal:4000},{name:"WR One",pos:"WR",age:23,proj:{PPR:280,Standard:190},tradeVal:5000},{name:"WR Two",pos:"WR",age:30,proj:{PPR:180,Standard:120},tradeVal:2500}];
 const context={dynasty:true,superflex:false,ppr:1,tePremium:0,teams:12,idp:false};
 describe("AFDP independent projection model",()=>{
- it("ignores competitor value fields and sorts deterministically",()=>{
-   const first=rankIndependentValues(players.map(p=>({...p,ktcVal:9999})),context);
-   const second=rankIndependentValues(players.map(p=>({...p,ktcVal:1})),context);
-   expect(first.map(p=>p.tradeVal)).toEqual(second.map(p=>p.tradeVal));
-   expect(first.every(p=>p.tradeVal>=0&&p.tradeVal<=9999)).toBe(true);
-   expect(first.find(p=>p.name==="WR One")!.tradeVal).toBeGreaterThan(first.find(p=>p.name==="WR Two")!.tradeVal);
+ it("anchors confirmed KTC references, then applies capped FDP flare",()=>{
+   const high=rankIndependentValues(players.map(p=>({...p,ktcVal:8000})),context);
+   const low=rankIndependentValues(players.map(p=>({...p,ktcVal:1000})),context);
+   expect(high.every((p,i)=>p.tradeVal>low[i].tradeVal)).toBe(true);
+   expect(high.every(p=>p.tradeVal>=0&&p.tradeVal<=9999)).toBe(true);
+   expect(high.find(p=>p.name==="WR One")!.tradeVal).toBeGreaterThan(high.find(p=>p.name==="WR Two")!.tradeVal);
+   expect(Math.abs(high.find(p=>p.name==="WR One")!.tradeVal-8000)/8000).toBeLessThanOrEqual(.18);
  });
  it("applies QB scarcity and reports missing evidence",()=>{
    expect(rankIndependentValues(players,{...context,superflex:true}).find(p=>p.pos==="QB")!.tradeVal).toBeGreaterThan(rankIndependentValues(players,context).find(p=>p.pos==="QB")!.tradeVal);

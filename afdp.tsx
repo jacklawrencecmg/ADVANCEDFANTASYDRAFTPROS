@@ -3238,8 +3238,7 @@ export default function App(){
       // Weekly projections are not annualized into dynasty or season values.
       if(p.pos==="TE"&&tePremium>0){var estRec=p.proj["PPR"]&&p.proj["Standard"]?Math.round((p.proj["PPR"]-p.proj["Standard"])*0.7):45;pts+=tePremium*estRec;}
       if(isDynasty) pts=pts*dynastyBonus(p.pos,p.age);
-      // KTC override: scale confirmed KTC values to pts range for accurate dynasty ranking
-      // The AFDP model uses only projection and age inputs, not competitor values.
+      // Dynasty values with a stored KTC reference use that anchor, then a capped FDP flare.
       var raw=pts-(baseVal[p.pos]||0);
       var vbd=isSF&&p.pos==="QB"?raw*1.38:raw;
       // Auction VBD uses deeper baselines so more players share the pool
@@ -3693,7 +3692,7 @@ export default function App(){
         React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.borderPurple,borderRadius:16,padding:"20px",marginBottom:20}},
           React.createElement("h2",{style:{fontSize:18,fontWeight:800,margin:"0 0 10px",color:T.purple}},"The FDP Value Scale"),
           React.createElement("p",{style:{fontSize:14,color:T.textSub,lineHeight:1.7,margin:"0 0 12px"}},"FDP Value is Fantasy Draft Pros\u2019 own dynasty player valuation system. Every player is assigned a value from 0 to 9,999 based on their dynasty fantasy football trade worth in the selected scoring format."),
-          React.createElement("p",{style:{fontSize:14,color:T.textSub,lineHeight:1.7,margin:"0 0 12px"}},"Higher value = greater dynasty trade value. FDP Value is not a dollar amount and is not sourced from any single external provider \u2014 it is Fantasy Draft Pros\u2019 proprietary valuation."),
+          React.createElement("p",{style:{fontSize:14,color:T.textSub,lineHeight:1.7,margin:"0 0 12px"}},"FDP Value is Fantasy Draft Pros\u2019 dynasty valuation. When a stored KeepTradeCut reference exists, that number is the comparison anchor. Fantasy Draft Pros then applies its own capped adjustment for age, availability, scoring format, and production. The result is not a live KeepTradeCut price and not a copied ranking."),
           React.createElement("div",{style:{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(70px, 1fr))",gap:8,marginTop:16}},
             [["8,000+","Elite","#f1c40f"],["5,000\u20137,999","Star","#818cf8"],["2,000\u20134,999","Starter","#10b981"],["< 2,000","Depth/Bench","#4b5563"]].map(function(t){
               return React.createElement("div",{key:t[0],style:{textAlign:"center",padding:"10px 6px",background:T.bgInput,borderRadius:10}},
