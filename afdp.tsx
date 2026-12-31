@@ -1,3 +1,5 @@
+import {acquisition, privacyOptOut} from "./src/growth/events";
+import {GrowthFunnel} from "./src/growth/Funnel";
 import { NewsDesk } from "./src/news-desk";
 import { SIGNUP_HREF } from "./src/seo-season-2027";
 import {uiIcon,uiGlyph,uiLabel} from "./src/pro-icons";
@@ -84,22 +86,14 @@ async function getGeo() {
 
 async function trackEvent(type: string, data: Record<string, any> = {}) {
   const client = analyticsClient;
-  if (!client) { console.warn("[trackEvent] analyticsClient not initialized - check VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY"); return; }
+  if (!client || privacyOptOut()) return;
   try {
-    const result = await client.from("analytics_events").insert({
-      visitor_id: getVisitorId(),
-      event_type: type,
-      event_data: data,
+    const context = acquisition(localStorage,location.pathname,document.referrer,location.origin);
+    const {error} = await client.from("analytics_events").insert({
+      visitor_id:getVisitorId(), event_type:type, event_data:{...data,...context}
     });
-    if (result.error) { 
-      console.error("[trackEvent] DB error:", result.error);
-      if (result.error.message?.includes("policy")) {
-        console.error("[trackEvent] RLS policy issue - run: CREATE POLICY anon_insert ON analytics_events FOR INSERT TO anon WITH CHECK (true);");
-      }
-    } else {
-      console.log("[trackEvent] Success:", type);
-    }
-  } catch(e) { console.error("[trackEvent] Exception:", e); }
+    if (error) console.warn("Analytics unavailable",error.code);
+  } catch { /* Storage and analytics failures must never block the tool. */ }
 }
 
 const DARK={bg:"#0b1018",bgCard:"#151e2c",bgInput:"#0e1724",border:"#29374a",borderPurple:"#4679cc",purple:"#2563eb",purpleLight:"#93c5fd",purpleDim:"#203b65",text:"#ffffff",textSub:"#a5b4c8",textDim:"#899bb2",green:"#22c55e",red:"#ef4444",gold:"#f59e0b",cyan:"#06b6d4"};
@@ -2444,6 +2438,7 @@ function AnalyticsDashboard({T,data,loading,onLoad}:{T:any,data:any,loading:bool
     ),
 
     data.truncated&&React.createElement("div",{role:"alert",style:{background:T.bgInput,border:"1px solid "+T.gold,padding:12,borderRadius:8,marginBottom:12,color:T.text}},"Analytics exceeded the retrieval limit. Counts and visitor lists may be incomplete."),
+    React.createElement(GrowthFunnel,{events:data.dailyEvents||[]}),
     data.todayVisitors&&React.createElement("div",{style:{background:"var(--afdp-card-gradient, "+T.bgCard+")",border:"1px solid "+T.border,borderRadius:14,padding:"14px 12px",marginBottom:16}},
       React.createElement("div",{style:{fontWeight:800,fontSize:14,color:T.text}},"Today’s unique visitors · "+(data.visitorDate||todayKey)+" UTC"),
       React.createElement("div",{style:{fontSize:11,color:T.textSub,marginBottom:8}},"Unique browser IDs, not verified individual people."),
@@ -2734,7 +2729,7 @@ export default function App(){
   // Fetch FDP Value history for player page
   // Track page view on load
   useEffect(function(){
-    trackEvent("page_view",{path:window.location.pathname,hash:window.location.hash});
+    trackEvent("page_view");
     try { const host = new URL(document.referrer).hostname.toLowerCase(); if (/^(www\.)?(google\.com|bing\.com|search\.yahoo\.com|duckduckgo\.com)$/.test(host)) void trackEvent("growth_search_landing",{}); } catch {}
   },[]);
   var ppSnapshotCtx=normalizeSnapshotContext({isDynasty:isDynasty,scoring:sKey,superflex:isSF,tePremium:tePremium,idp:idpMode});
@@ -2977,6 +2972,7 @@ export default function App(){
   }
   var [showAuth,setShowAuth]=useState(false);
   var [authMode,setAuthMode]=useState("signup");
+  useEffect(()=>{if(showAuth && authMode==="signup") void trackEvent("growth_signup_open");},[showAuth,authMode]);
   // Explicit public signup links use the existing AuthModal, never checkout.
   useEffect(function(){
     var url=new URL(window.location.href);
@@ -3344,7 +3340,7 @@ export default function App(){
     if(requestId){if(loggedTradeRequestIds.current.has(requestId))return;loggedTradeRequestIds.current.add(requestId);}
     void trackEvent("growth_trade_completed",{});
     const device=window.innerWidth>=1024?"desktop":"mobile";const ua=navigator.userAgent.toLowerCase();const platform=ua.includes("iphone")||ua.includes("ipad")?"iOS":ua.includes("android")?"Android":"Web";
-    const details={mode,requestId,scoring,sideA:tradeA.map(x=>x.name),sideB:tradeB.map(x=>x.name),tvA,tvB,faabA,faabB,origin:window.location.hash||"#trade",device,platform};
+    const details={mode,requestId,scoring,sideA:tradeA.map(x=>x.name),sideB:tradeB.map(x=>x.name),tvA,tvB,faabA,faabB,origin:"#trade",device,platform};
     void getGeo().catch(()=>null).then(geo=>{const city=[geo?.city,geo?.region].filter(Boolean).join(", ");return trackEvent("trade_analyzed",{...details,country:geo?.country||"",city,flag:geo?.flag||""});});
   }
   async function analyzeTrade(){
@@ -3613,7 +3609,7 @@ export default function App(){
       if(typeof rec==="number"&&Number.isFinite(rec)&&rec>=0){setFormat(rec===1?"PPR":rec===0.5?"Half":"Standard");setCustomPPRVal(rec);}
       setTeams(result.rosters.length);setSfMode((result.league.roster_positions||[]).includes("SUPER_FLEX")||(result.league.roster_positions||[]).filter(p=>p==="QB").length>1);
       setIdpMode((result.league.roster_positions||[]).some(p=>["DL","LB","DB","IDP_FLEX"].includes(p)));if(result.league.settings?.type!=null)setLeagueType(Number(result.league.settings.type)===2?"Dynasty":"Redraft");
-      setSleeperRawDb(result.db);setLeagueRosters(result.rosters);setLeagueUsers(result.users);
+      void trackEvent("growth_league_import");setSleeperRawDb(result.db);setLeagueRosters(result.rosters);setLeagueUsers(result.users);
       const owner=normalized.find(t=>t.ownerId===sleeperUserId)?.ownerId||(activeLeague?.league_id===result.league.league_id&&normalized.some(t=>t.ownerId===myTeamOwnerId)?myTeamOwnerId:null);recordLeague(result.league,normalized,result.league.roster_positions,owner);
     }catch(e){showImportError(e);}
   }
@@ -4439,7 +4435,7 @@ export default function App(){
       React.createElement("div",{className:"afdp-main-content",style:{flex:1,minWidth:0,minHeight:0,overflowY:"auto",WebkitOverflowScrolling:"touch",width:isDesktop?"100%":undefined,paddingBottom:isDesktop?40:50}},
 
     // Public landing and one server-allocated guest trade. Premium workspaces require a paid profile.
-    !paidAccess&&React.createElement(PremiumLanding,{key:"premium-landing",theme:T,pool:tradePool,Avatar,budget,scoring,totals:canonicalTradeTotal,edgeUrl:EDGE_URL,user,showTrial:tab==="trade",onSignup:function(){setAuthMode("signup");setShowAuth(true);},onSignin:function(){setAuthMode("signin");setShowAuth(true);},onUpgrade:function(plan){handleCheckout(plan,"monthly");},onResult:function(r){void getGeo().catch(()=>null).then(geo=>trackEvent("trade_analyzed",{mode:"guest_trial",sideA:r.sideA.map(p=>p.name),sideB:r.sideB.map(p=>p.name),tvA:r.totalA,tvB:r.totalB,scoring:r.scoring,faabA:r.faabA,faabB:r.faabB,country:geo?.country||"",city:[geo?.city,geo?.region].filter(Boolean).join(", "),flag:geo?.flag||""}));}}),
+    !paidAccess&&React.createElement(PremiumLanding,{key:"premium-landing",theme:T,pool:tradePool,Avatar,budget,scoring,totals:canonicalTradeTotal,edgeUrl:EDGE_URL,user,showTrial:tab==="trade",onSignup:function(){void trackEvent("growth_signup_click");setAuthMode("signup");setShowAuth(true);},onSignin:function(){setAuthMode("signin");setShowAuth(true);},onUpgrade:function(plan){handleCheckout(plan,"monthly");},onResult:function(r){void getGeo().catch(()=>null).then(geo=>trackEvent("trade_analyzed",{mode:"guest_trial",sideA:r.sideA.map(p=>p.name),sideB:r.sideB.map(p=>p.name),tvA:r.totalA,tvB:r.totalB,scoring:r.scoring,faabA:r.faabA,faabB:r.faabB,country:geo?.country||"",city:[geo?.city,geo?.region].filter(Boolean).join(", "),flag:geo?.flag||""}));}}),
     // ════ TRADE TAB ════
     paidAccess&&tab==="trade"&&React.createElement("div",{className:"afdp-trade-workspace",style:{padding:"16px 16px 0"}},
       React.createElement("section",{className:"afdp-hero afdp-electric-hero","aria-labelledby":"afdp-hero-title"},
@@ -4765,7 +4761,7 @@ export default function App(){
               ),
               React.createElement("div",{style:{fontSize:12,color:T.text,lineHeight:1.8}},aiAnalysis)
             ),
-            React.createElement("button",{onClick:function(){setShowShareModal(true);},style:{width:"100%",padding:"14px",borderRadius:14,border:"none",cursor:"pointer",fontWeight:800,fontSize:15,marginTop:12,background:"var(--afdp-action-gradient)",color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",gap:8,boxShadow:"0 4px 20px rgba(124,61,237,0.4)"}},"Share This Trade — Prove You Won"),
+            React.createElement("button",{onClick:function(){void trackEvent("growth_share_clicked");setShowShareModal(true);},style:{width:"100%",padding:"14px",borderRadius:14,border:"none",cursor:"pointer",fontWeight:800,fontSize:15,marginTop:12,background:"var(--afdp-action-gradient)",color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",gap:8,boxShadow:"0 4px 20px rgba(124,61,237,0.4)"}},"Share This Trade — Prove You Won"),
             // WHO WON THIS TRADE? POLL
             (function(){
               var tradeKey=tradeA.map(function(x){return x.name;}).sort().join(",")+"|"+tradeB.map(function(x){return x.name;}).sort().join(",");
@@ -7557,7 +7553,7 @@ export default function App(){
               React.createElement("button",{onClick:function(){setTePremium(function(v){return v?0:1;});},style:{flex:1,padding:"8px 4px",borderRadius:8,border:"1px solid "+(tePremium?"#f59e0b":T.border),background:tePremium?"#f59e0b22":"transparent",color:tePremium?"#f59e0b":T.textSub,fontWeight:700,fontSize:11,cursor:"pointer"}},tePremium?"✓ TE Premium":"TE Premium"),
               React.createElement("button",{onClick:function(){setIdpMode(function(v){return !v;});},style:{flex:1,padding:"8px 4px",borderRadius:8,border:"1px solid "+(idpMode?"#f59e0b":T.border),background:idpMode?"#f59e0b22":"transparent",color:idpMode?"#f59e0b":T.textSub,fontWeight:700,fontSize:11,cursor:"pointer"}},idpMode?"✓ IDP":"IDP")
             ),
-            React.createElement("button",{onClick:function(){setMockStarted(true);setMockPosFilter("ALL");setMockAvailable(rookiePlayers.slice());setMockRoster([]);setMockLog([]);setMockPick(1);setMockRound(1);},style:{width:"100%",padding:"14px",borderRadius:12,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:800,fontSize:14,cursor:"pointer"}},"Start Draft")
+            React.createElement("button",{onClick:function(){void trackEvent("growth_mock_started");setMockStarted(true);setMockPosFilter("ALL");setMockAvailable(rookiePlayers.slice());setMockRoster([]);setMockLog([]);setMockPick(1);setMockRound(1);},style:{width:"100%",padding:"14px",borderRadius:12,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:800,fontSize:14,cursor:"pointer"}},"Start Draft")
           ),
           mockStarted&&React.createElement(React.Fragment,null,
             React.createElement("div",{style:{display:"flex",gap:6,marginBottom:8,flexWrap:"wrap"}},
