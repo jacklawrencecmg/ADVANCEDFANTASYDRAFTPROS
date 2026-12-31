@@ -17,5 +17,5 @@ export function record(type:string) {
 record('page_view')
 document.addEventListener('click',event=>{
   const link=(event.target as Element)?.closest('a')
-  if(link?.origin===location.origin && link.searchParams.get('signup')==='1') record('growth_signup_click')
+  if(link?.origin===location.origin && new URL(link.href).searchParams.get('signup')==='1') record('growth_signup_click')
 })

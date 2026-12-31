@@ -11,7 +11,7 @@ export function GrowthFunnel({events}:{events: Parameters<typeof funnel>[0]}) {
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,220px),1fr))',gap:16}}>
         {([['Sources',result.sources],['Top landing pages',result.pages],['Actions',result.features]] as const).map(([label,rows])=>
           <div key={label}><strong>{label}</strong>{rows.map(([key,n])=><div key={key} style={{display:'flex',gap:12,justifyContent:'space-between',paddingBlock:6}}>
-            <span style={{overflowWrap:'anywhere'}}>{key.replace(/^growth_/,'').replaceAll('_',' ')}</span><b>{n}</b>
+            <span style={{overflowWrap:'anywhere'}}>{key.replace(/^growth_/,'').replace(/_/g,' ')}</span><b>{n}</b>
           </div>)}</div>)}
       </div></>}
   </section>

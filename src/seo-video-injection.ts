@@ -21,6 +21,9 @@ export function injectVideoSchema(distDir: string): VideoInjectionResult {
 
   const videos = generateVideoMetadata()
 
+  // Never advertise a planned video or emit a VideoObject for a missing destination.
+  if(!videos.some(video=>existsSync(resolve(distDir,'.'+new URL(video.url).pathname,'index.html'))))return {pagesProcessed,videoSchemasAdded,videoBlocksAdded}
+
   // Map guide pages to related videos
   const videoMap: Record<string, VideoMetadata> = {
     'trade-calculator': videos[0],
@@ -55,7 +58,7 @@ export function injectVideoSchema(distDir: string): VideoInjectionResult {
             }
           }
 
-          if (matchedVideo) {
+          if (matchedVideo && existsSync(resolve(distDir,'.'+new URL(matchedVideo.url).pathname,'index.html'))) {
             // Add VideoObject schema to head
             const videoSchema = generateVideoSchema(matchedVideo)
             const schemaTag = `  <script type="application/ld+json">\n${videoSchema}\n</script>\n  <!-- Phase 19.2: Video Schema Injection -->\n  `

@@ -1,3 +1,4 @@
+import {Related} from "./src/growth/Related";
 import {LeagueReview} from "./src/growth/League";
 import {Share} from "./src/growth/Share";
 import {tradeReport, type Report} from "./src/growth/report";
@@ -3275,8 +3276,8 @@ export default function App(){
     const update=(side)=>side.map(p=>tradePool.find(x=>x.name===p.name&&x.pos===p.pos)||p);
     setTradeA(update);setTradeB(update);
   },[rankedPlayers]);
-  useEffect(function(){resetTradeResult();},[tradeA,tradeB,faabA,faabB,scoring,budget,reportFormat,user?.id]);
-  function resetTradeResult(){setCompletedReport(null);setShowShareModal(false);setAnalyzed(false);setTradeSaved(false);setTradeSaveError("");setAiAnalysis("");setCounterOffer(null);setAiSuggestions("");}
+  useEffect(function(){setCompletedReport(null);setShowShareModal(false);resetTradeResult();},[tradeA,tradeB,faabA,faabB,scoring,budget,reportFormat,user?.id]);
+  function resetTradeResult(){setAnalyzed(false);setTradeSaved(false);setTradeSaveError("");setAiAnalysis("");setCounterOffer(null);setAiSuggestions("");}
   function addToTrade(player){if(player?.name&&!player.unvalued)setTradeAddPending(player);}
   function confirmAddToSide(side){
     if(!tradeAddPending || (side!=="A"&&side!=="B"))return;
@@ -3976,9 +3977,10 @@ export default function App(){
           React.createElement("div",{style:{fontWeight:900,fontSize:18,color:T.text,marginBottom:6}},"Trade "+pp.name+"?"),
           React.createElement("div",{style:{fontSize:13,color:T.textSub,marginBottom:14}},"Use our free dynasty trade analyzer to see if you're getting fair value."),
           React.createElement("a",{href:"/",onClick:function(e:any){e.preventDefault();setPlayerPage(null);window.history.pushState({},"","/");document.title="Fantasy Draft Pros — Fantasy Football Decisions Powered by Your League";setTab("trade");},style:{display:"inline-block",padding:"14px 32px",borderRadius:14,border:"none",background:"var(--afdp-action-gradient)",color:"#fff",fontWeight:800,fontSize:15,textDecoration:"none",cursor:"pointer"}},"Analyze Trade Now"),
-          !user&&React.createElement("a",{href:SIGNUP_HREF,style:{display:"inline-block",padding:"12px 16px",margin:"8px 4px 0",color:T.text,fontWeight:700,textDecoration:"underline"}},"Create an account"),
+          !user&&React.createElement("a",{href:SIGNUP_HREF,onClick:()=>void trackEvent("growth_signup_click"),style:{display:"inline-block",padding:"12px 16px",margin:"8px 4px 0",color:T.text,fontWeight:700,textDecoration:"underline"}},"Create an account"),
           React.createElement("div",{style:{marginTop:12,fontSize:11,color:T.textDim}},"Two free guest trades · Subscribe for full tools")
         ),
+        React.createElement(Related,{slug:playerSlug(pp.name)}),
         React.createElement("nav",{"aria-label":"2027 dynasty planning",style:{display:"flex",flexWrap:"wrap",gap:12,marginBottom:20}},
           React.createElement("a",{href:"/2027-dynasty-fantasy-football/",style:{color:T.purpleLight,padding:"12px 0"}},"2027 offseason guide"),
           React.createElement("a",{href:"/2027-dynasty-rookie-draft/",style:{color:T.purpleLight,padding:"12px 0"}},"2027 rookie draft prep"),

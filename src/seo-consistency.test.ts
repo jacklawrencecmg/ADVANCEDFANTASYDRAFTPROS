@@ -1,3 +1,6 @@
+import { applySeasonEvidence } from './season-evidence'
+import { rankIndependentValues } from './afdp-value-intelligence'
+import { RETAINED_PLAYER_SLUGS, ADDITIONAL_PLAYER_SLUGS } from './seo-index-retention'
 import { describe, it, expect } from 'vitest'
 import { readFileSync, existsSync, readdirSync, statSync } from 'fs'
 import { resolve, dirname } from 'path'
@@ -59,6 +62,25 @@ const dedupedPageEligible = pageEligible.filter(p => {
 const indexEligible = dedupedPageEligible.filter(isIndexEligible)
 const noindexEligible = dedupedPageEligible.filter(p => !isIndexEligible(p))
 
+// Keep the historical calculator tests above. The deployed inventory uses the
+// season-evidence model and independently retained production URLs. Derive the
+// complete expected sets from source inputs, never from generated output.
+const protectedSlugs = new Set<string>([...RETAINED_PLAYER_SLUGS,...ADDITIONAL_PLAYER_SLUGS])
+const modeled = rankIndependentValues(applySeasonEvidence(allPlayers), {
+  dynasty:true,superflex:false,ppr:1,tePremium:0,teams:12,idp:false
+})
+const profiles = new Map<string,number>()
+for(const p of modeled){
+  const slug=playerSlug(p.name)
+  if(profiles.has(slug))continue
+  if(protectedSlugs.has(slug)||(p.team&&p.team!=='FA'&&!['K','DST'].includes(p.pos))){
+    profiles.set(slug,p.valuationStatus==='unavailable'?0:p.tradeVal)
+  }
+}
+const expectedIndexed = new Set(protectedSlugs)
+for(const [slug,value] of profiles)if(value>=INDEX_THRESHOLD)expectedIndexed.add(slug)
+const expectedNoindex = [...profiles.keys()].filter(slug=>!expectedIndexed.has(slug))
+
 // Parse sitemap if dist exists
 let sitemapPlayerSlugs: string[] = []
 let sitemapContent = ''
@@ -72,7 +94,7 @@ try {
     // Filter out position directories
     sitemapPlayerSlugs = matches
       .map(url => url.replace(/\/players\/|\/$/g, ''))
-      .filter(slug => slug.length > 2 && slug.includes('-'))  // Player names are 3+ chars and have hyphens
+      .filter(slug => !['qb','rb','wr','te','dl','lb','db','idp'].includes(slug))
   }
 } catch { /* no dist */ }
 
@@ -192,16 +214,15 @@ describe('sitemap: page consistency (requires build)', () => {
 
   it('sitemap contains only index-eligible players', () => {
     if (!sitemapExists) return
-    const indexSlugs = new Set(indexEligible.map(p => p.slug))
+    const indexSlugs = expectedIndexed
     const nonIndex = sitemapPlayerSlugs.filter(s => !indexSlugs.has(s))
     expect(nonIndex, 'non-index-eligible slugs in sitemap').toEqual([])
   })
   it('every index-eligible player has a sitemap entry', () => {
     if (!sitemapExists) return
     const sitemapSet = new Set(sitemapPlayerSlugs)
-    const missing = indexEligible.filter(p => !sitemapSet.has(p.slug)).map(p => `${p.slug} (tv=${p.tradeVal})`)
-    // Allow for off-by-one due to deduplication edge cases
-    expect(missing.length, 'index-eligible players missing from sitemap').toBeLessThanOrEqual(2)
+    const missing = [...expectedIndexed].filter(slug=>!sitemapSet.has(slug))
+    expect(missing.length, 'index-eligible players missing from sitemap').toBe(0)
   })
 
   it('sitemap has no duplicate player URLs', () => {
@@ -224,15 +245,15 @@ describe('sitemap: page consistency (requires build)', () => {
 
   it('sitemap does not contain noindex pages', () => {
     if (!sitemapExists) return
-    const noindexSlugs = new Set(noindexEligible.map(p => p.slug))
+    const noindexSlugs = new Set(expectedNoindex)
     const found = sitemapPlayerSlugs.filter(s => noindexSlugs.has(s))
     expect(found, 'noindex slugs should not be in sitemap').toEqual([])
   })
 
-  it('sitemap player count is approximately correct (within 2 of index-eligible)', () => {
+  it('sitemap player count matches the exact indexable inventory', () => {
     if (!sitemapExists) return
-    const diff = Math.abs(sitemapPlayerSlugs.length - indexEligible.length)
-    expect(diff, 'player count should be close to index-eligible').toBeLessThanOrEqual(2)
+    const diff = Math.abs(sitemapPlayerSlugs.length - expectedIndexed.size)
+    expect(diff, 'player count must equal eligible inventory').toBe(0)
   })
 })
 
@@ -298,7 +319,7 @@ describe('sitemap: lastmod accuracy (requires build)', () => {
 
   it('noindex player pages remain excluded from sitemap', () => {
     if (!sitemapContent) return
-    const noindexSlugs = new Set(noindexEligible.map(p => p.slug))
+    const noindexSlugs = new Set(expectedNoindex)
     const found = sitemapPlayerSlugs.filter(s => noindexSlugs.has(s))
     expect(found, 'noindex slugs should not be in sitemap').toEqual([])
   })
@@ -310,11 +331,10 @@ describe('sitemap: lastmod accuracy (requires build)', () => {
     expect(found, 'legacy slugs should not be in sitemap').toEqual([])
   })
 
-  it('sitemap player count is approximately correct (within 2)', () => {
+  it('sitemap player count matches after deduplication', () => {
     if (!sitemapContent) return
-    // Allow off-by-one for deduplication edge cases
-    const diff = Math.abs(sitemapPlayerSlugs.length - indexEligible.length)
-    expect(diff, 'player count should be within 2 of index-eligible').toBeLessThanOrEqual(2)
+    const diff = Math.abs(sitemapPlayerSlugs.length - expectedIndexed.size)
+    expect(diff, 'player count must match the indexed profile count').toBe(0)
   })
 })
 
@@ -379,13 +399,12 @@ describe('SEO page content: real player-specific data (requires build)', () => {
 describe('noindex pages: correct robots directive (requires build)', () => {
   it('low-value player pages have noindex directive', () => {
     if (!sitemapExists) return
-    // Check a few known low-value slugs
-    const lowSlugs = noindexEligible.slice(0, 5).map(p => p.slug)
+    // Check every non-retained profile below the threshold.
+    const lowSlugs = expectedNoindex
     for (const slug of lowSlugs) {
       const path = resolve(distDir, 'players', slug, 'index.html')
-      if (!existsSync(path)) continue
       const html = readFileSync(path, 'utf-8')
-      expect(html, `${slug} should have noindex`).toContain('noindex')
+      expect(html, `${slug} should have noindex`).toMatch(/<meta name="robots" content="noindex/)
     }
   })
 

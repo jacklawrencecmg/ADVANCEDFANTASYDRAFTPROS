@@ -1,3 +1,8 @@
+import {repairLinks,assertPage} from "./src/growth/links"
+import {SEASON_EVIDENCE} from "./src/season-evidence"
+import {ADDITIONAL_PLAYER_SLUGS} from "./src/seo-index-retention"
+import {selectPairs,pairHtml,linksFor} from "./src/growth/comparisons"
+import {discoveryPages} from "./src/growth/discovery"
 import { isPlayerPageEligible, isPlayerIndexEligible, assertRetainedPlayerPages } from './src/seo-index-retention'
 import { rankIndependentValues } from "./src/afdp-value-intelligence"
 import { applySeasonEvidence, SEASON_VALUE_LABEL } from "./src/season-evidence"
@@ -859,6 +864,11 @@ function spaRoutesPlugin() {
       const indexable = deduped.filter(isIndexEligible)
       const noindex = deduped.filter(p => !isIndexEligible(p))
 
+      const pairs=selectPairs(indexable,SEASON_EVIDENCE)
+      const superflex=new Map(rankIndependentValues(players,{dynasty:true,superflex:true,ppr:1,tePremium:0,teams:12,idp:false}).map(p=>[playerSlug(p.name),p.tradeVal]))
+      const measurementFile=readdirSync(resolve(distDir,'assets')).find(f=>/^measurement\..+\.js$/.test(f))
+      if(!measurementFile)throw Error('Measurement asset missing')
+      const measurement='/assets/'+measurementFile
       // Build lookup for comparable players (same position, close value)
       const bySlug = new Map(deduped.map(p => [p.slug, p]))
 
@@ -905,7 +915,9 @@ function spaRoutesPlugin() {
           appPreloads,
           darkModeScript
         )
-        writeFileSync(resolve(dir, 'index.html'), playerHtml)
+        const comparisons=linksFor(pairs,player.slug)
+        const linked=comparisons?playerHtml.replace('<!-- Footer Info -->','<nav aria-label="Trade comparisons">'+comparisons+'</nav>'):playerHtml
+        writeFileSync(resolve(dir, 'index.html'), linked)
         generated++
       }
       console.log(`[spa-routes] Generated ${generated} player pages (${indexable.length} indexed, ${noindex.length} noindex) with Phase 6 internal links`)
@@ -1056,7 +1068,7 @@ function spaRoutesPlugin() {
       const sitemap = generateSitemapRegistry(
         indexable.map(p => p.slug),
         dirUrls,
-        landingUrls,
+        [...landingUrls,...pairs.map(p=>p.path),...(pairs.length?['/comparisons/']:[])],
         VALUES_UPDATED_AT
       )
       writeFileSync(resolve(distDir, 'sitemap.xml'), sitemap)
@@ -1831,8 +1843,8 @@ function spaRoutesPlugin() {
 
       // Phase 19.2: Video Schema & Multimedia Expansion
       try {
+        const videos = generateVideoMetadata().filter(video=>existsSync(resolve(distDir,'.'+new URL(video.url).pathname,'index.html')))
         const videoResult = injectVideoSchema(distDir)
-        const videos = generateVideoMetadata()
         const videoSitemap = generateVideoSitemap(videos)
         writeFileSync(resolve(distDir, 'video-sitemap.xml'), videoSitemap)
         console.log(`[spa-routes] Injected video schema (${videoResult.videoSchemasAdded} schemas + ${videoResult.videoBlocksAdded} blocks) for Phase 19.2`)
@@ -2224,8 +2236,49 @@ function spaRoutesPlugin() {
       try { const r = generateAIContent(distDir); console.log(`[spa-routes] Generated for Phase 27.22`) } catch (e) { console.error("[spa-routes] Phase 27.22 failed:", e) }
       try { const r = generateAIContent(distDir); console.log(`[spa-routes] Generated for Phase 27.23`) } catch (e) { console.error("[spa-routes] Phase 27.23 failed:", e) }
       try { const r = generateAIContent(distDir); console.log(`[spa-routes] Generated for Phase 27.24`) } catch (e) { console.error("[spa-routes] Phase 27.24 failed:", e) }
+      // Static research pages stay outside the SPA and the legacy HTML injectors.
+      const publish=(path:string,html:string)=>{
+        const dir=resolve(distDir,'.'+path)
+        mkdirSync(dir,{recursive:true})
+        writeFileSync(resolve(dir,'index.html'),html)
+      }
+      const related:Record<string,{path:string,label:string}[]>={}
+      for(const pair of pairs){
+        publish(pair.path,pairHtml(pair,pairs,SEASON_EVIDENCE,superflex,measurement))
+        const {a,b,path}=pair
+        for(const p of [a,b]) (related[p.slug]??=[]).push({path,label:a.name+' vs '+b.name})
+        publish('/compare/'+b.slug+'/'+a.slug+'/',`<!doctype html><html lang="en"><head><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://fantasydraftpros.com${path}"><meta http-equiv="refresh" content="0; url=${path}"><title>Comparison moved</title></head><body><a href="${path}">View comparison</a></body></html>`)
+      }
+      writeFileSync(resolve(distDir,'related-pairs.json'),JSON.stringify(related))
+      const defense=rankIndependentValues(players,{dynasty:true,superflex:false,ppr:1,tePremium:0,teams:12,idp:true}).filter(p=>['DL','LB','DB'].includes(p.pos)).map(p=>({...p,slug:playerSlug(p.name)})).filter(p=>slugSet.has(p.slug))
+      for(const [path,html] of discoveryPages([...deduped.filter(p=>!['DL','LB','DB'].includes(p.pos)),...defense],pairs,SEASON_EVIDENCE,measurement))publish(path,html)
       writeFileSync(reportPath,reportShell)
       writeFileSync(resolve(distDir,'report-players.json'),JSON.stringify([...slugSet]))
+      const finalXml=readFileSync(resolve(distDir,'sitemap.xml'),'utf8')
+      assertRetainedPlayerPages(finalXml,slug=>readFileSync(resolve(playersDir,slug,'index.html'),'utf8'),ADDITIONAL_PLAYER_SLUGS)
+      const checked=new Set<string>()
+      const targets=new Map<string,boolean>()
+      const exists=(path:string)=>{
+        if(!targets.has(path))targets.set(path,existsSync(resolve(distDir,'.'+path,path.endsWith('/')?'index.html':'')))
+        return targets.get(path)!
+      }
+      for(const pos of comparisonPositions){
+        const file=resolve(comparisonsDir,pos.toLowerCase(),'index.html')
+        writeFileSync(file,repairLinks(readFileSync(file,'utf8'),exists))
+      }
+      for(const [,path] of finalXml.matchAll(/<loc>https:\/\/fantasydraftpros\.com(\/[^<]*)<\/loc>/g)){
+        if(checked.has(path)||path.includes('{')||path.startsWith('/reports/'))throw Error('Invalid sitemap route '+path)
+        checked.add(path)
+        const dest=resolve(distDir,'.'+path,'index.html')
+        const original=readFileSync(dest,'utf8')
+        let page=repairLinks(original,exists)
+        if(!page.includes('src="/assets/app.')&&!page.includes(measurement)){
+          page=page.replace('</head>',`<script type="module" src="${measurement}"></script></head>`)
+        }
+        assertPage(page,path,exists)
+        if(original!==page)writeFileSync(dest,page)
+      }
+      console.log('Growth release checked',checked.size,'routes and',pairs.length,'comparisons')
       const retainedCount = assertRetainedPlayerPages(readFileSync(resolve(distDir, 'sitemap.xml'), 'utf8'), slug => readFileSync(resolve(playersDir, slug, 'index.html'), 'utf8'))
       console.log(`[spa-routes] SEO retention verified: ${retainedCount} production player URLs`)
     }

@@ -73,8 +73,8 @@ export function summary(report:Report) {
   return ['Fantasy Draft Pros • '+title,report.format,report.date.slice(0,10)+' UTC',...groups.flat(),subtitle,'AFDP model estimates • '+report.model,'https://fantasydraftpros.com/'].join('\n')
 }
 
-const encode=(bytes:Uint8Array)=>btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
-const decode=(s:string)=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
+const encode=(bytes:Uint8Array)=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
+const decode=(s:string)=>Uint8Array.from(atob(s.replace(/\-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))
 // Self-contained bearer links. The secret and snapshot stay in the fragment,
 // out of hosting requests, referrers and analytics. This authenticates the
 // ciphertext, not the publisher. Reports are never inputs to paid tools.
