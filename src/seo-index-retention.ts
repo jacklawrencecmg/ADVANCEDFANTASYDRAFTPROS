@@ -689,7 +689,40 @@ export const RETAINED_PLAYER_SLUGS = [
   "zion-young",
   "zonovan-knight"
 ] as const;
-const retained = new Set<string>(RETAINED_PLAYER_SLUGS);
+// Additional individual canonical profiles observed in production on 2026-12-31.
+export const ADDITIONAL_PLAYER_SLUGS = [
+  "akeem-davis-gaither",
+  "anthony-walker-jr",
+  "bailey-zappe",
+  "brady-cook",
+  "chazz-surratt",
+  "david-long-jr",
+  "de-vondre-campbell",
+  "deebo-samuel-sr",
+  "dorian-thompson-robinson",
+  "eric-gray",
+  "gardner-minshew",
+  "jacob-phillips",
+  "jake-browning",
+  "jake-haener",
+  "jalen-reeves-maybin",
+  "james-cook-iii",
+  "josh-dobbs",
+  "kc-concepcion-jr",
+  "kevin-jennings",
+  "kyle-pitts-sr",
+  "marcus-davenport",
+  "michael-pratt",
+  "mykal-walker",
+  "nicholas-morrow",
+  "preston-stone",
+  "skylar-thompson",
+  "trayvon-mullen",
+  "tre-brown",
+  "will-rogers",
+  "zach-wilson"
+] as const;
+const retained = new Set<string>([...RETAINED_PLAYER_SLUGS,...ADDITIONAL_PLAYER_SLUGS]);
 export const isRetainedPlayer = (slug: string): boolean => retained.has(slug);
 export const isPlayerPageEligible = (p: {slug:string;team:string;pos:string}): boolean =>
   isRetainedPlayer(p.slug) || (!!p.team && p.team !== 'FA' && p.pos !== 'K' && p.pos !== 'DST');
@@ -697,10 +730,10 @@ export const isPlayerIndexEligible = (p: {slug:string;tradeVal:number;valuationS
   isRetainedPlayer(p.slug) || (p.valuationStatus !== 'unavailable' && p.tradeVal >= 1000);
 
 // Validate final generated files, not just the planned route list.
-export function assertRetainedPlayerPages(sitemap:string, readPage:(slug:string)=>string) {
+export function assertRetainedPlayerPages(sitemap:string, readPage:(slug:string)=>string, inventory:readonly string[]=RETAINED_PLAYER_SLUGS) {
   const urls = new Set([...sitemap.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)].map(m=>m[1].trim()));
   const failures:string[] = [];
-  for (const slug of RETAINED_PLAYER_SLUGS) {
+  for (const slug of inventory) {
     const url = 'https://fantasydraftpros.com/players/'+slug+'/';
     if (!urls.has(url)) { failures.push(slug+': missing from sitemap'); continue; }
     try {
@@ -711,5 +744,5 @@ export function assertRetainedPlayerPages(sitemap:string, readPage:(slug:string)
     } catch { failures.push(slug+': missing generated page'); }
   }
   if (failures.length) throw Error('SEO retention failed ('+failures.length+'): '+failures.slice(0,20).join(', '));
-  return RETAINED_PLAYER_SLUGS.length;
+  return inventory.length;
 }

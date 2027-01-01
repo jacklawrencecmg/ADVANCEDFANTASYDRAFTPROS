@@ -7,6 +7,10 @@ export const SEASON_2027_PAGES = [
     "Prepare for 2027 dynasty fantasy football with a roster audit, trade-value comparisons, draft capital planning and league-specific strategy.",
     [
       [
+        "Keep a seasonal review calendar",
+        "In January, list expendable depth and future picks. In February and March, log prospect testing and confirmed free-agent moves. Review NFL draft capital in April and rookie tiers in May. Revisit startup builds in June, camp roles in July and preseason availability in August. From September through December, check weekly lineups, waivers and trade deadlines."
+      ],
+      [
         "Audit before trading",
         "Separate reliable starters, developmental players and replaceable depth. Compare the players you would actually start given Superflex, tight end premium and IDP requirements."
       ],
@@ -40,6 +44,18 @@ export const SEASON_2027_PAGES = [
     "2027 Dynasty Rookie Draft Preparation",
     "Build a 2027 rookie draft plan around draft capital, positional scarcity and roster needs before landing spots and draft capital are confirmed.",
     [
+      [
+        "Separate testing from draft capital",
+        "Create a record for each prospect with a source and date for college production, measured height and weight, official Combine tests, draft round and selection. Leave missing tests blank. Compare production over the same season and distinguish a pro day from Combine testing."
+      ],
+      [
+        "Price a Superflex trade down",
+        "List the quarterbacks you would start behind your current pair. Count the managers picking before your new slot who could use a quarterback. If your tier could run out, compare the extra pick with the cost of acquiring a veteran starter instead."
+      ],
+      [
+        "Recheck landing spots",
+        "After the NFL Draft, record the selecting team and overall pick. At minicamp and camp, check role reports against the depth chart. Keep an announced signing separate from a projected role. Official 2027 testing, selections and rookie rankings are unavailable here."
+      ],
       [
         "Build preliminary tiers",
         "Track draft-eligible prospects and separate confirmed information from speculation. NFL draft capital and landing spots can materially change fantasy value; this guide does not rank unverified 2027 rookies."
@@ -77,6 +93,10 @@ export const SEASON_2027_PAGES = [
       [
         "Start with league settings",
         "Confirm roster size, scoring, starting slots and whether future picks can be traded. In Superflex, a second starting quarterback changes scarcity; in 1QB, replacement quarterbacks are often easier to find."
+      ],
+      [
+        "Test both ends of the draft",
+        "In a snake draft with N teams and slot S, your first two selections are S and 2N + 1 − S. Compare the players likely to remain after that gap with the positions you must fill. Repeat from the opposite end before committing to a startup slot."
       ],
       [
         "Draft by tiers",

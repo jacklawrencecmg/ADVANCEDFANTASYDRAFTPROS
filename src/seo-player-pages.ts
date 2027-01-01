@@ -240,8 +240,7 @@ ${darkModeScript}
 
       <!-- FDP Value Display -->
       <div style="background:#1a1825;padding:16px;border-radius:8px;margin-bottom:24px">
-        <div style="font-size:12px;color:#9b96b8;margin-bottom:4px">FDP Dynasty Value</div>
-        <div style="font-size:32px;font-weight:800;color:#f59e0b;margin-bottom:12px">${valStr}</div>
+        <div style="font-size:clamp(19px,4vw,26px);font-weight:800;color:#fbbf24;margin-bottom:12px">FDP Dynasty Value: ${valStr}</div>
         ${hasValue ? `<div style="display:flex;flex-wrap:wrap;gap:24px;font-size:13px;align-items:baseline">
           <div style="color:#9b96b8;font-size:13px">Overall: <span style="color:#7c4dff;font-weight:600">#${rank}</span></div>
           <div style="color:#9b96b8;font-size:13px">${pos}: <span style="color:#7c4dff;font-weight:600">#${posRank}</span></div>

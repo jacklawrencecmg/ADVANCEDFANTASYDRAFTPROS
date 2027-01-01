@@ -1,0 +1,13 @@
+.growth-share{box-sizing:border-box;margin:auto;width:min(94vw,640px);max-height:90dvh;overflow:auto;color:#edf4ff;background:linear-gradient(145deg,#172e5b,#0a1327 65%);border:1px solid #456da4;border-radius:20px;padding:clamp(16px,4vw,28px);font:15px/1.55 system-ui;overflow-wrap:anywhere}
+.growth-share::backdrop{background:#030916c9}
+.growth-share h2{margin:8px 0;font-size:26px}
+.growth-share small,.growth-share [role=status]{color:#89dfff;font-weight:700}
+.growth-share :is(button,a,input),.growth-open{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:#254d95;border:1px solid #638bd4;color:#fff;font:600 14px/1.4 system-ui;padding:10px 14px;min-height:44px;cursor:pointer;text-decoration:none}
+.growth-share input{width:100%;box-sizing:border-box;background:#0b182b;margin-bottom:10px}
+.growth-actions{display:flex;gap:8px;flex-wrap:wrap}
+.growth-actions>*{flex:auto}
+.growth-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.growth-columns>div{background:#091628a8;padding:14px;border-radius:12px;border-top:3px solid #75d5ff;line-height:1.9}
+.growth-columns>div+div{border-color:#bca2ff}
+.growth-share :is(button,a,summary):focus-visible,.growth-open:focus-visible{outline:3px solid #fbd467;outline-offset:2px}
+main.growth-share{max-height:none;overflow:visible}

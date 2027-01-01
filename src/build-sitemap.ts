@@ -69,6 +69,7 @@ export function generateSitemap(
   }
   const uniqueEntries = new Map<string, SitemapEntry>()
   for (const candidate of entries) {
+    if (/[{}]/.test(candidate.loc)) continue // Route templates are not URLs.
     const loc = canonicalAliases[candidate.loc] ?? candidate.loc
     if (!uniqueEntries.has(loc)) uniqueEntries.set(loc, { ...candidate, loc })
   }
