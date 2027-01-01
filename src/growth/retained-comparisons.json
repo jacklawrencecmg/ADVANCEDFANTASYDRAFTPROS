@@ -1,0 +1,1870 @@
+{
+  "evidence": {
+    "season": "2026",
+    "source": "Sleeper authorized scoring API (Rotowire season projections; Sportradar actual stats; Sleeper player directory)",
+    "retrievedAt": "2026-12-29T14:20:48.911Z",
+    "rows": []
+  },
+  "superflex": [
+    [
+      "bijan-robinson",
+      9999
+    ],
+    [
+      "ja-marr-chase",
+      9999
+    ],
+    [
+      "jahmyr-gibbs",
+      9999
+    ],
+    [
+      "jaxon-smith-njigba",
+      9999
+    ],
+    [
+      "josh-allen",
+      9999
+    ],
+    [
+      "brock-bowers",
+      9853
+    ],
+    [
+      "joe-burrow",
+      9676
+    ],
+    [
+      "ashton-jeanty",
+      9131
+    ],
+    [
+      "amon-ra-st-brown",
+      9127
+    ],
+    [
+      "puka-nacua",
+      9114
+    ],
+    [
+      "justin-jefferson",
+      9010
+    ],
+    [
+      "malik-nabers",
+      8962
+    ],
+    [
+      "drake-maye",
+      8775
+    ],
+    [
+      "caleb-williams",
+      8496
+    ],
+    [
+      "tetairoa-mcmillan",
+      8475
+    ],
+    [
+      "trey-mcbride",
+      8472
+    ],
+    [
+      "jeremiyah-love",
+      8461
+    ],
+    [
+      "lamar-jackson",
+      8459
+    ],
+    [
+      "ceedee-lamb",
+      8381
+    ],
+    [
+      "jayden-daniels",
+      8151
+    ],
+    [
+      "kenneth-walker-iii",
+      8024
+    ],
+    [
+      "omarion-hampton",
+      7962
+    ],
+    [
+      "chris-olave",
+      7812
+    ],
+    [
+      "carnell-tate",
+      7801
+    ],
+    [
+      "patrick-mahomes",
+      7729
+    ],
+    [
+      "rome-odunze",
+      7604
+    ],
+    [
+      "george-pickens",
+      7544
+    ],
+    [
+      "tyler-warren",
+      7348
+    ],
+    [
+      "jonathan-taylor",
+      7306
+    ],
+    [
+      "harold-fannin-jr",
+      6962
+    ],
+    [
+      "colston-loveland",
+      6937
+    ],
+    [
+      "bhayshul-tuten",
+      6844
+    ],
+    [
+      "bucky-irving",
+      6760
+    ],
+    [
+      "jalen-hurts",
+      6665
+    ],
+    [
+      "chase-brown",
+      6553
+    ],
+    [
+      "trevor-lawrence",
+      6480
+    ],
+    [
+      "cam-skattebo",
+      6431
+    ],
+    [
+      "justin-herbert",
+      6430
+    ],
+    [
+      "quinshon-judkins",
+      6389
+    ],
+    [
+      "c-j-stroud",
+      6136
+    ],
+    [
+      "brock-purdy",
+      6018
+    ],
+    [
+      "sam-laporta",
+      5869
+    ],
+    [
+      "tucker-kraft",
+      5809
+    ],
+    [
+      "kenyon-sadiq",
+      5777
+    ],
+    [
+      "dalton-kincaid",
+      5581
+    ],
+    [
+      "isaiah-likely",
+      5040
+    ],
+    [
+      "george-kittle",
+      4764
+    ],
+    [
+      "eli-stowers",
+      4455
+    ]
+  ],
+  "players": {
+    "joe-burrow": {
+      "slug": "joe-burrow",
+      "name": "Joe Burrow",
+      "team": "CIN",
+      "age": 30,
+      "pos": "QB",
+      "tradeVal": 9534,
+      "rank": 7,
+      "posRank": 2,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "6770",
+        "name": "Joe Burrow",
+        "pos": "QB",
+        "team": "CIN",
+        "age": 30,
+        "injury": null,
+        "projection": {
+          "ppr": 306.12,
+          "std": 306.12,
+          "half": 306.12,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 341.92,
+          "std": 341.92,
+          "half": 341.92,
+          "gp": 15
+        }
+      }
+    },
+    "josh-allen": {
+      "slug": "josh-allen",
+      "name": "Josh Allen",
+      "team": "BUF",
+      "age": 30,
+      "pos": "QB",
+      "tradeVal": 9999,
+      "rank": 5,
+      "posRank": 1,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "4984",
+        "name": "Josh Allen",
+        "pos": "QB",
+        "team": "BUF",
+        "age": 30,
+        "injury": null,
+        "projection": {
+          "ppr": 361.5,
+          "std": 361.5,
+          "half": 361.5,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 368.22,
+          "std": 367.22,
+          "half": 367.72,
+          "gp": 15
+        }
+      }
+    },
+    "caleb-williams": {
+      "slug": "caleb-williams",
+      "name": "Caleb Williams",
+      "team": "CHI",
+      "age": 25,
+      "pos": "QB",
+      "tradeVal": 8159,
+      "rank": 18,
+      "posRank": 6,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "11560",
+        "name": "Caleb Williams",
+        "pos": "QB",
+        "team": "CHI",
+        "age": 25,
+        "injury": null,
+        "projection": {
+          "ppr": 299.34,
+          "std": 299.34,
+          "half": 299.34,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 234.96,
+          "std": 233.96,
+          "half": 234.46,
+          "gp": 12
+        }
+      }
+    },
+    "drake-maye": {
+      "slug": "drake-maye",
+      "name": "Drake Maye",
+      "team": "NE",
+      "age": 24,
+      "pos": "QB",
+      "tradeVal": 8125,
+      "rank": 19,
+      "posRank": 7,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "11564",
+        "name": "Drake Maye",
+        "pos": "QB",
+        "team": "NE",
+        "age": 24,
+        "injury": "Out",
+        "projection": {
+          "ppr": 320.76,
+          "std": 320.76,
+          "half": 320.76,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 193.2,
+          "std": 193.2,
+          "half": 193.2,
+          "gp": 10
+        }
+      }
+    },
+    "lamar-jackson": {
+      "slug": "lamar-jackson",
+      "name": "Lamar Jackson",
+      "team": "BAL",
+      "age": 29,
+      "pos": "QB",
+      "tradeVal": 7833,
+      "rank": 23,
+      "posRank": 17,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "4881",
+        "name": "Lamar Jackson",
+        "pos": "QB",
+        "team": "BAL",
+        "age": 29,
+        "injury": "IR",
+        "projection": {
+          "ppr": 326,
+          "std": 326,
+          "half": 326,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 80.08,
+          "std": 80.08,
+          "half": 80.08,
+          "gp": 5
+        }
+      }
+    },
+    "jayden-daniels": {
+      "slug": "jayden-daniels",
+      "name": "Jayden Daniels",
+      "team": "WAS",
+      "age": 26,
+      "pos": "QB",
+      "tradeVal": 7547,
+      "rank": 28,
+      "posRank": 12,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "11566",
+        "name": "Jayden Daniels",
+        "pos": "QB",
+        "team": "WAS",
+        "age": 26,
+        "injury": null,
+        "projection": {
+          "ppr": 308.72,
+          "std": 308.72,
+          "half": 308.72,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 207.38,
+          "std": 207.38,
+          "half": 207.38,
+          "gp": 13
+        }
+      }
+    },
+    "patrick-mahomes": {
+      "slug": "patrick-mahomes",
+      "name": "Patrick Mahomes",
+      "team": "KC",
+      "age": 31,
+      "pos": "QB",
+      "tradeVal": 7254,
+      "rank": 36,
+      "posRank": 11,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "4046",
+        "name": "Patrick Mahomes",
+        "pos": "QB",
+        "team": "KC",
+        "age": 31,
+        "injury": null,
+        "projection": {
+          "ppr": 286.68,
+          "std": 286.68,
+          "half": 286.68,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 265.94,
+          "std": 265.94,
+          "half": 265.94,
+          "gp": 15
+        }
+      }
+    },
+    "jalen-hurts": {
+      "slug": "jalen-hurts",
+      "name": "Jalen Hurts",
+      "team": "PHI",
+      "age": 28,
+      "pos": "QB",
+      "tradeVal": 6171,
+      "rank": 61,
+      "posRank": 21,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "6904",
+        "name": "Jalen Hurts",
+        "pos": "QB",
+        "team": "PHI",
+        "age": 28,
+        "injury": "IR",
+        "projection": {
+          "ppr": 310.54,
+          "std": 310.54,
+          "half": 310.54,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 83.02,
+          "std": 83.02,
+          "half": 83.02,
+          "gp": 5
+        }
+      }
+    },
+    "c-j-stroud": {
+      "slug": "c-j-stroud",
+      "name": "C.J. Stroud",
+      "team": "HOU",
+      "age": 25,
+      "pos": "QB",
+      "tradeVal": 6136,
+      "rank": 62,
+      "posRank": 13,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "9758",
+        "name": "C.J. Stroud",
+        "pos": "QB",
+        "team": "HOU",
+        "age": 25,
+        "injury": null,
+        "projection": {
+          "ppr": 247.82,
+          "std": 247.82,
+          "half": 247.82,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 285.52,
+          "std": 285.52,
+          "half": 285.52,
+          "gp": 15
+        }
+      }
+    },
+    "trevor-lawrence": {
+      "slug": "trevor-lawrence",
+      "name": "Trevor Lawrence",
+      "team": "JAX",
+      "age": 27,
+      "pos": "QB",
+      "tradeVal": 6000,
+      "rank": 65,
+      "posRank": 9,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "7523",
+        "name": "Trevor Lawrence",
+        "pos": "QB",
+        "team": "JAX",
+        "age": 27,
+        "injury": null,
+        "projection": {
+          "ppr": 303.42,
+          "std": 303.42,
+          "half": 303.42,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 246.52,
+          "std": 246.52,
+          "half": 246.52,
+          "gp": 14
+        }
+      }
+    },
+    "justin-herbert": {
+      "slug": "justin-herbert",
+      "name": "Justin Herbert",
+      "team": "LAC",
+      "age": 28,
+      "pos": "QB",
+      "tradeVal": 5954,
+      "rank": 66,
+      "posRank": 16,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "6797",
+        "name": "Justin Herbert",
+        "pos": "QB",
+        "team": "LAC",
+        "age": 28,
+        "injury": null,
+        "projection": {
+          "ppr": 295.48,
+          "std": 295.48,
+          "half": 295.48,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 213.24,
+          "std": 213.24,
+          "half": 213.24,
+          "gp": 14
+        }
+      }
+    },
+    "brock-purdy": {
+      "slug": "brock-purdy",
+      "name": "Brock Purdy",
+      "team": "SF",
+      "age": 27,
+      "pos": "QB",
+      "tradeVal": 5883,
+      "rank": 69,
+      "posRank": 5,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "8183",
+        "name": "Brock Purdy",
+        "pos": "QB",
+        "team": "SF",
+        "age": 27,
+        "injury": null,
+        "projection": {
+          "ppr": 303.2,
+          "std": 303.2,
+          "half": 303.2,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 307.18,
+          "std": 307.18,
+          "half": 307.18,
+          "gp": 14
+        }
+      }
+    },
+    "bijan-robinson": {
+      "slug": "bijan-robinson",
+      "name": "Bijan Robinson",
+      "team": "ATL",
+      "age": 24,
+      "pos": "RB",
+      "tradeVal": 9999,
+      "rank": 1,
+      "posRank": 2,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "9509",
+        "name": "Bijan Robinson",
+        "pos": "RB",
+        "team": "ATL",
+        "age": 24,
+        "injury": "Out",
+        "projection": {
+          "ppr": 324.9,
+          "std": 260.9,
+          "half": 292.9,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 265.1,
+          "std": 216.1,
+          "half": 240.6,
+          "gp": 14
+        }
+      }
+    },
+    "jahmyr-gibbs": {
+      "slug": "jahmyr-gibbs",
+      "name": "Jahmyr Gibbs",
+      "team": "DET",
+      "age": 24,
+      "pos": "RB",
+      "tradeVal": 9999,
+      "rank": 3,
+      "posRank": 1,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "9221",
+        "name": "Jahmyr Gibbs",
+        "pos": "RB",
+        "team": "DET",
+        "age": 24,
+        "injury": "Questionable",
+        "projection": {
+          "ppr": 331.4,
+          "std": 268.4,
+          "half": 299.9,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 407.5,
+          "std": 345.5,
+          "half": 376.5,
+          "gp": 14
+        }
+      }
+    },
+    "ashton-jeanty": {
+      "slug": "ashton-jeanty",
+      "name": "Ashton Jeanty",
+      "team": "LV",
+      "age": 23,
+      "pos": "RB",
+      "tradeVal": 9131,
+      "rank": 8,
+      "posRank": 6,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "12527",
+        "name": "Ashton Jeanty",
+        "pos": "RB",
+        "team": "LV",
+        "age": 23,
+        "injury": null,
+        "projection": {
+          "ppr": 253.2,
+          "std": 204.2,
+          "half": 228.7,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 252.1,
+          "std": 184.1,
+          "half": 218.1,
+          "gp": 15
+        }
+      }
+    },
+    "jeremiyah-love": {
+      "slug": "jeremiyah-love",
+      "name": "Jeremiyah Love",
+      "team": "ARI",
+      "age": 21,
+      "pos": "RB",
+      "tradeVal": 8461,
+      "rank": 16,
+      "posRank": 18,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "13287",
+        "name": "Jeremiyah Love",
+        "pos": "RB",
+        "team": "ARI",
+        "age": 21,
+        "injury": null,
+        "projection": {
+          "ppr": 211.8,
+          "std": 164.8,
+          "half": 188.3,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 67.2,
+          "std": 53.2,
+          "half": 60.2,
+          "gp": 7
+        }
+      }
+    },
+    "kenneth-walker-iii": {
+      "slug": "kenneth-walker-iii",
+      "name": "Kenneth Walker III",
+      "team": "KC",
+      "age": 26,
+      "pos": "RB",
+      "tradeVal": 8024,
+      "rank": 20,
+      "posRank": 3,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "8151",
+        "name": "Kenneth Walker III",
+        "pos": "RB",
+        "team": "KC",
+        "age": 26,
+        "injury": null,
+        "projection": {
+          "ppr": 244,
+          "std": 207,
+          "half": 225.5,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 267.8,
+          "std": 231.8,
+          "half": 249.8,
+          "gp": 12
+        }
+      }
+    },
+    "omarion-hampton": {
+      "slug": "omarion-hampton",
+      "name": "Omarion Hampton",
+      "team": "LAC",
+      "age": 23,
+      "pos": "RB",
+      "tradeVal": 7962,
+      "rank": 22,
+      "posRank": 14,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "12507",
+        "name": "Omarion Hampton",
+        "pos": "RB",
+        "team": "LAC",
+        "age": 23,
+        "injury": null,
+        "projection": {
+          "ppr": 242.9,
+          "std": 194.9,
+          "half": 218.9,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 153.1,
+          "std": 131.1,
+          "half": 142.1,
+          "gp": 15
+        }
+      }
+    },
+    "jonathan-taylor": {
+      "slug": "jonathan-taylor",
+      "name": "Jonathan Taylor",
+      "team": "IND",
+      "age": 27,
+      "pos": "RB",
+      "tradeVal": 7306,
+      "rank": 35,
+      "posRank": 5,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "6813",
+        "name": "Jonathan Taylor",
+        "pos": "RB",
+        "team": "IND",
+        "age": 27,
+        "injury": null,
+        "projection": {
+          "ppr": 272.3,
+          "std": 236.3,
+          "half": 254.3,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 252.1,
+          "std": 207.1,
+          "half": 229.6,
+          "gp": 15
+        }
+      }
+    },
+    "bhayshul-tuten": {
+      "slug": "bhayshul-tuten",
+      "name": "Bhayshul Tuten",
+      "team": "JAX",
+      "age": 23,
+      "pos": "RB",
+      "tradeVal": 6844,
+      "rank": 46,
+      "posRank": 16,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "12490",
+        "name": "Bhayshul Tuten",
+        "pos": "RB",
+        "team": "JAX",
+        "age": 23,
+        "injury": null,
+        "projection": {
+          "ppr": 174.8,
+          "std": 142.8,
+          "half": 158.8,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 195.1,
+          "std": 173.1,
+          "half": 184.1,
+          "gp": 13
+        }
+      }
+    },
+    "bucky-irving": {
+      "slug": "bucky-irving",
+      "name": "Bucky Irving",
+      "team": "TB",
+      "age": 24,
+      "pos": "RB",
+      "tradeVal": 6760,
+      "rank": 47,
+      "posRank": 13,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "11584",
+        "name": "Bucky Irving",
+        "pos": "RB",
+        "team": "TB",
+        "age": 24,
+        "injury": "Out",
+        "projection": {
+          "ppr": 197.3,
+          "std": 161.3,
+          "half": 179.3,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 238.4,
+          "std": 204.4,
+          "half": 221.4,
+          "gp": 13
+        }
+      }
+    },
+    "chase-brown": {
+      "slug": "chase-brown",
+      "name": "Chase Brown",
+      "team": "CIN",
+      "age": 26,
+      "pos": "RB",
+      "tradeVal": 6553,
+      "rank": 51,
+      "posRank": 11,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "9224",
+        "name": "Chase Brown",
+        "pos": "RB",
+        "team": "CIN",
+        "age": 26,
+        "injury": "Out",
+        "projection": {
+          "ppr": 255.2,
+          "std": 198.2,
+          "half": 226.7,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 184.7,
+          "std": 121.7,
+          "half": 153.2,
+          "gp": 14
+        }
+      }
+    },
+    "cam-skattebo": {
+      "slug": "cam-skattebo",
+      "name": "Cam Skattebo",
+      "team": "NYG",
+      "age": 24,
+      "pos": "RB",
+      "tradeVal": 6431,
+      "rank": 52,
+      "posRank": 20,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "12481",
+        "name": "Cam Skattebo",
+        "pos": "RB",
+        "team": "NYG",
+        "age": 24,
+        "injury": null,
+        "projection": {
+          "ppr": 201.2,
+          "std": 159.2,
+          "half": 180.2,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 140.4,
+          "std": 118.4,
+          "half": 129.4,
+          "gp": 13
+        }
+      }
+    },
+    "quinshon-judkins": {
+      "slug": "quinshon-judkins",
+      "name": "Quinshon Judkins",
+      "team": "CLE",
+      "age": 23,
+      "pos": "RB",
+      "tradeVal": 6389,
+      "rank": 53,
+      "posRank": 21,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "12512",
+        "name": "Quinshon Judkins",
+        "pos": "RB",
+        "team": "CLE",
+        "age": 23,
+        "injury": null,
+        "projection": {
+          "ppr": 196,
+          "std": 164,
+          "half": 180,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 132.2,
+          "std": 102.2,
+          "half": 117.2,
+          "gp": 12
+        }
+      }
+    },
+    "ja-marr-chase": {
+      "slug": "ja-marr-chase",
+      "name": "Ja'Marr Chase",
+      "team": "CIN",
+      "age": 26,
+      "pos": "WR",
+      "tradeVal": 9999,
+      "rank": 2,
+      "posRank": 2,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "7564",
+        "name": "Ja'Marr Chase",
+        "pos": "WR",
+        "team": "CIN",
+        "age": 26,
+        "injury": null,
+        "projection": {
+          "ppr": 311.1,
+          "std": 202.1,
+          "half": 256.6,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 289.7,
+          "std": 186.7,
+          "half": 238.2,
+          "gp": 15
+        }
+      }
+    },
+    "jaxon-smith-njigba": {
+      "slug": "jaxon-smith-njigba",
+      "name": "Jaxon Smith-Njigba",
+      "team": "SEA",
+      "age": 24,
+      "pos": "WR",
+      "tradeVal": 9999,
+      "rank": 4,
+      "posRank": 1,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "9488",
+        "name": "Jaxon Smith-Njigba",
+        "pos": "WR",
+        "team": "SEA",
+        "age": 24,
+        "injury": null,
+        "projection": {
+          "ppr": 284.6,
+          "std": 185.6,
+          "half": 235.1,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 381.96,
+          "std": 272.96,
+          "half": 327.46,
+          "gp": 15
+        }
+      }
+    },
+    "amon-ra-st-brown": {
+      "slug": "amon-ra-st-brown",
+      "name": "Amon-Ra St. Brown",
+      "team": "DET",
+      "age": 27,
+      "pos": "WR",
+      "tradeVal": 9127,
+      "rank": 9,
+      "posRank": 5,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "7547",
+        "name": "Amon-Ra St. Brown",
+        "pos": "WR",
+        "team": "DET",
+        "age": 27,
+        "injury": null,
+        "projection": {
+          "ppr": 280.5,
+          "std": 174.5,
+          "half": 227.5,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 278.8,
+          "std": 177.8,
+          "half": 228.3,
+          "gp": 15
+        }
+      }
+    },
+    "puka-nacua": {
+      "slug": "puka-nacua",
+      "name": "Puka Nacua",
+      "team": "LAR",
+      "age": 25,
+      "pos": "WR",
+      "tradeVal": 9114,
+      "rank": 10,
+      "posRank": 4,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "9493",
+        "name": "Puka Nacua",
+        "pos": "WR",
+        "team": "LAR",
+        "age": 25,
+        "injury": "IR",
+        "projection": {
+          "ppr": 312.5,
+          "std": 205.5,
+          "half": 259,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 173.6,
+          "std": 103.6,
+          "half": 138.6,
+          "gp": 7
+        }
+      }
+    },
+    "justin-jefferson": {
+      "slug": "justin-jefferson",
+      "name": "Justin Jefferson",
+      "team": "MIN",
+      "age": 27,
+      "pos": "WR",
+      "tradeVal": 9010,
+      "rank": 11,
+      "posRank": 7,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "6794",
+        "name": "Justin Jefferson",
+        "pos": "WR",
+        "team": "MIN",
+        "age": 27,
+        "injury": null,
+        "projection": {
+          "ppr": 250.4,
+          "std": 160.4,
+          "half": 205.4,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 228.2,
+          "std": 139.2,
+          "half": 183.7,
+          "gp": 14
+        }
+      }
+    },
+    "malik-nabers": {
+      "slug": "malik-nabers",
+      "name": "Malik Nabers",
+      "team": "NYG",
+      "age": 23,
+      "pos": "WR",
+      "tradeVal": 8962,
+      "rank": 12,
+      "posRank": 15,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "11632",
+        "name": "Malik Nabers",
+        "pos": "WR",
+        "team": "NYG",
+        "age": 23,
+        "injury": null,
+        "projection": {
+          "ppr": 236.7,
+          "std": 150.7,
+          "half": 193.7,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 213.7,
+          "std": 126.7,
+          "half": 170.2,
+          "gp": 15
+        }
+      }
+    },
+    "tetairoa-mcmillan": {
+      "slug": "tetairoa-mcmillan",
+      "name": "Tetairoa McMillan",
+      "team": "CAR",
+      "age": 23,
+      "pos": "WR",
+      "tradeVal": 8475,
+      "rank": 14,
+      "posRank": 9,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "12526",
+        "name": "Tetairoa McMillan",
+        "pos": "WR",
+        "team": "CAR",
+        "age": 23,
+        "injury": null,
+        "projection": {
+          "ppr": 223,
+          "std": 146,
+          "half": 184.5,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 260.1,
+          "std": 174.1,
+          "half": 217.1,
+          "gp": 15
+        }
+      }
+    },
+    "ceedee-lamb": {
+      "slug": "ceedee-lamb",
+      "name": "CeeDee Lamb",
+      "team": "DAL",
+      "age": 27,
+      "pos": "WR",
+      "tradeVal": 8381,
+      "rank": 17,
+      "posRank": 3,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "6786",
+        "name": "CeeDee Lamb",
+        "pos": "WR",
+        "team": "DAL",
+        "age": 27,
+        "injury": "Questionable",
+        "projection": {
+          "ppr": 270.5,
+          "std": 174.5,
+          "half": 222.5,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 308.8,
+          "std": 202.8,
+          "half": 255.8,
+          "gp": 15
+        }
+      }
+    },
+    "chris-olave": {
+      "slug": "chris-olave",
+      "name": "Chris Olave",
+      "team": "NO",
+      "age": 26,
+      "pos": "WR",
+      "tradeVal": 7812,
+      "rank": 24,
+      "posRank": 8,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "8144",
+        "name": "Chris Olave",
+        "pos": "WR",
+        "team": "NO",
+        "age": 26,
+        "injury": null,
+        "projection": {
+          "ppr": 235.9,
+          "std": 153.9,
+          "half": 194.9,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 252.3,
+          "std": 163.3,
+          "half": 207.8,
+          "gp": 15
+        }
+      }
+    },
+    "carnell-tate": {
+      "slug": "carnell-tate",
+      "name": "Carnell Tate",
+      "team": "TEN",
+      "age": 21,
+      "pos": "WR",
+      "tradeVal": 7801,
+      "rank": 25,
+      "posRank": 25,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "13279",
+        "name": "Carnell Tate",
+        "pos": "WR",
+        "team": "TEN",
+        "age": 21,
+        "injury": "Out",
+        "projection": {
+          "ppr": 177.3,
+          "std": 112.3,
+          "half": 144.8,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 172.2,
+          "std": 113.2,
+          "half": 142.7,
+          "gp": 12
+        }
+      }
+    },
+    "rome-odunze": {
+      "slug": "rome-odunze",
+      "name": "Rome Odunze",
+      "team": "CHI",
+      "age": 24,
+      "pos": "WR",
+      "tradeVal": 7604,
+      "rank": 26,
+      "posRank": 22,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "11620",
+        "name": "Rome Odunze",
+        "pos": "WR",
+        "team": "CHI",
+        "age": 24,
+        "injury": null,
+        "projection": {
+          "ppr": 207.9,
+          "std": 139.9,
+          "half": 173.9,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 189,
+          "std": 131,
+          "half": 160,
+          "gp": 15
+        }
+      }
+    },
+    "george-pickens": {
+      "slug": "george-pickens",
+      "name": "George Pickens",
+      "team": "DAL",
+      "age": 25,
+      "pos": "WR",
+      "tradeVal": 7544,
+      "rank": 29,
+      "posRank": 6,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "8137",
+        "name": "George Pickens",
+        "pos": "WR",
+        "team": "DAL",
+        "age": 25,
+        "injury": null,
+        "projection": {
+          "ppr": 245.7,
+          "std": 165.7,
+          "half": 205.7,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 233.9,
+          "std": 153.9,
+          "half": 193.9,
+          "gp": 14
+        }
+      }
+    },
+    "brock-bowers": {
+      "slug": "brock-bowers",
+      "name": "Brock Bowers",
+      "team": "LV",
+      "age": 24,
+      "pos": "TE",
+      "tradeVal": 9853,
+      "rank": 6,
+      "posRank": 1,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "11604",
+        "name": "Brock Bowers",
+        "pos": "TE",
+        "team": "LV",
+        "age": 24,
+        "injury": null,
+        "projection": {
+          "ppr": 226.5,
+          "std": 134.5,
+          "half": 180.5,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 197.3,
+          "std": 126.3,
+          "half": 161.8,
+          "gp": 11
+        }
+      }
+    },
+    "trey-mcbride": {
+      "slug": "trey-mcbride",
+      "name": "Trey McBride",
+      "team": "ARI",
+      "age": 27,
+      "pos": "TE",
+      "tradeVal": 8472,
+      "rank": 15,
+      "posRank": 2,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "8130",
+        "name": "Trey McBride",
+        "pos": "TE",
+        "team": "ARI",
+        "age": 27,
+        "injury": null,
+        "projection": {
+          "ppr": 234.9,
+          "std": 138.9,
+          "half": 186.9,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 235.7,
+          "std": 131.7,
+          "half": 183.7,
+          "gp": 15
+        }
+      }
+    },
+    "tyler-warren": {
+      "slug": "tyler-warren",
+      "name": "Tyler Warren",
+      "team": "IND",
+      "age": 24,
+      "pos": "TE",
+      "tradeVal": 7348,
+      "rank": 33,
+      "posRank": 5,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "12518",
+        "name": "Tyler Warren",
+        "pos": "TE",
+        "team": "IND",
+        "age": 24,
+        "injury": null,
+        "projection": {
+          "ppr": 201.1,
+          "std": 118.1,
+          "half": 159.6,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 142.2,
+          "std": 77.2,
+          "half": 109.7,
+          "gp": 13
+        }
+      }
+    },
+    "harold-fannin-jr": {
+      "slug": "harold-fannin-jr",
+      "name": "Harold Fannin Jr.",
+      "team": "CLE",
+      "age": 22,
+      "pos": "TE",
+      "tradeVal": 6962,
+      "rank": 40,
+      "posRank": 4,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "12506",
+        "name": "Harold Fannin Jr.",
+        "pos": "TE",
+        "team": "CLE",
+        "age": 22,
+        "injury": null,
+        "projection": {
+          "ppr": 180.4,
+          "std": 106.4,
+          "half": 143.4,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 186.2,
+          "std": 113.2,
+          "half": 149.7,
+          "gp": 15
+        }
+      }
+    },
+    "colston-loveland": {
+      "slug": "colston-loveland",
+      "name": "Colston Loveland",
+      "team": "CHI",
+      "age": 22,
+      "pos": "TE",
+      "tradeVal": 6937,
+      "rank": 41,
+      "posRank": 6,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "12517",
+        "name": "Colston Loveland",
+        "pos": "TE",
+        "team": "CHI",
+        "age": 22,
+        "injury": null,
+        "projection": {
+          "ppr": 215.4,
+          "std": 131.4,
+          "half": 173.4,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 99.9,
+          "std": 55.9,
+          "half": 77.9,
+          "gp": 12
+        }
+      }
+    },
+    "sam-laporta": {
+      "slug": "sam-laporta",
+      "name": "Sam LaPorta",
+      "team": "DET",
+      "age": 25,
+      "pos": "TE",
+      "tradeVal": 5869,
+      "rank": 70,
+      "posRank": 8,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "10859",
+        "name": "Sam LaPorta",
+        "pos": "TE",
+        "team": "DET",
+        "age": 25,
+        "injury": null,
+        "projection": {
+          "ppr": 196.5,
+          "std": 120.5,
+          "half": 158.5,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 142.2,
+          "std": 85.2,
+          "half": 113.7,
+          "gp": 15
+        }
+      }
+    },
+    "tucker-kraft": {
+      "slug": "tucker-kraft",
+      "name": "Tucker Kraft",
+      "team": "GB",
+      "age": 26,
+      "pos": "TE",
+      "tradeVal": 5809,
+      "rank": 73,
+      "posRank": 15,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "9484",
+        "name": "Tucker Kraft",
+        "pos": "TE",
+        "team": "GB",
+        "age": 26,
+        "injury": "IR",
+        "projection": {
+          "ppr": 174.4,
+          "std": 107.4,
+          "half": 140.9,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 109.1,
+          "std": 63.1,
+          "half": 86.1,
+          "gp": 13
+        }
+      }
+    },
+    "kenyon-sadiq": {
+      "slug": "kenyon-sadiq",
+      "name": "Kenyon Sadiq",
+      "team": "NYJ",
+      "age": 21,
+      "pos": "TE",
+      "tradeVal": 5777,
+      "rank": 77,
+      "posRank": 31,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "13330",
+        "name": "Kenyon Sadiq",
+        "pos": "TE",
+        "team": "NYJ",
+        "age": 21,
+        "injury": null,
+        "projection": {
+          "ppr": 100.2,
+          "std": 60.2,
+          "half": 80.2,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 91.2,
+          "std": 54.2,
+          "half": 72.7,
+          "gp": 15
+        }
+      }
+    },
+    "dalton-kincaid": {
+      "slug": "dalton-kincaid",
+      "name": "Dalton Kincaid",
+      "team": "BUF",
+      "age": 27,
+      "pos": "TE",
+      "tradeVal": 5581,
+      "rank": 83,
+      "posRank": 10,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "10236",
+        "name": "Dalton Kincaid",
+        "pos": "TE",
+        "team": "BUF",
+        "age": 27,
+        "injury": "Questionable",
+        "projection": {
+          "ppr": 163.6,
+          "std": 97.6,
+          "half": 130.6,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 137.6,
+          "std": 87.6,
+          "half": 112.6,
+          "gp": 14
+        }
+      }
+    },
+    "isaiah-likely": {
+      "slug": "isaiah-likely",
+      "name": "Isaiah Likely",
+      "team": "NYG",
+      "age": 26,
+      "pos": "TE",
+      "tradeVal": 5040,
+      "rank": 109,
+      "posRank": 7,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "8131",
+        "name": "Isaiah Likely",
+        "pos": "TE",
+        "team": "NYG",
+        "age": 26,
+        "injury": null,
+        "projection": {
+          "ppr": 157.3,
+          "std": 95.3,
+          "half": 126.3,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 229.9,
+          "std": 149.9,
+          "half": 189.9,
+          "gp": 15
+        }
+      }
+    },
+    "george-kittle": {
+      "slug": "george-kittle",
+      "name": "George Kittle",
+      "team": "SF",
+      "age": 33,
+      "pos": "TE",
+      "tradeVal": 4764,
+      "rank": 119,
+      "posRank": 14,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "4217",
+        "name": "George Kittle",
+        "pos": "TE",
+        "team": "SF",
+        "age": 33,
+        "injury": null,
+        "projection": {
+          "ppr": 169.3,
+          "std": 107.3,
+          "half": 138.3,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 203.9,
+          "std": 142.9,
+          "half": 173.4,
+          "gp": 15
+        }
+      }
+    },
+    "eli-stowers": {
+      "slug": "eli-stowers",
+      "name": "Eli Stowers",
+      "team": "PHI",
+      "age": 23,
+      "pos": "TE",
+      "tradeVal": 4455,
+      "rank": 134,
+      "posRank": 57,
+      "valuationStatus": "projection estimate",
+      "seasonEvidence": {
+        "id": "13349",
+        "name": "Eli Stowers",
+        "pos": "TE",
+        "team": "PHI",
+        "age": 23,
+        "injury": null,
+        "projection": {
+          "ppr": 81.4,
+          "std": 50.4,
+          "half": 65.9,
+          "gp": 18
+        },
+        "actual": {
+          "ppr": 20.8,
+          "std": 10.8,
+          "half": 15.8,
+          "gp": 9
+        }
+      }
+    }
+  },
+  "paths": [
+    [
+      "joe-burrow",
+      "josh-allen"
+    ],
+    [
+      "caleb-williams",
+      "joe-burrow"
+    ],
+    [
+      "caleb-williams",
+      "drake-maye"
+    ],
+    [
+      "drake-maye",
+      "lamar-jackson"
+    ],
+    [
+      "jayden-daniels",
+      "lamar-jackson"
+    ],
+    [
+      "jayden-daniels",
+      "patrick-mahomes"
+    ],
+    [
+      "jalen-hurts",
+      "patrick-mahomes"
+    ],
+    [
+      "c-j-stroud",
+      "jalen-hurts"
+    ],
+    [
+      "c-j-stroud",
+      "trevor-lawrence"
+    ],
+    [
+      "justin-herbert",
+      "trevor-lawrence"
+    ],
+    [
+      "brock-purdy",
+      "justin-herbert"
+    ],
+    [
+      "bijan-robinson",
+      "jahmyr-gibbs"
+    ],
+    [
+      "ashton-jeanty",
+      "jahmyr-gibbs"
+    ],
+    [
+      "ashton-jeanty",
+      "jeremiyah-love"
+    ],
+    [
+      "jeremiyah-love",
+      "kenneth-walker-iii"
+    ],
+    [
+      "kenneth-walker-iii",
+      "omarion-hampton"
+    ],
+    [
+      "jonathan-taylor",
+      "omarion-hampton"
+    ],
+    [
+      "bhayshul-tuten",
+      "jonathan-taylor"
+    ],
+    [
+      "bhayshul-tuten",
+      "bucky-irving"
+    ],
+    [
+      "bucky-irving",
+      "chase-brown"
+    ],
+    [
+      "cam-skattebo",
+      "chase-brown"
+    ],
+    [
+      "cam-skattebo",
+      "quinshon-judkins"
+    ],
+    [
+      "ja-marr-chase",
+      "jaxon-smith-njigba"
+    ],
+    [
+      "amon-ra-st-brown",
+      "jaxon-smith-njigba"
+    ],
+    [
+      "amon-ra-st-brown",
+      "puka-nacua"
+    ],
+    [
+      "justin-jefferson",
+      "puka-nacua"
+    ],
+    [
+      "justin-jefferson",
+      "malik-nabers"
+    ],
+    [
+      "malik-nabers",
+      "tetairoa-mcmillan"
+    ],
+    [
+      "ceedee-lamb",
+      "tetairoa-mcmillan"
+    ],
+    [
+      "ceedee-lamb",
+      "chris-olave"
+    ],
+    [
+      "carnell-tate",
+      "chris-olave"
+    ],
+    [
+      "carnell-tate",
+      "rome-odunze"
+    ],
+    [
+      "george-pickens",
+      "rome-odunze"
+    ],
+    [
+      "brock-bowers",
+      "trey-mcbride"
+    ],
+    [
+      "trey-mcbride",
+      "tyler-warren"
+    ],
+    [
+      "harold-fannin-jr",
+      "tyler-warren"
+    ],
+    [
+      "colston-loveland",
+      "harold-fannin-jr"
+    ],
+    [
+      "colston-loveland",
+      "sam-laporta"
+    ],
+    [
+      "sam-laporta",
+      "tucker-kraft"
+    ],
+    [
+      "kenyon-sadiq",
+      "tucker-kraft"
+    ],
+    [
+      "dalton-kincaid",
+      "kenyon-sadiq"
+    ],
+    [
+      "dalton-kincaid",
+      "isaiah-likely"
+    ],
+    [
+      "george-kittle",
+      "isaiah-likely"
+    ],
+    [
+      "eli-stowers",
+      "george-kittle"
+    ]
+  ]
+}

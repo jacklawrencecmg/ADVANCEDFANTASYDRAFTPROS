@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest'
-import {selectPairs,pathFor,pairHtml,linksFor} from './comparisons'
+import {retainPairs,selectPairs,pathFor,pairHtml,linksFor} from './comparisons'
 import {generateSitemap} from '../build-sitemap'
 import {ADDITIONAL_PLAYER_SLUGS,RETAINED_PLAYER_SLUGS,isPlayerIndexEligible} from '../seo-index-retention'
 const row=(name:string,tradeVal:number)=>{
@@ -42,4 +42,24 @@ it('checks final HTML instead of accepting a registered but missing destination'
   expect(()=>assertPage(html,'/',exists)).toThrow('Missing internal target')
   expect(()=>assertPage(repairLinks(html,exists),'/',exists)).not.toThrow()
   expect(()=>assertPage(html+html,'/',exists)).toThrow('Ineligible')
+})
+
+it('retains published pairs when fresh evidence is missing and refuses duplicate inventory',()=>{
+  const [pair]=selectPairs([a,b],meta,now)
+  const [updated]=selectPairs([a,{...b,tradeVal:4400}],meta,now)
+  expect(retainPairs([pair],[updated])).toEqual([{pair:updated,archived:false}])
+  expect(retainPairs([pair],[])).toEqual([{pair,archived:true}])
+  expect(retainPairs([],[updated])).toEqual([])
+  expect(()=>retainPairs([pair,pair],[])).toThrow()
+  expect(pairHtml(pair,[pair],meta,new Map(),'/asset.js',true)).toContain('Archived comparison')
+})
+
+it('protects the complete first-release comparison inventory as unique canonical pairs',async()=>{
+  const archive=(await import('./retained-comparisons.json')).default
+  expect(archive.paths).toHaveLength(44)
+  expect(new Set(archive.paths.map(([a,b])=>pathFor(a,b))).size).toBe(44)
+  for(const [a,b] of archive.paths){
+    expect(a<b).toBe(true)
+    expect(archive.players[a].seasonEvidence.pos).toBe(archive.players[b].seasonEvidence.pos)
+  }
 })

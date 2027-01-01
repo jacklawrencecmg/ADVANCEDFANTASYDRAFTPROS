@@ -2,7 +2,8 @@ import {creatorPages} from "./src/growth/creator"
 import {repairLinks,assertPage} from "./src/growth/links"
 import {SEASON_EVIDENCE} from "./src/season-evidence"
 import {ADDITIONAL_PLAYER_SLUGS} from "./src/seo-index-retention"
-import {selectPairs,pairHtml,linksFor} from "./src/growth/comparisons"
+import {pathFor,retainPairs,selectPairs,pairHtml,linksFor,type Pair} from "./src/growth/comparisons"
+import comparisonArchive from "./src/growth/retained-comparisons.json"
 import {discoveryPages} from "./src/growth/discovery"
 import { isPlayerPageEligible, isPlayerIndexEligible, assertRetainedPlayerPages } from './src/seo-index-retention'
 import { rankIndependentValues } from "./src/afdp-value-intelligence"
@@ -865,7 +866,11 @@ function spaRoutesPlugin() {
       const indexable = deduped.filter(isIndexEligible)
       const noindex = deduped.filter(p => !isIndexEligible(p))
 
-      const pairs=selectPairs(indexable,SEASON_EVIDENCE)
+      const inventory=comparisonArchive.paths.map(([a,b])=>({
+        a:comparisonArchive.players[a],b:comparisonArchive.players[b],path:pathFor(a,b)
+      })) as Pair[]
+      const retainedPairs=retainPairs(inventory,selectPairs(indexable,SEASON_EVIDENCE))
+      const pairs=retainedPairs.map(result=>result.pair)
       const superflex=new Map(rankIndependentValues(players,{dynasty:true,superflex:true,ppr:1,tePremium:0,teams:12,idp:false}).map(p=>[playerSlug(p.name),p.tradeVal]))
       const measurementFile=readdirSync(resolve(distDir,'assets')).find(f=>/^measurement\..+\.js$/.test(f))
       if(!measurementFile)throw Error('Measurement asset missing')
@@ -2244,12 +2249,14 @@ function spaRoutesPlugin() {
         writeFileSync(resolve(dir,'index.html'),html)
       }
       const related:Record<string,{path:string,label:string}[]>={}
-      for(const pair of pairs){
-        const creator=creatorPages(pair,SEASON_EVIDENCE)
+      const archiveSuperflex=new Map(comparisonArchive.superflex as [string,number][])
+      for(const {pair,archived} of retainedPairs){
+        const evidence=archived?comparisonArchive.evidence:SEASON_EVIDENCE
+        const creator=creatorPages(pair,evidence)
         publish(creator.kitPath,creator.media)
         publish(creator.kit.widget,creator.widget)
         writeFileSync(resolve(distDir,'.'+creator.kitPath,'package.json'),JSON.stringify(creator.kit,null,2))
-        const comparison=pairHtml(pair,pairs,SEASON_EVIDENCE,superflex,measurement)
+        const comparison=pairHtml(pair,pairs,evidence,archived?archiveSuperflex:superflex,measurement,archived)
         publish(pair.path,comparison.replace('<footer>','<p><a href="'+creator.kitPath+'">Embed or share this comparison</a></p><footer>'))
         const {a,b,path}=pair
         for(const p of [a,b]) (related[p.slug]??=[]).push({path,label:a.name+' vs '+b.name})
