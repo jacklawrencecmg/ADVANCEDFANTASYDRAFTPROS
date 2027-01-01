@@ -1,3 +1,4 @@
+import {creatorPages} from "./src/growth/creator"
 import {repairLinks,assertPage} from "./src/growth/links"
 import {SEASON_EVIDENCE} from "./src/season-evidence"
 import {ADDITIONAL_PLAYER_SLUGS} from "./src/seo-index-retention"
@@ -2244,7 +2245,12 @@ function spaRoutesPlugin() {
       }
       const related:Record<string,{path:string,label:string}[]>={}
       for(const pair of pairs){
-        publish(pair.path,pairHtml(pair,pairs,SEASON_EVIDENCE,superflex,measurement))
+        const creator=creatorPages(pair,SEASON_EVIDENCE)
+        publish(creator.kitPath,creator.media)
+        publish(creator.kit.widget,creator.widget)
+        writeFileSync(resolve(distDir,'.'+creator.kitPath,'package.json'),JSON.stringify(creator.kit,null,2))
+        const comparison=pairHtml(pair,pairs,SEASON_EVIDENCE,superflex,measurement)
+        publish(pair.path,comparison.replace('<footer>','<p><a href="'+creator.kitPath+'">Embed or share this comparison</a></p><footer>'))
         const {a,b,path}=pair
         for(const p of [a,b]) (related[p.slug]??=[]).push({path,label:a.name+' vs '+b.name})
         publish('/compare/'+b.slug+'/'+a.slug+'/',`<!doctype html><html lang="en"><head><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://fantasydraftpros.com${path}"><meta http-equiv="refresh" content="0; url=${path}"><title>Comparison moved</title></head><body><a href="${path}">View comparison</a></body></html>`)
