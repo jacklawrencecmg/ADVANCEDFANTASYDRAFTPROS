@@ -5180,7 +5180,7 @@ export default function App(){
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:8}},"Import your Sleeper league to see real power rankings"),
           React.createElement("button",{onClick:function(){setLeagueSubTab("leagimport");},style:{padding:"8px 20px",borderRadius:10,border:"none",background:T.purple,color:"#fff",fontWeight:700,fontSize:12,cursor:"pointer"}},"Import League")
         ),
-        activeLeague&&deriveProvider(activeLeague.league_id)==="sleeper"&&leagueIntel&&paidAccess&&React.createElement(LeagueReview,{key:activeLeague.league_id+leagueFetchedAt+reportFormat,metrics:leagueIntel,date:leagueFetchedAt,format:reportFormat,paid:paidAccess,track:trackEvent}),
+        activeLeague&&deriveProvider(activeLeague.league_id)==="sleeper"&&leagueIntel&&paidAccess&&React.createElement(LeagueReview,{key:activeLeague.league_id+leagueFetchedAt+reportFormat,metrics:leagueIntel,date:leagueFetchedAt,format:reportFormat,paid:paidAccess,track:trackEvent,owner:myTeamOwnerId}),
         (powerRankingTeams||[]).map(function(team,i){
           var ords=["1st","2nd","3rd","4th","5th","6th","7th","8th","9th","10th","11th","12th"];
           var ord=ords[i]||(i+1)+"th";
@@ -6966,7 +6966,7 @@ export default function App(){
       ),
       // PLAYER VALUES — FDP Value table
       rankSubTab==="playervalues"&&React.createElement("div",{style:{paddingBottom:16}},
-        paidAccess&&canAccessValueHistory(user)&&React.createElement(Market,{players:rankedPlayers,format:reportFormat,watchlist}),
+        paidAccess&&user?.id&&canAccessValueHistory(user)&&React.createElement(Market,{players:rankedPlayers,format:reportFormat,watchlist,account:user.id}),
         React.createElement("div",{style:{padding:"14px 16px 0"}},
           React.createElement("div",{style:{fontWeight:900,fontSize:20,marginBottom:2}},"FDP Player Values"),
           React.createElement("div",{style:{fontSize:12,color:T.textSub,marginBottom:4}},"Fantasy Draft Pros dynasty values"),

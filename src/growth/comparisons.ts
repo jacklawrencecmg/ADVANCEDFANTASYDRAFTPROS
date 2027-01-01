@@ -36,6 +36,17 @@ export function selectPairs(players:Candidate[],snapshot:Pick<SeasonSnapshot,'re
   }
   return pairs
 }
+// Only reviewed, retained URLs publish. If a pair falls out of the fresh
+// selection, keep its last approved evidence and display its archive status.
+export function retainPairs(inventory:Pair[],fresh:Pair[]){
+  const current=new Map(fresh.map(pair=>[pair.path,pair]))
+  const paths=new Set<string>()
+  return inventory.map(pair=>{
+    if(pair.path!==pathFor(pair.a.slug,pair.b.slug)||paths.has(pair.path))throw Error('Invalid retained comparison inventory')
+    paths.add(pair.path)
+    return {pair:current.get(pair.path)??pair,archived:!current.has(pair.path)}
+  })
+}
 export const esc=(v:string)=>v.replace(/\&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,"&#39;")
 export function documentHtml(path:string,title:string,description:string,body:string,measurement:string) {
   const url='https://fantasydraftpros.com'+path
@@ -58,7 +69,7 @@ export function linksFor(pairs:Pair[],slug:string,except=''){
   return pairs.filter(p=>p.path!==except&&(p.a.slug===slug||p.b.slug===slug))
     .map(p=>`<a style="color:#91ceff;padding:10px 0;display:inline-block" href="${p.path}">${esc(p.a.name)} vs ${esc(p.b.name)}</a>`).join(' ')
 }
-export function pairHtml(pair:Pair,pairs:Pair[],snapshot:SeasonSnapshot,sf:Map<string,number>,measurement:string) {
+export function pairHtml(pair:Pair,pairs:Pair[],snapshot:SeasonSnapshot,sf:Map<string,number>,measurement:string,archived=false) {
   const {a,b,path}=pair
   const gap=Math.abs(a.tradeVal-b.tradeVal)
   const leader=a.tradeVal>b.tradeVal?a:b
@@ -76,6 +87,7 @@ export function pairHtml(pair:Pair,pairs:Pair[],snapshot:SeasonSnapshot,sf:Map<s
   const rate=(p:Verified)=>p.seasonEvidence.actual.ppr/p.seasonEvidence.actual.gp!
   const delta=rate(a)-rate(b)
   return documentHtml(path,a.name+' vs '+b.name+' dynasty trade value',description,`
+    ${archived?'<p><strong style="font-size:inherit">Archived comparison</strong> Values reflect the evidence date below. Check player profiles for current context.</p>':''}
     <section>${cards}</section>
     <h2>Should you make the swap?</h2>
     <p>The value difference is ${(100*gap/leader.tradeVal).toFixed(1)}% of the higher estimate. ${gap/leader.tradeVal<.08?'That is inside the analyzer’s fair range. Check your lineup needs before adding a pick.':'That is outside the analyzer’s fair range. If you send '+esc(leader.name)+', compare a counteroffer before accepting.'}</p>

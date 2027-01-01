@@ -1,9 +1,10 @@
+import {WatchAlerts} from './WatchAlerts'
 import React,{useState,useEffect} from 'react'
 import {SEASON_EVIDENCE} from '../season-evidence'
 import {playerSlug} from '../logic'
 import {movements,observe,snapshot,type Snapshot} from './market'
 
-export function Market({players,format,watchlist}:{players:Parameters<typeof snapshot>[0],format:string,watchlist:string[]}) {
+export function Market({players,format,watchlist,account}:{account:string,players:Parameters<typeof snapshot>[0],format:string,watchlist:string[]}) {
   const [days,setDays]=useState(7),[filter,setFilter]=useState('All')
   const [state,setState]=useState<{current:Snapshot,history:Snapshot[]}|null>(null)
   const [error,setError]=useState('')
@@ -30,5 +31,6 @@ export function Market({players,format,watchlist}:{players:Parameters<typeof sna
       if(i)movers.reverse()
       return <article key={label}><h3>{label}</h3>{movers.length?movers.slice(0,8).map(p=><p key={p.id}><a style={{color:'inherit'}} href={'/players/'+playerSlug(p.name)+'/'}>{p.name}</a> · {p.value} ({p.delta>0?'+':''}{p.delta})</p>):'None observed'}</article>
     })}</div>}
+    <WatchAlerts key={account} account={account} watchlist={watchlist} observation={state}/>
   </details>
 }
