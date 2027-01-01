@@ -1,3 +1,4 @@
+import {rosterAdvice,type Goal} from './advice'
 import React,{useState} from 'react'
 import {computeTeamNeeds} from '../logic'
 import type {leagueMetrics} from '../league-import'
@@ -21,7 +22,8 @@ export function teamOutlook(metrics:Metrics,index:number) {
   return {tier,weak:weak?.pos,strength:strength?.pos,partner:partner?.name}
 }
 
-export function LeagueReview({metrics,date,format,paid,track}:{metrics:Metrics,date:string,format:string,paid:boolean,track:Track}){
+export function LeagueReview({metrics,date,format,paid,track,owner=null}:{metrics:Metrics,date:string,format:string,paid:boolean,track:Track,owner?:string|null}){
+  const [goal,setGoal]=useState<Goal>('trade')
   const [left,setLeft]=useState(0),[right,setRight]=useState(1)
   const [report,setReport]=useState<Report|null>(null)
   if(!paid || metrics.n<2)return null
@@ -29,6 +31,14 @@ export function LeagueReview({metrics,date,format,paid,track}:{metrics:Metrics,d
   const teams=metrics.teams.slice().sort((a,b)=>a.rosterId-b.rosterId)
   return <section style={{marginBottom:24,lineHeight:1.55}}>
     <h2>Compare rosters</h2>
+    <details style={{marginBottom:16}}>
+      <summary style={{fontWeight:700,cursor:'pointer'}}>My roster assistant</summary>
+      <label>Review <select value={goal} onChange={event=>setGoal(event.target.value as Goal)}>
+        <option value="trade">Trade needs</option><option value="lineup">Starting lineup</option><option value="depth">Bench depth</option>
+      </select></label>
+      <p role="status">{rosterAdvice(metrics,owner,goal,date).message}</p>
+      <small>Based on your imported Sleeper roster and AFDP values in the displayed format. No external AI calls.</small>
+    </details>
     <p>Sleeper · {format} · {Number.isFinite(Date.parse(date))?'Imported '+new Date(date).toUTCString():'Import time unavailable'}</p>
     <div className="growth-columns">
       {[left,right].map((index,i)=>{

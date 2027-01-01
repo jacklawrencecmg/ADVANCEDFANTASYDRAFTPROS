@@ -1,6 +1,6 @@
 # AFDP Growth Engine 2027
 
-Build and release work is on [PR #18](https://github.com/jacklawrencecmg/ADVANCEDFANTASYDRAFTPROS/pull/18). Base main was `47c5defd`. Feature commits below are tied to that PR. Production deployment and verification are pending for every item in the PR. The pull request head records the current CI state.
+The first release shipped through [PR #18](https://github.com/jacklawrencecmg/ADVANCEDFANTASYDRAFTPROS/pull/18). Base main was `47c5defd`. Merge `9f6aa671` was deployed and verified on January 1, 2027. The retention follow-up contains the assistant and local alert changes.
 
 ## Implementation tracker
 
@@ -18,8 +18,8 @@ Build and release work is on [PR #18](https://github.com/jacklawrencecmg/ADVANCE
 | Social content and short-form video | P1 | Implemented | `creator.ts`, `creator.test.ts`, `vite.config.ts` · `377d843a` | Comparison caption packages with campaign links and timed vertical storyboards. Review, approval, posting credentials, delivery reporting and video rendering remain open. |
 | Referral and affiliate acquisition | P1 | Not started | Existing checkout and Stripe reconciliation are dependencies | Require signed first-party attribution, refund and fraud tests, and approved commercial terms before any discounts or commissions. |
 | Embeddable widgets | P1 | Implemented | `creator.ts`, `vite.config.ts` · `377d843a` | Static v1 comparison embeds and copyable sandboxed iframe code. Other formats and creator attribution remain open. |
-| Fantasy intelligence assistant | P2 | Not started | Depends on existing verified trade, lineup and league context | Require scoped verified responses, freshness labels and bounded cost. |
-| Watchlists and alerts | P2 | In development | `Market.tsx` · `e9d317f3` | Existing watchlist can filter local observations. Account sync, opt-in notifications, frequency controls, deduplication and alert history remain open. |
+| Fantasy intelligence assistant | P2 | Testing | `advice.ts`, `advice.test.ts`, `League.tsx` | Paid users can review their own imported team using dated, covered Sleeper inputs. Lineup, bench and trade-needs guidance is deterministic. Waivers and start-or-sit advice remain open. |
+| Watchlists and alerts | P2 | Testing | `WatchAlerts.tsx`, `alerts.ts`, `alerts.test.ts` | Account-scoped device history, opt-in daily or weekly comparisons, thresholds and duplicate suppression. Account sync, server delivery and email alerts remain open. |
 | Community voting | P2 | Not started | Existing trade poll is browser-local | Public votes need separate storage, duplicate controls, moderation and clear model-opinion separation. |
 | Newsletter | P2 | Not started | Depends on confirmed consent and delivery configuration | Implement verified signup, preferences, unsubscribe and reporting without recurring spend. |
 | Conversion experiments | P2 | Not started | Depends on page and conversion measurement | Require stable assignment, clear consent and outcomes without entitlement changes. |
@@ -32,4 +32,9 @@ Build and release work is on [PR #18](https://github.com/jacklawrencecmg/ADVANCE
 - The verified comparison build emitted 874 sitemap entries including 44 pair pages and a comparison hub. Internal sitemap links all resolved to build files and JSON-LD parsed.
 - A read-only production analytics query counted 88 page views and 54 distinct non-anonymous browser IDs over 24 hours ending December 31, 2026 at 16:20 UTC. This is the pre-release baseline.
 - GitHub authorized Sleeper import passed. The mandatory live weekly actuals check rejected an empty Week 17 payload because the authorized schedule could not prove the week was unstarted. The schedule and provider requirements remain in force.
-- Production release is blocked until the GitHub live provider, validation and browser gates pass on the release head. Verify public pages and event ingestion after deployment. No recurring tools or infrastructure were added.
+- Candidate CI passed all three gates on `dc37321e`. Validation recorded 2,324 regression tests and a separate 26-test public-tool run.
+- The [production deploy](https://github.com/jacklawrencecmg/ADVANCEDFANTASYDRAFTPROS/actions/runs/53171092176) passed all 2,324 regression tests, provider verification, build and Pages publication for `9f6aa671`.
+- Independent production requests verified all 812 real prior sitemap URLs and 44 comparisons, with zero availability, redirect, canonical or robots failures. The sitemap exposes 874 URLs. The unlisted report landing remains noindex.
+- Production Chromium passed the comparison, sandboxed embed, invalid report, signup and guest access checks at 390 and 1440 px. Candidate Chromium exercised paid and guest trade flows with fixture credentials.
+- A read-only production analytics query observed instrumented page-view ingestion after release. No signup or checkout events were observed in that 30-minute sample.
+- No recurring tools or infrastructure were added.
