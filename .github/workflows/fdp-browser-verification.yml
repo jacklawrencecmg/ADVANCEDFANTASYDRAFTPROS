@@ -69,7 +69,14 @@ jobs:
               if(path.endsWith('/rest/v1/users'))return send({name:'Browser test',plan,is_pro:plan==='pro',is_admin:false});
               if(path.endsWith('/trade-quota-status'))return send({quota:{limit_per_day:0,used_count:0,reserved_count:0,remaining_count:0,quota_date:'',is_unlimited:plan==='pro'}});
               if(path.endsWith('/analyze-trade'))return send({analysis:'Browser fixture: paid AI analysis returned successfully.'});
-              if(path.endsWith('/afdp-vegas'))return send({mode:req.postDataJSON().mode,status:'unavailable',quotes:[],reason:'Browser fixture: no current prices.'});
+              if(path.endsWith('/afdp-vegas')){
+                const {mode}=req.postDataJSON();
+                if(mode==='lines'){
+                  const game={eventId:'fixture-game',away:'Washington Commanders',home:'Jacksonville Jaguars',startsAt:new Date(Date.now()+86400000).toISOString(),book:'Fixture Sportsbook',bookKey:'fixture',price:-110,updatedAt:new Date().toISOString()};
+                  return send({mode,status:'available',fetchedAt:game.updatedAt,quotes:[{...game,market:'spreads',outcome:game.home,point:-6.5},{...game,market:'totals',outcome:'Over',point:43.5}]});
+                }
+                return send({mode,status:'unavailable',quotes:[],reason:'Browser fixture: no current prices.'});
+              }
               return send([]);
             });
             if(plan)await context.addInitScript(({user,token,expires})=>localStorage.setItem('fdp-auth',JSON.stringify({access_token:token,refresh_token:'fixture-refresh',expires_at:expires,expires_in:3600,token_type:'bearer',user})),{user,token,expires});
@@ -230,7 +237,34 @@ jobs:
                 await page.screenshot({path:'browser-evidence/'+name+'-news.png'});
                 await page.getByRole('button',{name:'Vegas',exact:true}).click();
                 await page.getByRole('region',{name:'Verified sportsbook markets'}).waitFor();
+                const sportsbook=page.getByRole('region',{name:'Verified sportsbook markets'});
+                const matchup=sportsbook.getByRole('article');
+                await matchup.getByRole('heading',{name:'Washington Commanders @ Jacksonville Jaguars'}).waitFor();
+                const colors=async()=>matchup.evaluate(el=>({
+                  card:getComputedStyle(el).backgroundImage,
+                  panel:getComputedStyle(el.closest('section')).backgroundImage,
+                  heading:getComputedStyle(el.querySelector('h4')).color,
+                  accent:getComputedStyle(el).borderInlineStartColor
+                }));
+                const dark=await colors();
+                assert.match(dark.card,/linear-gradient/);
+                assert.match(dark.panel,/radial-gradient/);
+                assert.equal(dark.heading,'rgb(247, 250, 255)');
+                assert.equal(dark.accent,'rgb(91, 155, 255)');
+                const boundsCard=await matchup.boundingBox();
+                assert.ok(boundsCard&&boundsCard.x>=0&&boundsCard.x+boundsCard.width<=viewport.width+1,'sportsbook card fits viewport');
+                const refresh=await sportsbook.getByRole('button',{name:'Refresh'}).boundingBox();
+                assert.ok(refresh&&refresh.height>=44,'refresh remains a full-size touch target');
                 await page.screenshot({path:'browser-evidence/'+name+'-vegas-paid.png'});
+                await themeButton.click();
+                await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');
+                const light=await colors();
+                assert.equal(light.heading,'rgb(16, 24, 39)');
+                assert.equal(light.accent,'rgb(21, 85, 201)');
+                assert.notEqual(light.card,dark.card);
+                await page.screenshot({path:'browser-evidence/'+name+'-vegas-light.png'});
+                await page.getByRole('button',{name:/Dark(?: Mode)?$/}).click();
+                await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
                 if(name==='desktop'){
                   await page.getByRole('button',{name:'News desk',exact:true}).click();
                   await newsGrid.waitFor();

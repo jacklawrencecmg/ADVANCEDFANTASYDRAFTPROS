@@ -1453,7 +1453,11 @@ html, body, #root { font-family: var(--font-family); }
   border-color:var(--afdp-workspace-line)!important;
 }
 .afdp-vegas-panel {
-  background:var(--electric-card),var(--afdp-card-gradient)!important;
+  background:var(--afdp-workspace-hero);
+  border:1px solid var(--afdp-workspace-line);
+  border-radius:16px;
+  padding:16px;
+  margin-bottom:16px;
   box-shadow:var(--shadow-sm);
   min-width:0;
 }
@@ -1466,7 +1470,55 @@ html, body, #root { font-family: var(--font-family); }
   opacity:1;
   font-weight:700;
 }
-.afdp-vegas-game-card {background:var(--electric-card),var(--afdp-card-gradient)!important;box-shadow:var(--shadow-sm)}
+.afdp-vegas-panel .afdp-vegas-refresh {
+  background:var(--afdp-action-gradient)!important;
+  border-color:var(--electric-edge)!important;
+  color:#fff!important;
+  cursor:pointer;
+  font-weight:700;
+}
+.afdp-vegas-refresh:disabled {opacity:.72;cursor:wait}
+.afdp-vegas-refresh:focus-visible {outline:2px solid var(--electric-blue);outline-offset:3px}
+.afdp-vegas-games {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
+  gap:12px;
+  margin-top:16px;
+}
+.afdp-vegas-game-card {
+  min-width:0;
+  overflow-wrap:anywhere;
+  background:var(--electric-card);
+  border:1px solid var(--afdp-workspace-line);
+  border-inline-start:3px solid var(--electric-blue);
+  border-radius:12px;
+  padding:13px;
+  font-size:13px;
+}
+.afdp-vegas-game-card h4 {margin:0;color:var(--electric-heading);font-size:14px;line-height:1.45}
+.afdp-vegas-game-card dl {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin:10px 0;
+}
+.afdp-vegas-game-card dl div {
+  background:var(--afdp-workspace-inset);
+  border:1px solid var(--electric-edge);
+  border-radius:8px;
+  padding:7px 9px;
+}
+.afdp-vegas-game-card dt,.afdp-vegas-game-card li span {color:var(--text-secondary)}
+.afdp-vegas-game-card dd {
+  margin:2px 0 0;
+  color:var(--electric-heading);
+  font-size:16px;
+  font-weight:750;
+  font-variant-numeric:tabular-nums;
+}
+.afdp-vegas-game-card ul {display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.afdp-vegas-game-card li {display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+.afdp-vegas-game-card li strong {color:var(--afdp-workspace-accent)}
 .afdp-vegas-table {
   border:1px solid var(--afdp-workspace-line);
   border-radius:12px;
